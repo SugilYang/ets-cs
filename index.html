@@ -180,6 +180,12 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .deptchip.영업{background:#e7eefc;border-color:#cdddf7;color:#2f6bd8}
 .deptchip.설계{background:#fbe9f0;border-color:#f3cfdd;color:#c2416f}
 .deptchip.생산기술{background:#e4f2e9;border-color:#c9e4d3;color:#2e7d4f}
+.deptchip.개발{background:#fbe9f0;border-color:#f3cfdd;color:#c2416f}
+.deptchip.기술{background:#e4f2e9;border-color:#c9e4d3;color:#2e7d4f}
+.bubar{margin-bottom:10px}
+.bubtn{border:none;background:none;font-size:14px;font-weight:800;color:var(--faint);padding:4px 2px;margin-right:14px;border-bottom:2.5px solid transparent}
+.bubtn.on{color:var(--teal-ink);border-bottom-color:var(--teal)}
+.buchip{font-size:10px;font-weight:800;background:rgba(255,255,255,.18);border-radius:5px;padding:2px 8px;flex-shrink:0}
 .deptchip.전장제어{background:#f2ecdc;border-color:#e4d7b4;color:#8c6505}
 .task-by{font-size:10.5px;color:var(--faint)}
 .task-del{background:none;border:none;color:var(--line2);font-size:16px;line-height:1;padding:3px;flex-shrink:0}
@@ -368,7 +374,7 @@ code{background:var(--paper);border:1px solid var(--line);border-radius:5px;padd
    ETS CS 트래커 — 고객사 CS 건 진행 현황 관리
    (설계2 박하나 검토 요청 기반 · 해외물류 시스템 엔진 포크)
    ════════════════════════════════════════════════ */
-const APP_VERSION='20261214-214951';
+const APP_VERSION='20261214-220009';
 // ★ Apps Script 배포 후 웹 앱 URL로 교체
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
@@ -410,14 +416,30 @@ async function postBackend(params){
 
 /* ─── 상수 ─── */
 const CS_TYPES=['유지보수','설계개조','서류제출','기타'];
-const CS_GRS=['영업','설계','생산기술','전장제어'];
-// GR → 다우 조직도 부서 매핑 (사용안함·휴직자는 백엔드에서 제외됨)
-const GR_DEPTS={
-  '영업':['영업 GR'],
-  '설계':['설계 GR','설계1','설계2'],
-  '생산기술':['생산기술 GR','생산기술1','생산기술2','생산관리'],
-  '전장제어':['전장제어 GR','전장','제어'],
+// 사업부별 역할 → 다우 조직도 부서 매핑 (2026-12 조직 기준)
+//  · gr: 그 역할의 GR(BM) 부서 / teams: 실무 팀
+//  · heads: 사업부 공통 리더 부서 (현재 미사용 — 사업부장·그룹장은 알림 제외)
+//  · 제외: 생산관리, 베트남 소속(제어팀·제조팀·CNC & Laser·기술담당 등), 사업부장·그룹장
+const BUS={
+  '2차전지':{label:'2차전지',heads:[],roles:[
+    {key:'영업',gr:[],teams:['영업']},
+    {key:'설계',gr:['설계 GR'],teams:['설계1','설계2']},
+    {key:'생산기술',gr:['생산기술 GR'],teams:['생산기술1','생산기술2']},
+    {key:'전장제어',gr:['전장제어 GR'],teams:['제어','전장']},
+  ]},
+  'S/F':{label:'Smart Factory',heads:[],roles:[
+    {key:'영업',gr:[],teams:['S/F 영업']},
+    {key:'개발',gr:[],teams:['개발']},
+    {key:'기술',gr:[],teams:['기술']},
+  ]},
 };
+const BU_KEYS=Object.keys(BUS);
+// 유형 템플릿의 역할명을 S/F 역할로 변환
+const SF_ROLE_MAP={'설계':'개발','생산기술':'기술','전장제어':'기술'};
+function buOf(cs){return (cs&&cs.bu&&BUS[cs.bu])?cs.bu:'2차전지';}
+function rolesOf(bu){return BUS[bu].roles.map(r=>r.key);}
+function roleDef(bu,role){return BUS[bu].roles.find(r=>r.key===role)||{gr:[],teams:[]};}
+function mapRole(bu,role){return bu==='S/F'?(SF_ROLE_MAP[role]||role):role;}
 // 유형별 기본 업무 템플릿 (박하나 메일 기반 초안 — 건별로 수정 가능)
 const TASK_TEMPLATES={
   '유지보수':[
@@ -457,7 +479,7 @@ const TASK_TEMPLATES={
 let currentUser=null, isAdmin=false, isViewOnly=false;
 let csList=[], orgTree=null, orgFlat=[];
 let curTab='board', curCsId=null;
-let filterType='전체', filterSt='전체', filterMine=false, searchQ='';
+let filterType='전체', filterSt='전체', filterMine=false, searchQ='', filterBu='전체';
 const SUPER_EMP='2024020101'; // 양수길 — 자동 관리자
 const ADMIN_PW='4028';
 
@@ -578,23 +600,44 @@ async function loadOrg(){
     if(r&&r.ok&&r.tree){orgTree=r.tree;orgFlat=[];r.tree.forEach(d=>d.members.forEach(m=>orgFlat.push({...m,dept:d.dept})));}
   }catch(e){}
 }
-function grMembers(gr){
-  const depts=GR_DEPTS[gr]||[];
-  return orgFlat.filter(m=>depts.includes(m.dept)&&m.name&&!/공용|임시|관리자|메일/.test(m.name));
+const validName=n=>n&&!/공용|임시|관리자|메일|^ets/i.test(n);
+const isLeadRank=r=>/BM|TM|부서장/.test(r||'');
+// 역할 담당 후보 (팀원 + GR BM)
+function roleMembers(bu,role){
+  const d=roleDef(bu,role),depts=[...d.gr,...d.teams];
+  return orgFlat.filter(m=>depts.includes(m.dept)&&validName(m.name));
 }
-function grLeaders(gr){
-  return grMembers(gr).filter(m=>/BM|TM/.test(m.rank||''));
+// 이 건·이 역할의 자동 공유 리더:
+//  GR의 BM + 담당자가 속한 팀의 TM·부서장 + 사업부 공통 리더(S/F GR)
+function leadersFor(cs,role){
+  const bu=buOf(cs),d=roleDef(bu,role);
+  const assigned=((cs.assignees||{})[role])||[];
+  if(!assigned.length)return [];
+  const out=new Map();
+  orgFlat.forEach(m=>{if(d.gr.includes(m.dept)&&validName(m.name))out.set(m.name,m);});
+  const teamsOfAssigned=new Set(orgFlat.filter(m=>assigned.includes(m.name)).map(m=>m.dept));
+  orgFlat.forEach(m=>{if(teamsOfAssigned.has(m.dept)&&d.teams.includes(m.dept)&&isLeadRank(m.rank))out.set(m.name,m);});
+  orgFlat.forEach(m=>{if(BUS[bu].heads.includes(m.dept)&&validName(m.name))out.set(m.name,m);});
+  assigned.forEach(n=>out.delete(n));
+  return [...out.values()];
 }
-// 수신자: 지정 담당 전원 + 담당이 있는 GR의 BM·TM + 등록자
+// 담당 지정 화면 안내용: 이 역할의 리더 후보 전체
+function roleLeaderHint(bu,role){
+  const d=roleDef(bu,role);
+  const names=orgFlat.filter(m=>validName(m.name)&&(d.gr.includes(m.dept)||(d.teams.includes(m.dept)&&isLeadRank(m.rank))||BUS[bu].heads.includes(m.dept))).map(m=>m.name);
+  return [...new Set(names)];
+}
+// 수신자: 지정 담당 전원 + 해당 리더 + 등록자
 function recipientsOf(cs){
   const names=new Set();
-  CS_GRS.forEach(gr=>{
-    const arr=(cs.assignees&&cs.assignees[gr])||[];
-    if(arr.length){arr.forEach(n=>names.add(n));grLeaders(gr).forEach(l=>names.add(l.name));}
+  rolesOf(buOf(cs)).forEach(role=>{
+    const arr=((cs.assignees||{})[role])||[];
+    if(arr.length){arr.forEach(n=>names.add(n));leadersFor(cs,role).forEach(l=>names.add(l.name));}
   });
   if(cs.regBy)names.add(cs.regBy.split(' ')[0]);
   return [...names];
 }
+function hasAnyAssignee(cs){return Object.values(cs.assignees||{}).some(a=>a&&a.length);}
 
 /* ─── 알림 ─── */
 function sendNotify(cs,kind,extra){
@@ -621,7 +664,7 @@ function buildMail(cs,lead,extra,link){
   <div style="padding:20px 24px;">
     <div style="font-size:16px;font-weight:bold;color:#16211d;line-height:1.4;">${esc(lead)}</div>
     <table style="width:100%;border-collapse:collapse;margin-top:12px;">
-      ${row('프로젝트',esc(cs.pjt)+(cs.customer?' · '+esc(cs.customer):''))}
+      ${row('프로젝트',esc(BUS[buOf(cs)].label)+' · '+esc(cs.pjt)+(cs.customer?' · '+esc(cs.customer):''))}
       ${row('CS 건',esc(cs.title)+' <span style="font-size:11px;color:#5c6b66;">['+esc(cs.type)+']</span>')}
       ${extra?row('내용',esc(extra)):''}
       ${row('업무 진행','총 '+cs.tasks.length+'건 중 '+doneN+'건 완료')}
@@ -657,10 +700,11 @@ function renderBoard(doneMode){
   const late=csList.filter(c=>c.status!=='완료'&&c.due&&c.due<today()).length;
   // 필터
   let list=active.filter(c=>{
+    if(filterBu!=='전체'&&buOf(c)!==filterBu)return false;
     if(filterType!=='전체'&&c.type!==filterType)return false;
     if(filterSt!=='전체'&&c.status!==filterSt)return false;
     if(filterMine){
-      const mine=CS_GRS.some(g=>((c.assignees||{})[g]||[]).includes(currentUser.name));
+      const mine=Object.values(c.assignees||{}).some(a=>(a||[]).includes(currentUser.name));
       if(!mine)return false;
     }
     if(searchQ){
@@ -672,7 +716,7 @@ function renderBoard(doneMode){
   });
   // 프로젝트별 그룹
   const byPjt={};
-  list.forEach(c=>{const k=c.pjt||'(프로젝트 미지정)';(byPjt[k]=byPjt[k]||[]).push(c);});
+  list.forEach(c=>{const k=buOf(c)+'\u0001'+(c.pjt||'(프로젝트 미지정)');(byPjt[k]=byPjt[k]||[]).push(c);});
   const pjts=Object.keys(byPjt).sort();
 
   let h='';
@@ -684,7 +728,10 @@ function renderBoard(doneMode){
       <div class="kpi done"><b>${doneAll}</b><span>누적 완료</span></div>
     </div>`;
   }
-  h+=`<div class="filterbar">
+  h+=`<div class="filterbar bubar">
+    ${['전체',...BU_KEYS].map(b=>`<button class="bubtn ${filterBu===b?'on':''}" onclick="setFB('${b}')">${b==='전체'?'전체 사업부':esc(BUS[b].label)}</button>`).join('')}
+  </div>
+  <div class="filterbar">
     ${['전체',...CS_TYPES].map(t=>`<button class="chip ${filterType===t?'on':''}" onclick="setFT('${t}')">${t}</button>`).join('')}
     ${doneMode?'':['보류'].map(s=>`<button class="chip ${filterSt===s?'on':''}" onclick="setFS('${s}')">보류만</button>`).join('')}
     <button class="chip ${filterMine?'on':''}" onclick="setFM()">내 담당</button>
@@ -702,11 +749,11 @@ function renderBoard(doneMode){
     const items=byPjt[p];
     const cust=items.find(c=>c.customer)?.customer||'';
     h+=`<section class="spine">
-      <div class="spine-head"><span class="pjt">${esc(p)}</span>${cust?`<span class="cust">${esc(cust)}</span>`:''}<span class="cnt">CS ${items.length}건</span></div>
+      <div class="spine-head"><span class="buchip">${esc(BUS[p.split('\u0001')[0]].label)}</span><span class="pjt">${esc(p.split('\u0001')[1])}</span>${cust?`<span class="cust">${esc(cust)}</span>`:''}<span class="cnt">CS ${items.length}건</span></div>
       <div class="spine-body">`;
     items.forEach(c=>{
       const pr=csProgress(c);
-      const grs=CS_GRS.filter(g=>((c.assignees||{})[g]||[]).length);
+      const grs=rolesOf(buOf(c)).filter(g=>((c.assignees||{})[g]||[]).length);
       const late=c.status!=='완료'&&c.due&&c.due<today();
       h+=`<article class="cs-card ty-${esc(c.type)}" onclick="openCs('${c.id}')">
         <div class="cs-row1"><span class="tychip ${esc(c.type)}">${esc(c.type)}</span><span class="cs-title">${esc(c.title)}</span><span class="stchip ${esc(c.status)}">${esc(c.status)}</span></div>
@@ -720,6 +767,7 @@ function renderBoard(doneMode){
   return h;
 }
 function setFT(t){filterType=t;render();}
+function setFB(b){filterBu=b;render();}
 function setFS(s){filterSt=(filterSt===s?'전체':s);render();}
 function setFM(){filterMine=!filterMine;render();}
 function setSQ(v){searchQ=v;clearTimeout(window._sqT);window._sqT=setTimeout(render,250);
@@ -739,7 +787,7 @@ function renderDetail(id){
   const canWork=c.status!=='완료'&&c.status!=='보류';
   let h=`<button class="back" onclick="closeCs()">← 보드로 돌아가기</button>
   <div class="detail-head ty-${esc(c.type)}">
-    <div class="dh-pjt">${esc(c.pjt)}${c.customer?' · '+esc(c.customer):''}</div>
+    <div class="dh-pjt">${esc(BUS[buOf(c)].label)} · ${esc(c.pjt)}${c.customer?' · '+esc(c.customer):''}</div>
     <div class="dh-r1"><h2>${esc(c.title)}</h2><span class="tychip ${esc(c.type)}">${esc(c.type)}</span><span class="stchip ${esc(c.status)}">${esc(c.status)}</span></div>
     ${c.desc?`<div class="dh-desc">${esc(c.desc)}</div>`:''}
     ${c.status==='보류'&&c.holdReason?`<div class="dh-desc" style="color:#8c6505"><b>보류 사유</b> — ${esc(c.holdReason)}</div>`:''}
@@ -776,7 +824,7 @@ function renderDetail(id){
   if(canWork){
     h+=`<div class="addtask">
       <input id="ntLabel" placeholder="업무 추가 (예: 고객사 2차 미팅)" onkeydown="if(event.key==='Enter')addTask('${c.id}')">
-      <select id="ntDept">${CS_GRS.map(g=>`<option>${g}</option>`).join('')}<option>기타</option></select>
+      <select id="ntDept">${rolesOf(buOf(c)).map(g=>`<option>${g}</option>`).join('')}<option>기타</option></select>
       <button class="btn pri" onclick="addTask('${c.id}')">추가</button>
     </div>`;
   }
@@ -785,9 +833,9 @@ function renderDetail(id){
       <div class="panel" style="margin-bottom:14px">
         <div class="panel-h"><b>담당 · 공유</b></div>
         <div class="panel-b" style="padding-top:6px">`;
-  CS_GRS.forEach(gr=>{
+  rolesOf(buOf(c)).forEach(gr=>{
     const arr=(c.assignees||{})[gr]||[];
-    const leads=arr.length?grLeaders(gr):[];
+    const leads=leadersFor(c,gr);
     h+=`<div class="gr-block"><div class="gr-name">${gr}</div><div class="people">
       ${arr.length?arr.map(n=>`<span class="pchip">${esc(n)}</span>`).join(''):'<span class="pchip none">담당 없음</span>'}
       ${leads.map(l=>`<span class="pchip lead">${esc(l.name)}<span class="rk">${esc(l.rank)}</span></span>`).join('')}
@@ -891,18 +939,19 @@ let assignTarget=null, assignTemp=null;
 function openAssign(id){
   assignTarget=id;
   const c=findCs(id);
-  assignTemp={};CS_GRS.forEach(g=>assignTemp[g]=[...((c.assignees||{})[g]||[])]);
+  assignTemp={};rolesOf(buOf(c)).forEach(g=>assignTemp[g]=[...((c.assignees||{})[g]||[])]);
   renderAssignBody();
   $('mdAssign').classList.add('show');
 }
 function renderAssignBody(){
   const b=$('assignBody');
   if(!orgFlat.length){b.innerHTML='<p style="font-size:13px;color:var(--sub)">조직도를 불러오는 중입니다. 잠시 후 다시 열어 주세요.</p>';return;}
-  b.innerHTML=CS_GRS.map(gr=>{
-    const mem=grMembers(gr);
-    const leads=grLeaders(gr).map(l=>l.name);
+  const bu=buOf(findCs(assignTarget));
+  b.innerHTML=rolesOf(bu).map(gr=>{
+    const mem=roleMembers(bu,gr);
+    const leads=roleLeaderHint(bu,gr);
     return `<div class="pick-gr">
-      <div class="pick-gr-h"><b>${gr}</b><small>담당자가 1명이라도 있으면 ${leads.length?leads.join('·')+' (BM·TM)':'리더'}에게 자동 공유</small></div>
+      <div class="pick-gr-h"><b>${gr}</b><small>${leads.length?'자동 공유 후보: '+leads.join(' · '):'자동 공유 리더 없음'}</small></div>
       <div class="pick-list">${mem.map(m=>`<button class="pk ${assignTemp[gr].includes(m.name)?'on':''}" onclick="togglePick('${gr}','${esc(m.name)}')">${esc(m.name)}${m.rank?`<span class="rk">${esc(m.rank)}</span>`:''}</button>`).join('')||'<span style="font-size:12px;color:var(--faint)">인원 없음</span>'}</div>
     </div>`;
   }).join('');
@@ -924,7 +973,6 @@ function saveAssign(){
 let wiz={step:1,data:null};
 function openNew(){
   wiz={step:1,data:{id:newId(),pjt:'',customer:'',title:'',desc:'',due:'',type:'',tasks:[],assignees:{},status:'접수',regBy:userLabel(currentUser),regDate:today(),history:[]}};
-  CS_GRS.forEach(g=>wiz.data.assignees[g]=[]);
   renderWiz();$('mdNew').classList.add('show');
 }
 function closeNew(){$('mdNew').classList.remove('show');}
@@ -947,6 +995,7 @@ function wizMove(dir){
     if(wiz.step===1){
       if(!d.pjt){toast('프로젝트명을 입력해 주세요');return;}
       if(!d.title){toast('CS 건 제목을 입력해 주세요');return;}
+      if(!d.bu){toast('사업부를 선택해 주세요');return;}
     }
     if(wiz.step===2){
       if(!d.type){toast('CS 유형을 선택해 주세요');return;}
@@ -957,10 +1006,20 @@ function wizMove(dir){
   }else{wizCollect();wiz.step--;}
   renderWiz();
 }
+function pickBu(bu){
+  wizCollect();
+  const d=wiz.data;
+  if(d.bu===bu)return;
+  d.bu=bu;
+  d.assignees={};rolesOf(bu).forEach(r=>d.assignees[r]=[]);
+  if(d.type)d.tasks=TASK_TEMPLATES[d.type].map(x=>({...x,dept:mapRole(bu,x.dept),done:false,by:'',date:''}));
+  renderWiz();
+}
 function pickType(t){
   wizCollect();
+  const bu=wiz.data.bu||'2차전지';
   wiz.data.type=t;
-  wiz.data.tasks=TASK_TEMPLATES[t].map(x=>({...x,done:false,by:'',date:''}));
+  wiz.data.tasks=TASK_TEMPLATES[t].map(x=>({...x,dept:mapRole(bu,x.dept),done:false,by:'',date:''}));
   renderWiz();
 }
 function wizAddTask(){
@@ -989,7 +1048,12 @@ function renderWiz(){
     </div>
     <div class="f"><label>CS 건 제목 <span class="req">*</span></label><input type="text" id="wzTitle" value="${esc(d.title)}" placeholder="예: 트레이 공급부 개조 요청"></div>
     <div class="f"><label>요청 내용</label><textarea id="wzDesc" placeholder="고객사 요청 메일의 핵심 내용을 붙여 넣어 주세요">${esc(d.desc)}</textarea></div>
-    <div class="f" style="max-width:220px"><label>목표 완료일</label><input type="date" id="wzDue" value="${esc(d.due)}"></div>`;
+    <div class="f" style="max-width:220px"><label>목표 완료일</label><input type="date" id="wzDue" value="${esc(d.due)}"></div>
+    <div class="f"><label>사업부 <span class="req">*</span> — 사업부에 따라 담당 GR이 달라집니다</label>
+      <div class="tygrid">
+        <button class="tycard ${d.bu==='2차전지'?'on':''}" onclick="pickBu('2차전지')"><b>2차전지</b><span>영업 · 설계 · 생산기술 · 전장제어</span></button>
+        <button class="tycard ${d.bu==='S/F'?'on':''}" onclick="pickBu('S/F')"><b>Smart Factory</b><span>S/F 영업 · 개발 · 기술</span></button>
+      </div></div>`;
   }else if(wiz.step===2){
     b.innerHTML=`
     <div class="f"><label>CS 유형 <span class="req">*</span> — 선택하면 기본 업무가 채워집니다</label>
@@ -1003,18 +1067,18 @@ function renderWiz(){
       <div id="wzTasks">${d.tasks.map((t,i)=>`
         <div class="tedit">
           <input type="text" value="${esc(t.label)}" placeholder="업무 내용">
-          <select>${CS_GRS.map(g=>`<option ${t.dept===g?'selected':''}>${g}</option>`).join('')}<option ${t.dept==='기타'?'selected':''}>기타</option></select>
+          <select>${rolesOf(d.bu||'2차전지').map(g=>`<option ${t.dept===g?'selected':''}>${g}</option>`).join('')}<option ${t.dept==='기타'?'selected':''}>기타</option></select>
           <button class="task-del" onclick="wizDelTask(${i})" title="삭제">×</button>
         </div>`).join('')}</div>
       <button class="btn" style="margin-top:9px" onclick="wizAddTask()">+ 업무 추가</button></div>`:''}`;
   }else{
     const anyOrg=orgFlat.length>0;
     b.innerHTML=`
-    <p style="font-size:12.5px;color:var(--sub);margin-bottom:14px;line-height:1.7">GR별로 이 건을 맡을 담당자를 선택해 주세요. 담당자가 지정된 GR의 <b>BM·TM은 자동으로 공유 대상에 포함</b>되어 모든 진행 알림을 함께 받습니다.</p>
-    ${anyOrg?CS_GRS.map(gr=>{
-      const mem=grMembers(gr);const leads=grLeaders(gr).map(l=>l.name);
+    <p style="font-size:12.5px;color:var(--sub);margin-bottom:14px;line-height:1.7">${esc(BUS[d.bu].label)} 사업부 담당자를 선택해 주세요. 담당자가 속한 GR의 <b>BM과 팀 TM은 자동으로 공유 대상에 포함</b>되어 모든 진행 알림을 함께 받습니다.</p>
+    ${anyOrg?rolesOf(d.bu).map(gr=>{
+      const mem=roleMembers(d.bu,gr);const leads=roleLeaderHint(d.bu,gr);
       return `<div class="pick-gr">
-        <div class="pick-gr-h"><b>${gr}</b><small>${leads.length?'자동 공유: '+leads.join(' · '):''}</small></div>
+        <div class="pick-gr-h"><b>${gr}</b><small>${leads.length?'자동 공유 후보: '+leads.join(' · '):''}</small></div>
         <div class="pick-list">${mem.map(m=>`<button class="pk ${d.assignees[gr].includes(m.name)?'on':''}" onclick="wizTogglePick('${gr}','${esc(m.name)}')">${esc(m.name)}${m.rank?`<span class="rk">${esc(m.rank)}</span>`:''}</button>`).join('')||'<span style="font-size:12px;color:var(--faint)">인원 없음</span>'}</div>
       </div>`;
     }).join(''):'<p style="font-size:13px;color:var(--sub)">조직도를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.</p>'}`;
@@ -1022,7 +1086,7 @@ function renderWiz(){
 }
 function finishWiz(){
   const d=wiz.data;
-  const hasAssign=CS_GRS.some(g=>d.assignees[g].length);
+  const hasAssign=hasAnyAssignee(d);
   if(!hasAssign&&!confirm('담당자를 아직 지정하지 않았습니다.\n담당 없이 등록하면 알림이 발송되지 않습니다. 그래도 등록할까요?'))return;
   pushHist(d,'CS 건 등록',d.regBy);
   csList.unshift(d);
