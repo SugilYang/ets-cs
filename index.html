@@ -374,7 +374,7 @@ code{background:var(--paper);border:1px solid var(--line);border-radius:5px;padd
    ETS CS 트래커 — 고객사 CS 건 진행 현황 관리
    (설계2 박하나 검토 요청 기반 · 해외물류 시스템 엔진 포크)
    ════════════════════════════════════════════════ */
-const APP_VERSION='20261214-220009';
+const APP_VERSION='20261214-220732';
 // ★ Apps Script 배포 후 웹 앱 URL로 교체
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
@@ -419,18 +419,18 @@ const CS_TYPES=['유지보수','설계개조','서류제출','기타'];
 // 사업부별 역할 → 다우 조직도 부서 매핑 (2026-12 조직 기준)
 //  · gr: 그 역할의 GR(BM) 부서 / teams: 실무 팀
 //  · heads: 사업부 공통 리더 부서 (현재 미사용 — 사업부장·그룹장은 알림 제외)
-//  · 제외: 생산관리, 베트남 소속(제어팀·제조팀·CNC & Laser·기술담당 등), 사업부장·그룹장
+//  · S/F GR(신두섭)은 개발·기술의 BM 역할 / 제외: 베트남 소속(제어팀·제조팀·CNC & Laser·기술담당 등), 사업부장·그룹장
 const BUS={
   '2차전지':{label:'2차전지',heads:[],roles:[
     {key:'영업',gr:[],teams:['영업']},
     {key:'설계',gr:['설계 GR'],teams:['설계1','설계2']},
-    {key:'생산기술',gr:['생산기술 GR'],teams:['생산기술1','생산기술2']},
+    {key:'생산기술',gr:['생산기술 GR'],teams:['생산기술1','생산기술2','생산관리']},
     {key:'전장제어',gr:['전장제어 GR'],teams:['제어','전장']},
   ]},
   'S/F':{label:'Smart Factory',heads:[],roles:[
     {key:'영업',gr:[],teams:['S/F 영업']},
-    {key:'개발',gr:[],teams:['개발']},
-    {key:'기술',gr:[],teams:['기술']},
+    {key:'개발',gr:['S/F GR'],teams:['개발']},
+    {key:'기술',gr:['S/F GR'],teams:['기술']},
   ]},
 };
 const BU_KEYS=Object.keys(BUS);
