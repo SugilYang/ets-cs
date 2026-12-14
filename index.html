@@ -10,273 +10,275 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <style>
 :root{
-  --paper:#f2f5f4;--card:#ffffff;--ink:#16211d;--sub:#5c6b66;--faint:#93a19c;
-  --line:#dde4e1;--line2:#cbd5d1;
-  --teal:#009381;--teal-deep:#006f62;--teal-ink:#015347;--teal-soft:#e2f3f0;
-  --st-new:#67758f;--st-run:#009381;--st-hold:#b5830a;--st-done:#2e7d4f;
-  --ty-mt:#2f6bd8;--ty-mod:#bb5a12;--ty-doc:#7055c9;--ty-etc:#5c6b66;
-  --danger:#c84141;
-  --r:12px;--sh:0 1px 2px rgba(22,33,29,.06),0 4px 14px rgba(22,33,29,.06);
+  --ink:#0d1f1b;--ink2:#31423d;--sub:#64736e;--faint:#98a5a1;
+  --paper:#edf1f0;--card:#ffffff;--line:#dfe6e3;--line2:#c9d3cf;
+  --deep:#04342d;--deep2:#064a40;--teal:#009381;--teal-d:#007364;--mint:#d8f1eb;--mint2:#eef8f5;
+  --st-new:#6c7a94;--st-run:#009381;--st-hold:#c08a10;--st-done:#2f8053;--danger:#c84141;
+  --r-sales:#2f6bd8;--r-design:#c2416f;--r-prod:#2e7d4f;--r-elec:#b07a0c;--r-etc:#73827d;
+  --r:14px;
+  --sh:0 1px 2px rgba(13,31,27,.05),0 6px 20px rgba(13,31,27,.07);
+  --sh-up:0 2px 4px rgba(13,31,27,.06),0 14px 34px rgba(13,31,27,.13);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
-button{font-family:inherit;cursor:pointer;word-break:keep-all}
+body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;font-feature-settings:'tnum'}
+button{font-family:inherit;cursor:pointer;word-break:keep-all;white-space:nowrap}
 input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+button:focus-visible,.ck:focus-visible{outline:2.5px solid var(--teal);outline-offset:2px}
 ::placeholder{color:var(--faint)}
 
-/* ─── 로그인 ─── */
-#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(165deg,#00443c 0%,#00695c 55%,#009381 115%);padding:24px}
-.lgbox{width:100%;max-width:370px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,40,34,.45)}
-.lghead{background:var(--teal-deep);padding:26px 26px 22px}
-.lghead img{height:30px;filter:brightness(0) invert(1);display:block;margin-bottom:14px}
-.lghead h1{color:#fff;font-size:22px;font-weight:900;letter-spacing:-.6px;line-height:1.25}
-.lghead p{color:rgba(255,255,255,.75);font-size:12.5px;margin-top:5px}
-.lgbody{padding:24px 26px 26px}
-.lgf{margin-bottom:13px}
-.lgf label{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:5px}
-.lgf input{width:100%;border:1.5px solid var(--line2);border-radius:9px;padding:11px 13px;font-size:15px;transition:border-color .15s}
-.lgf input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px rgba(0,147,129,.14)}
-.lgbtn{width:100%;padding:13px;background:var(--teal);border:none;border-radius:9px;color:#fff;font-size:15px;font-weight:800;margin-top:4px;transition:background .15s}
-.lgbtn:hover{background:var(--teal-deep)}
-.lgmsg{min-height:20px;font-size:12.5px;margin-top:10px;text-align:center;white-space:pre-line}
-.lgmsg.err{color:var(--danger)}
-.lgmsg.ok{color:var(--teal-deep)}
-.lgfoot{border-top:1px solid var(--line);padding:13px 26px;font-size:11px;color:var(--faint);line-height:1.7}
+/* 역할 색 (점·칩·진행 막대 공용) */
+.rc-영업{--rc:var(--r-sales)}.rc-설계,.rc-개발{--rc:var(--r-design)}
+.rc-생산기술,.rc-기술{--rc:var(--r-prod)}.rc-전장제어{--rc:var(--r-elec)}.rc-기타{--rc:var(--r-etc)}
 
-/* ─── 앱바 ─── */
-#app{display:none;min-height:100vh}
-.topbar{background:var(--teal-deep);color:#fff;position:sticky;top:0;z-index:300;box-shadow:0 2px 10px rgba(0,60,52,.25)}
-.topbar-in{max-width:1180px;margin:0 auto;padding:0 18px;height:58px;display:flex;align-items:center;gap:14px}
-.topbar img{height:22px;filter:brightness(0) invert(1)}
-.topbar .app-name{font-size:16.5px;font-weight:900;letter-spacing:-.4px}
-.topbar .app-name small{display:block;font-size:9.5px;font-weight:600;color:rgba(255,255,255,.65);letter-spacing:1.6px;margin-top:-1px}
-.topbar .sp{flex:1}
-.tb-user{display:flex;align-items:center;gap:7px;font-size:12.5px;color:rgba(255,255,255,.9)}
-.tb-user b{font-weight:800}
-.tb-user .dot{width:7px;height:7px;border-radius:50%;background:#7ef2cf}
-.tb-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;transition:background .15s}
-.tb-btn:hover{background:rgba(255,255,255,.24)}
-.tb-btn.on{background:#fff;color:var(--teal-deep)}
-.tb-user,.tb-btn{white-space:nowrap}
-@media(max-width:640px){
-  .tb-user .tb-dept{display:none}
-  .topbar .app-name small{display:none}
-  .topbar-in{gap:8px;padding:0 12px;height:52px}
-  .topbar img{height:19px}
-  .topbar .app-name{font-size:15px}
-  .tb-btn{padding:6px 10px;font-size:11.5px}
+/* ═══ 로그인 ═══ */
+#loginPage{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;background:var(--deep)}
+.lg-brand{position:relative;padding:56px 60px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;overflow:hidden}
+.lg-brand::before{content:'';position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 88px),
+  radial-gradient(900px 520px at 12% 108%,rgba(0,147,129,.55),transparent 62%);pointer-events:none}
+.lg-brand>*{position:relative}
+.lg-brand img{height:30px;filter:brightness(0) invert(1);align-self:flex-start}
+.lg-brand h1{font-size:clamp(40px,5.4vw,68px);font-weight:900;letter-spacing:-2.5px;line-height:1.04}
+.lg-brand p{font-size:15px;color:rgba(255,255,255,.72);margin-top:18px;line-height:1.75;max-width:420px}
+.lg-rail{display:flex;gap:5px;margin-top:30px;max-width:380px}
+.lg-rail i{height:9px;flex:1;border-radius:3px;background:rgba(255,255,255,.16)}
+.lg-rail i:nth-child(-n+4){background:#3fd9bf}
+.lg-foot{font-size:11.5px;color:rgba(255,255,255,.45)}
+.lg-form{background:var(--paper);display:flex;align-items:center;justify-content:center;padding:40px 28px}
+.lgbox{width:100%;max-width:372px}
+.lgbox h2{font-size:23px;font-weight:900;letter-spacing:-.7px;line-height:1.3}
+.lgbox .lead{font-size:13.5px;color:var(--sub);margin:7px 0 24px;line-height:1.7}
+.lgf{margin-bottom:13px}
+.lgf label{display:block;font-size:12px;font-weight:800;color:var(--ink2);margin-bottom:6px}
+.lgf input{width:100%;border:1.5px solid var(--line2);border-radius:11px;padding:13px 14px;font-size:16px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.lgf input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 4px rgba(0,147,129,.14)}
+.lgbtn{width:100%;padding:14px;background:var(--deep);border:none;border-radius:11px;color:#fff;font-size:15px;font-weight:800;margin-top:6px;transition:background .15s}
+.lgbtn:hover{background:var(--deep2)}
+.lgbtn:disabled{opacity:.55;cursor:default}
+.lglink{background:none;border:none;color:var(--teal-d);font-size:12.5px;font-weight:700;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.lgrow{display:flex;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.lgwho{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:11px 14px;margin-bottom:14px;font-weight:800;font-size:15px}
+.lgwho span{font-size:11.5px;font-weight:600;color:var(--sub);margin-left:auto}
+.lgmsg{min-height:20px;font-size:12.5px;margin-top:12px;white-space:pre-line;line-height:1.6}
+.lgmsg.err{color:var(--danger)}
+.lgmsg.ok{color:var(--teal-d)}
+.lghelp{margin-top:26px;padding-top:16px;border-top:1px solid var(--line2);font-size:11.5px;color:var(--faint);line-height:1.8}
+@media(max-width:820px){
+  #loginPage{grid-template-columns:1fr}
+  .lg-brand{padding:34px 26px 30px;gap:26px}
+  .lg-brand h1{font-size:40px}
+  .lg-foot{display:none}
+  .lg-form{padding:30px 22px 44px;align-items:flex-start}
 }
 
-/* ─── 탭 ─── */
-.tabs{background:#fff;border-bottom:1px solid var(--line)}
-.tabs-in{max-width:1180px;margin:0 auto;padding:0 18px;display:flex;gap:2px}
-.tab{padding:12px 15px;font-size:13.5px;font-weight:700;color:var(--sub);background:none;border:none;border-bottom:2.5px solid transparent;margin-bottom:-1px}
-.tab.on{color:var(--teal-deep);border-bottom-color:var(--teal)}
+/* ═══ 상단 밴드 ═══ */
+#app{display:none;min-height:100vh}
+.band{background:var(--deep);color:#fff;position:relative;overflow:hidden}
+.band::before{content:'';position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 88px),
+  radial-gradient(700px 300px at 96% -30%,rgba(0,147,129,.6),transparent 65%);pointer-events:none}
+.band-in{position:relative;max-width:1220px;margin:0 auto;padding:0 22px}
+.topline{display:flex;align-items:center;gap:13px;height:60px}
+.topline img{height:22px;filter:brightness(0) invert(1)}
+.topline .nm{font-size:16px;font-weight:900;letter-spacing:-.4px;padding-left:13px;border-left:1px solid rgba(255,255,255,.22)}
+.topline .sp{flex:1}
+.who{font-size:12.5px;color:rgba(255,255,255,.75)}
+.who b{color:#fff;font-weight:800}
+.tb-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:9px;padding:7px 13px;font-size:12px;font-weight:700;transition:background .15s}
+.tb-btn:hover{background:rgba(255,255,255,.2)}
+.tb-btn.on{background:#3fd9bf;border-color:#3fd9bf;color:var(--deep)}
+.statline{display:flex;align-items:flex-end;gap:34px;padding:22px 0 26px;flex-wrap:wrap}
+.stat b{display:block;font-size:40px;font-weight:900;letter-spacing:-1.8px;line-height:1}
+.stat span{display:block;font-size:12px;font-weight:600;color:rgba(255,255,255,.62);margin-top:7px}
+.stat.hold b{color:#f2c45a}.stat.late b{color:#ff9d8f}.stat.zero b{color:rgba(255,255,255,.35)}
+.statline .sp{flex:1}
+.btn-new{background:#3fd9bf;color:var(--deep);border:none;border-radius:12px;padding:13px 22px;font-size:14.5px;font-weight:900;display:flex;align-items:center;gap:8px;transition:transform .12s,background .15s}
+.btn-new:hover{background:#63e6cf;transform:translateY(-1px)}
+.navline{display:flex;gap:4px;align-items:flex-end}
+.tab{padding:12px 16px;font-size:13.5px;font-weight:800;color:rgba(255,255,255,.6);background:none;border:none;border-radius:11px 11px 0 0}
+.tab.on{background:var(--paper);color:var(--ink)}
+@media(max-width:680px){
+  .band-in{padding:0 14px}.topline{gap:9px;height:54px}.topline img{height:19px}.topline .nm{font-size:14.5px;padding-left:9px}
+  .who .dp{display:none}.tb-btn{padding:6px 10px;font-size:11.5px}
+  .statline{gap:22px;padding:16px 0 18px}.stat b{font-size:30px}.stat span{font-size:11px}
+  .btn-new{width:100%;justify-content:center}
+  .tab{padding:10px 12px;font-size:13px}
+}
 
-.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 90px}
+.wrap{max-width:1220px;margin:0 auto;padding:20px 22px 90px}
+@media(max-width:680px){.wrap{padding:16px 14px 80px}}
 
-/* ─── KPI 스트립 ─── */
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
-@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 16px;box-shadow:var(--sh)}
-.kpi b{display:block;font-size:26px;font-weight:900;letter-spacing:-1px;line-height:1.1}
-.kpi span{font-size:12px;color:var(--sub);font-weight:600}
-.kpi.run b{color:var(--st-run)}.kpi.hold b{color:var(--st-hold)}.kpi.late b{color:var(--danger)}.kpi.done b{color:var(--st-done)}
-
-/* ─── 필터 바 ─── */
-.filterbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
-.chip{border:1.5px solid var(--line2);background:#fff;border-radius:20px;padding:6px 14px;font-size:12.5px;font-weight:700;color:var(--sub);transition:all .12s}
-.chip.on{background:var(--teal-ink);border-color:var(--teal-ink);color:#fff}
-.searchbox{flex:1;min-width:160px;display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--line2);border-radius:20px;padding:6px 14px}
-.searchbox input{border:none;outline:none;flex:1;font-size:13px;background:none;min-width:0}
+/* ═══ 필터 ═══ */
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:none;background:none;border-radius:9px;padding:8px 16px;font-size:13px;font-weight:800;color:var(--sub)}
+.seg button.on{background:var(--deep);color:#fff}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+.chip{border:1px solid var(--line2);background:#fff;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.chip.on{background:var(--mint);border-color:#9fd9cd;color:var(--teal-d)}
+.searchbox{flex:1;min-width:190px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:9px 14px}
+.searchbox:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,147,129,.12)}
+.searchbox input{border:none;outline:none;flex:1;font-size:13.5px;background:none;min-width:0}
 .searchbox svg{flex-shrink:0;color:var(--faint)}
-.btn-new{background:var(--teal);color:#fff;border:none;border-radius:20px;padding:8px 18px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(0,147,129,.3)}
-.btn-new:hover{background:var(--teal-deep)}
 
-/* ─── 프로젝트 스파인 보드 ─── */
-.spine{margin-bottom:22px}
-.spine-head{display:flex;align-items:center;gap:11px;padding:10px 14px;background:var(--teal-ink);border-radius:11px 11px 0 0;color:#fff}
-.spine-head .pjt{font-size:15px;font-weight:900;letter-spacing:-.3px}
-.spine-head .cust{font-size:11.5px;color:rgba(255,255,255,.65);font-weight:600}
-.spine-head .cnt{margin-left:auto;font-size:11px;font-weight:800;background:rgba(255,255,255,.15);border-radius:12px;padding:2px 10px}
-.spine-body{border-left:4px solid var(--teal-ink);padding:12px 0 4px 16px;display:flex;flex-direction:column;gap:10px}
-.cs-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:13px 16px 12px;box-shadow:var(--sh);cursor:pointer;transition:border-color .12s,transform .12s;border-top:3px solid var(--ty-etc)}
-.cs-card:hover{border-color:var(--teal);transform:translateX(2px)}
-.cs-card::before{content:'';position:absolute;left:-20px;top:24px;width:16px;height:2px;background:var(--line2)}
-.cs-card.ty-유지보수{border-top-color:var(--ty-mt)}
-.cs-card.ty-설계개조{border-top-color:var(--ty-mod)}
-.cs-card.ty-서류제출{border-top-color:var(--ty-doc)}
-.cs-row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.cs-title{font-size:14.5px;font-weight:800;letter-spacing:-.2px;flex:1;min-width:140px}
-.tychip{font-size:10px;font-weight:800;padding:2px 9px;border-radius:5px;flex-shrink:0}
-.tychip.유지보수{background:#e7eefc;color:var(--ty-mt)}
-.tychip.설계개조{background:#f9ecdf;color:var(--ty-mod)}
-.tychip.서류제출{background:#eee9fa;color:var(--ty-doc)}
-.tychip.기타{background:#e9edec;color:var(--ty-etc)}
-.stchip{font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:12px;flex-shrink:0}
-.stchip.접수{background:#eceff5;color:var(--st-new)}
-.stchip.진행중{background:var(--teal-soft);color:var(--teal-deep)}
-.stchip.보류{background:#faf1da;color:#8c6505}
-.stchip.완료{background:#e4f2e9;color:var(--st-done)}
-.cs-prog{display:flex;align-items:center;gap:9px;margin:9px 0 7px}
-.segbar{display:flex;gap:3px;flex:1;max-width:340px}
-.seg{height:7px;flex:1;border-radius:3px;background:var(--line)}
-.seg.on{background:var(--teal)}
-.cs-prog small{font-size:11px;font-weight:800;color:var(--sub);flex-shrink:0}
-.cs-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--faint)}
-.grtag{font-size:10px;font-weight:700;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:1.5px 7px;color:var(--sub)}
-.cs-meta .due{margin-left:auto;font-weight:700}
-.cs-meta .due.late{color:var(--danger)}
+/* ═══ 프로젝트 묶음 · 카드 ═══ */
+.pjt{margin-bottom:30px}
+.pjt-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.pjt-h h3{font-size:19px;font-weight:900;letter-spacing:-.6px}
+.pjt-h .cust{font-size:12.5px;color:var(--sub);font-weight:600}
+.pjt-h .bu{font-size:10.5px;font-weight:800;background:var(--ink);color:#fff;border-radius:5px;padding:2px 8px;align-self:center}
+.pjt-h .cnt{margin-left:auto;font-size:12px;font-weight:800;color:var(--sub)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:12px}
+@media(max-width:520px){.cards{grid-template-columns:1fr}}
+.cs{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px 14px 22px;box-shadow:var(--sh);cursor:pointer;transition:transform .14s,box-shadow .14s,border-color .14s;overflow:hidden;text-align:left;width:100%;display:block;font:inherit;color:inherit;white-space:normal}
+.cs:hover{transform:translateY(-2px);box-shadow:var(--sh-up);border-color:var(--line2)}
+.cs::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--stc,var(--st-new))}
+.st-접수{--stc:var(--st-new)}.st-진행중{--stc:var(--st-run)}.st-보류{--stc:var(--st-hold)}.st-완료{--stc:var(--st-done)}
+.cs-top{display:flex;align-items:flex-start;gap:9px}
+.cs-title{font-size:15.5px;font-weight:800;letter-spacing:-.3px;line-height:1.35;flex:1;min-width:0}
+.stchip{font-size:11px;font-weight:800;padding:3px 10px;border-radius:12px;flex-shrink:0;color:var(--stc);background:color-mix(in srgb,var(--stc) 13%,#fff)}
+.tychip{display:inline-block;font-size:10.5px;font-weight:700;color:var(--sub);border:1px solid var(--line2);border-radius:5px;padding:1px 7px;margin-top:6px}
+.pipe{display:flex;gap:3px;margin:13px 0 9px;align-items:center}
+.pipe i{height:9px;flex:1;border-radius:3px;background:color-mix(in srgb,var(--rc,var(--r-etc)) 20%,#fff)}
+.pipe i.on{background:var(--rc,var(--r-etc))}
+.pipe small{font-size:11.5px;font-weight:800;color:var(--ink2);margin-left:7px;flex-shrink:0}
+.next{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);min-height:22px}
+.next .lb{font-size:10.5px;font-weight:800;color:var(--faint);flex-shrink:0}
+.next .tx{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rdot{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:var(--rc,var(--r-etc));flex-shrink:0}
+.rdot::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--rc,var(--r-etc))}
+.mine{font-size:10px;font-weight:900;background:var(--deep);color:#3fd9bf;border-radius:5px;padding:2px 7px;flex-shrink:0}
+.cs-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+.pp{font-size:11px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:5px}
+.pp::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--rc,var(--r-etc))}
+.due{margin-left:auto;font-size:11px;font-weight:700;color:var(--faint)}
+.due.late{color:var(--danger)}
 
-.empty{background:var(--card);border:1.5px dashed var(--line2);border-radius:var(--r);padding:52px 24px;text-align:center}
-.empty b{display:block;font-size:16px;font-weight:800;margin-bottom:6px}
-.empty p{font-size:13px;color:var(--sub);margin-bottom:18px}
+.empty{background:var(--card);border:1.5px dashed var(--line2);border-radius:var(--r);padding:56px 24px;text-align:center}
+.empty b{display:block;font-size:17px;font-weight:900;margin-bottom:7px;letter-spacing:-.3px}
+.empty p{font-size:13.5px;color:var(--sub);margin-bottom:20px}
+.empty .btn-new{margin:0 auto;background:var(--deep);color:#fff}
 
-/* ─── 상세 ─── */
+/* ═══ 상세 ═══ */
 .back{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--sub);font-size:13px;font-weight:700;padding:4px 2px;margin-bottom:12px}
-.back:hover{color:var(--teal-deep)}
-.detail-head{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px 22px;margin-bottom:14px;border-top:4px solid var(--ty-etc)}
-.detail-head.ty-유지보수{border-top-color:var(--ty-mt)}
-.detail-head.ty-설계개조{border-top-color:var(--ty-mod)}
-.detail-head.ty-서류제출{border-top-color:var(--ty-doc)}
+.back:hover{color:var(--ink)}
+.dhead{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:22px 26px 20px 30px;margin-bottom:14px;overflow:hidden}
+.dhead::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--stc)}
+.dh-path{font-size:12px;font-weight:800;color:var(--teal-d);margin-bottom:5px}
 .dh-r1{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
-.dh-r1 h2{font-size:20px;font-weight:900;letter-spacing:-.5px;flex:1;min-width:200px;line-height:1.3}
-.dh-pjt{font-size:12px;font-weight:800;color:var(--teal-deep);margin-bottom:4px}
-.dh-desc{font-size:13px;color:var(--sub);margin-top:9px;line-height:1.7;white-space:pre-line}
-.dh-info{display:flex;gap:16px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
-.dh-info div b{display:block;font-size:10.5px;font-weight:700;color:var(--faint);margin-bottom:2px}
-.dh-info div span{font-size:13px;font-weight:700}
-.dh-actions{display:flex;gap:7px;margin-top:14px;flex-wrap:wrap}
-.btn{border-radius:8px;padding:8px 15px;font-size:12.5px;font-weight:800;border:1.5px solid var(--line2);background:#fff;color:var(--ink)}
-.btn:hover{border-color:var(--teal)}
-.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
-.btn.pri:hover{background:var(--teal-deep)}
-.btn.warn{color:#8c6505;border-color:#e6cf96}
+.dh-r1 h2{font-size:24px;font-weight:900;letter-spacing:-.8px;flex:1;min-width:200px;line-height:1.3}
+.dh-desc{font-size:13.5px;color:var(--ink2);margin-top:10px;line-height:1.75;white-space:pre-line;max-width:780px}
+.dh-hold{margin-top:12px;background:#fbf3df;border-radius:9px;padding:10px 14px;font-size:13px;color:#7a5606}
+.dh-pipe{margin:18px 0 4px;max-width:640px}
+.dh-pipe .pipe{margin:0}.dh-pipe .pipe i{height:12px;border-radius:4px}
+.dh-info{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px}
+.dh-info div b{display:block;font-size:11px;font-weight:700;color:var(--faint);margin-bottom:2px}
+.dh-info div span{font-size:13.5px;font-weight:800}
+.dh-actions{display:flex;gap:7px;margin-top:18px;flex-wrap:wrap}
+.btn{border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;border:1.5px solid var(--line2);background:#fff;color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--deep);border-color:var(--deep);color:#fff}
+.btn.pri:hover{background:var(--deep2)}
+.btn.warn{color:#8a6208;border-color:#e3cd95}
 .btn.dangr{color:var(--danger);border-color:#ecc6c6}
+.btn.sm{padding:5px 12px;font-size:11.5px;border-radius:8px}
 
-.cols{display:grid;grid-template-columns:1fr 330px;gap:14px;align-items:start}
-@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.cols{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
-.panel-h{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--line)}
-.panel-h b{font-size:14px;font-weight:900;letter-spacing:-.2px}
-.panel-h .mini{margin-left:auto;font-size:11px;font-weight:800;color:var(--sub)}
-.panel-b{padding:14px 18px 16px}
+.panel-h{display:flex;align-items:center;gap:8px;padding:15px 20px;border-bottom:1px solid var(--line)}
+.panel-h b{font-size:15px;font-weight:900;letter-spacing:-.3px}
+.panel-h .mini{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--sub)}
+.panel-b{padding:8px 20px 18px}
 
-/* 업무 체크리스트 */
-.task{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
-.task:last-child{border-bottom:none}
-.ck{width:22px;height:22px;border:2px solid var(--line2);border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;transition:all .12s;margin-top:1px;cursor:pointer}
-.ck.on{background:var(--teal);border-color:var(--teal)}
-.ck svg{opacity:0;transition:opacity .12s}
-.ck.on svg{opacity:1}
-.ck.lock{opacity:.45;cursor:not-allowed}
+.task{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.task:last-of-type{border-bottom:none}
+.ck{width:24px;height:24px;border:2px solid var(--line2);border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;transition:all .12s;margin-top:1px;cursor:pointer;color:var(--faint)}
+.ck:hover{border-color:var(--rc,var(--teal))}
+.ck.on{background:var(--rc,var(--teal));border-color:var(--rc,var(--teal));color:#fff}
+.ck.lock{background:var(--paper);border-style:dashed;cursor:not-allowed}
+.ck.lock.on{background:color-mix(in srgb,var(--rc,var(--teal)) 55%,#fff);border-style:solid;border-color:transparent}
 .task-m{flex:1;min-width:0}
-.task-label{font-size:13.5px;font-weight:700;line-height:1.4}
+.task-label{font-size:14px;font-weight:700;line-height:1.45}
 .task.done .task-label{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--line2)}
-.task-sub{display:flex;align-items:center;gap:7px;margin-top:3px;flex-wrap:wrap}
-.deptchip{font-size:9.5px;font-weight:800;padding:1.5px 8px;border-radius:4px;background:var(--paper);border:1px solid var(--line);color:var(--sub)}
-.deptchip.영업{background:#e7eefc;border-color:#cdddf7;color:#2f6bd8}
-.deptchip.설계{background:#fbe9f0;border-color:#f3cfdd;color:#c2416f}
-.deptchip.생산기술{background:#e4f2e9;border-color:#c9e4d3;color:#2e7d4f}
-.deptchip.개발{background:#fbe9f0;border-color:#f3cfdd;color:#c2416f}
-.deptchip.기술{background:#e4f2e9;border-color:#c9e4d3;color:#2e7d4f}
-.bubar{margin-bottom:10px}
-.bubtn{border:none;background:none;font-size:14px;font-weight:800;color:var(--faint);padding:4px 2px;margin-right:14px;border-bottom:2.5px solid transparent}
-.bubtn.on{color:var(--teal-ink);border-bottom-color:var(--teal)}
-.buchip{font-size:10px;font-weight:800;background:rgba(255,255,255,.18);border-radius:5px;padding:2px 8px;flex-shrink:0}
-.deptchip.전장제어{background:#f2ecdc;border-color:#e4d7b4;color:#8c6505}
-.task-by{font-size:10.5px;color:var(--faint)}
-.task-del{background:none;border:none;color:var(--line2);font-size:16px;line-height:1;padding:3px;flex-shrink:0}
+.task.locked:not(.done) .task-label{color:var(--sub)}
+.task-sub{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.task-by{font-size:11px;color:var(--faint)}
+.task-del{background:none;border:none;color:var(--line2);font-size:17px;line-height:1;padding:3px;flex-shrink:0}
 .task-del:hover{color:var(--danger)}
-.addtask{display:flex;gap:7px;margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--line)}
-.addtask input{flex:1;border:1.5px solid var(--line2);border-radius:8px;padding:8px 11px;font-size:13px;min-width:0}
-.addtask select{border:1.5px solid var(--line2);border-radius:8px;padding:8px 8px;font-size:12px;background:#fff}
+.addtask{display:flex;gap:7px;margin-top:6px;padding-top:14px;border-top:1.5px dashed var(--line2);flex-wrap:wrap}
+.addtask input{flex:1;min-width:160px;border:1.5px solid var(--line2);border-radius:10px;padding:9px 12px;font-size:13.5px}
+.addtask select{border:1.5px solid var(--line2);border-radius:10px;padding:9px 9px;font-size:12.5px;background:#fff}
+.addtask input:focus,.addtask select:focus{outline:none;border-color:var(--teal)}
+.role-note{font-size:11.5px;color:var(--sub);background:var(--mint2);border-radius:9px;padding:9px 13px;margin:8px 0 2px;line-height:1.6}
 
-/* 담당 패널 */
-.gr-block{padding:10px 0;border-bottom:1px solid var(--line)}
-.gr-block:last-child{border-bottom:none}
-.gr-name{font-size:11.5px;font-weight:900;color:var(--sub);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.gr-block{padding:12px 0;border-bottom:1px solid var(--line)}
+.gr-block:last-of-type{border-bottom:none}
+.gr-name{margin-bottom:7px}
 .people{display:flex;gap:5px;flex-wrap:wrap}
-.pchip{display:inline-flex;align-items:center;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:3.5px 11px;font-size:12px;font-weight:700}
-.pchip .rk{font-size:9.5px;color:var(--faint);font-weight:700}
-.pchip.lead{background:var(--teal-soft);border-color:#bfe3dc;color:var(--teal-ink)}
+.pchip{display:inline-flex;align-items:center;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 11px;font-size:12.5px;font-weight:700}
+.pchip .rk{font-size:10px;color:var(--faint);font-weight:700}
+.pchip.lead{background:var(--mint2);border-color:#bfe3dc;color:var(--teal-d)}
 .pchip.none{color:var(--faint);border-style:dashed;background:none;font-weight:600}
-.watch-note{font-size:10.5px;color:var(--faint);margin-top:10px;line-height:1.6}
-
-/* 이력 */
-.hist{padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.watch-note{font-size:11px;color:var(--faint);margin-top:10px;line-height:1.65}
+.hist{padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px}
 .hist:last-child{border-bottom:none}
 .hist b{font-weight:800}
 .hist .hm{display:block;font-size:11px;color:var(--faint);margin-top:1px}
 
-/* ─── 모달 공통 ─── */
-.modal{position:fixed;inset:0;z-index:800;background:rgba(14,26,22,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow-y:auto}
+/* ═══ 모달 ═══ */
+.modal{position:fixed;inset:0;z-index:800;background:rgba(4,30,26,.6);display:none;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow-y:auto}
 .modal.show{display:flex}
-.mbox{background:#fff;border-radius:16px;width:100%;max-width:640px;box-shadow:0 30px 80px rgba(0,30,25,.4);overflow:hidden;animation:mIn .22s cubic-bezier(.3,1.2,.5,1)}
+.mbox{background:#fff;border-radius:18px;width:100%;max-width:660px;box-shadow:0 30px 80px rgba(0,30,25,.45);overflow:hidden;animation:mIn .22s cubic-bezier(.3,1.2,.5,1)}
 @keyframes mIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
-.mhead{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid var(--line)}
-.mhead b{font-size:16px;font-weight:900;letter-spacing:-.3px}
-.mhead .x{margin-left:auto;background:none;border:none;font-size:20px;color:var(--faint);padding:4px}
-.mbody{padding:18px 22px;max-height:66vh;overflow-y:auto}
-.mfoot{display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line);background:#fafcfb}
-.f{margin-bottom:13px}
-.f label{display:block;font-size:12px;font-weight:800;color:var(--sub);margin-bottom:5px}
-.f label .req{color:var(--danger)}
-.f input[type=text],.f input[type=date],.f select,.f textarea{width:100%;border:1.5px solid var(--line2);border-radius:9px;padding:10px 12px;font-size:14px}
-.f textarea{resize:vertical;min-height:72px;line-height:1.6}
-.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px rgba(0,147,129,.13)}
+.mhead{display:flex;align-items:center;gap:10px;padding:18px 24px;border-bottom:1px solid var(--line)}
+.mhead b{font-size:17px;font-weight:900;letter-spacing:-.4px}
+.mhead .x{margin-left:auto;background:none;border:none;font-size:22px;color:var(--faint);padding:2px 6px}
+.mbody{padding:20px 24px;max-height:66vh;overflow-y:auto}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;padding:15px 24px;border-top:1px solid var(--line);background:#fafcfb}
+.f{margin-bottom:14px}
+.f>label{display:block;font-size:12px;font-weight:800;color:var(--ink2);margin-bottom:6px}
+.f>label .req{color:var(--danger)}
+.f>input[type=text],.f>input[type=date],.f>select,.f>textarea,.row2 input{width:100%;border:1.5px solid var(--line2);border-radius:10px;padding:11px 13px;font-size:14px;background:#fff}
+.f>textarea{resize:vertical;min-height:76px;line-height:1.6}
+.f input:focus,.f textarea:focus,.row2 input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px rgba(0,147,129,.13)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 .f{margin-bottom:14px}
 @media(max-width:560px){.row2{grid-template-columns:1fr}}
-
-/* 등록 마법사 단계 표시 */
-.wiz-steps{display:flex;gap:6px;padding:14px 22px 0}
-.wstep{flex:1;text-align:center;font-size:11px;font-weight:800;color:var(--faint);padding-bottom:9px;border-bottom:2.5px solid var(--line)}
-.wstep.on{color:var(--teal-deep);border-bottom-color:var(--teal)}
-.wstep.done{color:var(--teal-deep);border-bottom-color:var(--teal-soft)}
-/* 유형 선택 카드 */
-.tygrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-@media(max-width:560px){.tygrid{grid-template-columns:1fr}}
-.tycard{border:1.5px solid var(--line2);border-radius:11px;padding:13px 15px;text-align:left;background:#fff;transition:all .12s}
-.tycard b{display:block;font-size:14px;font-weight:900;margin-bottom:3px}
-.tycard span{font-size:11.5px;color:var(--sub);line-height:1.5;display:block}
-.tycard.on{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 3px rgba(0,147,129,.12)}
-/* 업무 편집 목록 */
-.tedit{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
-.tedit input[type=text]{flex:1;border:1px solid transparent;border-radius:6px;padding:5px 8px;font-size:13px;background:none;min-width:0}
-.tedit input[type=text]:hover,.tedit input[type=text]:focus{border-color:var(--line2);background:#fff}
-.tedit select{border:1px solid var(--line2);border-radius:6px;padding:4px 6px;font-size:11.5px;background:#fff}
-/* 모달(.f) 내부 width:100% 규칙이 업무 행을 덮지 않도록 재지정 */
-.f .tedit input[type=text]{width:auto;flex:1;border:1px solid transparent;border-radius:6px;padding:5px 8px;font-size:13px;background:none}
-.f .tedit input[type=text]:hover,.f .tedit input[type=text]:focus{border-color:var(--line2);background:#fff;box-shadow:none}
-.f .tedit select{width:auto;flex:0 0 auto;border:1px solid var(--line2);border-radius:6px;padding:4px 6px;font-size:11.5px}
-/* 담당 지정 피커 */
-.pick-gr{margin-bottom:14px}
-.pick-gr-h{display:flex;align-items:center;gap:8px;margin-bottom:7px}
-.pick-gr-h b{font-size:13px;font-weight:900}
-.pick-gr-h small{font-size:10.5px;color:var(--faint);font-weight:600}
+.wiz-steps{display:flex;gap:6px;padding:16px 24px 0}
+.wstep{flex:1;font-size:11.5px;font-weight:800;color:var(--faint);padding-bottom:10px;border-bottom:3px solid var(--line)}
+.wstep.on{color:var(--ink);border-bottom-color:var(--teal)}
+.wstep.done{color:var(--teal-d);border-bottom-color:var(--mint)}
+.optgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:560px){.optgrid{grid-template-columns:1fr}}
+.opt{border:1.5px solid var(--line2);border-radius:12px;padding:14px 16px;text-align:left;background:#fff;transition:all .12s;white-space:normal}
+.opt b{display:block;font-size:14.5px;font-weight:900;margin-bottom:3px}
+.opt span{font-size:12px;color:var(--sub);line-height:1.5;display:block}
+.opt.on{border-color:var(--deep);background:var(--mint2);box-shadow:inset 0 0 0 1px var(--deep)}
+.tedit{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.tedit input{flex:1;min-width:0;border:1px solid transparent;border-radius:7px;padding:6px 8px;font-size:13.5px;background:none}
+.tedit input:hover,.tedit input:focus{border-color:var(--line2);background:#fff;outline:none}
+.tedit select{flex:0 0 auto;border:1px solid var(--line2);border-radius:7px;padding:5px 6px;font-size:12px;background:#fff}
+.pick-gr{margin-bottom:16px}
+.pick-gr-h{display:flex;align-items:center;gap:9px;margin-bottom:8px;flex-wrap:wrap}
+.pick-gr-h small{font-size:11px;color:var(--faint);font-weight:600}
 .pick-list{display:flex;gap:5px;flex-wrap:wrap}
-.pk{border:1.5px solid var(--line2);background:#fff;border-radius:14px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--ink);transition:all .1s}
-.pk.on{background:var(--teal-ink);border-color:var(--teal-ink);color:#fff}
-.pk .rk{font-size:9.5px;opacity:.6;font-weight:700;margin-left:3px}
+.pk{border:1.5px solid var(--line2);background:#fff;border-radius:16px;padding:5px 13px;font-size:12.5px;font-weight:700;color:var(--ink);transition:all .1s}
+.pk.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.pk .rk{font-size:10px;opacity:.6;font-weight:700;margin-left:3px}
 
-/* 기기 관리 */
-.dev-table{width:100%;border-collapse:collapse;font-size:12.5px}
-.dev-table th{text-align:left;font-size:11px;color:var(--sub);padding:9px 10px;border-bottom:1.5px solid var(--line2);font-weight:800}
-.dev-table td{padding:9px 10px;border-bottom:1px solid var(--line)}
-.dev-table .btn{padding:4px 11px;font-size:11px}
+/* 관리자 표 */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-size:11px;color:var(--sub);padding:10px 10px;border-bottom:1.5px solid var(--line2);font-weight:800;white-space:nowrap}
+.tbl td{padding:10px 10px;border-bottom:1px solid var(--line)}
+.tbl tr:last-child td{border-bottom:none}
 
-/* 토스트 · 오버레이 */
-#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--ink);color:#fff;border-radius:10px;padding:11px 20px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:all .28s cubic-bezier(.3,1.2,.5,1);z-index:999;max-width:88vw;text-align:center}
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--ink);color:#fff;border-radius:12px;padding:12px 22px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:all .28s cubic-bezier(.3,1.2,.5,1);z-index:999;max-width:88vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-#connErrOv{position:fixed;inset:0;z-index:900;background:rgba(14,26,22,.92);display:none;align-items:center;justify-content:center;padding:24px}
-#connErrOv .box{background:#fff;border-radius:16px;padding:30px 28px;max-width:360px;width:100%;text-align:center}
-#connErrOv .box b{display:block;font-size:16px;font-weight:900;margin:10px 0 7px}
-#connErrOv .box p{font-size:12.5px;color:var(--sub);line-height:1.7;margin-bottom:18px}
-#setupNote{display:none;max-width:560px;margin:60px auto;background:#fff;border:1.5px solid var(--line2);border-radius:14px;padding:28px;line-height:1.8;font-size:13.5px}
-#setupNote b{font-size:16px;display:block;margin-bottom:8px}
-code{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px}
+#connErrOv{position:fixed;inset:0;z-index:900;background:rgba(4,30,26,.93);display:none;align-items:center;justify-content:center;padding:24px}
+#connErrOv .box{background:#fff;border-radius:18px;padding:32px 28px;max-width:370px;width:100%;text-align:center}
+#connErrOv .box b{display:block;font-size:17px;font-weight:900;margin:12px 0 8px}
+#connErrOv .box p{font-size:13px;color:var(--sub);line-height:1.75;margin-bottom:20px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -284,62 +286,51 @@ code{background:var(--paper);border:1px solid var(--line);border-radius:5px;padd
 
 <!-- ═══ 로그인 ═══ -->
 <div id="loginPage">
-  <div class="lgbox">
-    <div class="lghead">
-      <img src="https://raw.githubusercontent.com/SugilYang/ets-news/main/assets/logo.png" alt="ETS">
+  <div class="lg-brand">
+    <img src="https://raw.githubusercontent.com/SugilYang/ets-news/main/assets/logo.png" alt="ETS">
+    <div>
       <h1>CS 트래커</h1>
-      <p>고객사 CS 건 진행 현황 관리</p>
+      <p>고객사 CS 건이 지금 어디까지 왔는지, 누구 차례인지, 무엇이 남았는지 한 화면에서 확인합니다.</p>
+      <div class="lg-rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
-    <div class="lgbody">
-      <div class="lgf"><label for="lgName">이름</label><input id="lgName" type="text" placeholder="다우오피스 등록 실명" autocomplete="off"></div>
-      <div class="lgf"><label for="lgPhone">휴대폰 뒷자리 4자리</label><input id="lgPhone" type="tel" maxlength="4" placeholder="0000" autocomplete="off"></div>
-      <button class="lgbtn" id="lgBtn" onclick="doLogin()">본인 확인하고 시작하기</button>
-      <div class="lgmsg" id="lgMsg"></div>
-    </div>
-    <div class="lgfoot">최초 1회 인증 후 이 기기에서는 자동 로그인됩니다.<br>로그인 문제 문의: 경영관리 양수길 책임 010-3469-2346</div>
+    <div class="lg-foot">ⓒ ETS Inc. 사내 전용</div>
   </div>
+  <div class="lg-form"><div class="lgbox" id="lgBox"></div></div>
 </div>
 
 <!-- ═══ 앱 ═══ -->
 <div id="app">
-  <div class="topbar">
-    <div class="topbar-in">
+  <div class="band"><div class="band-in">
+    <div class="topline">
       <img src="https://raw.githubusercontent.com/SugilYang/ets-news/main/assets/logo.png" alt="ETS">
-      <div class="app-name">CS 트래커<small>CUSTOMER SERVICE TRACKER</small></div>
-      <div class="sp"></div>
-      <div class="tb-user" id="tbUser"></div>
+      <span class="nm">CS 트래커</span>
+      <span class="sp"></span>
+      <span class="who" id="tbUser"></span>
       <button class="tb-btn" id="tbAdmin" onclick="toggleAdmin()">관리자</button>
       <button class="tb-btn" onclick="logout()">로그아웃</button>
     </div>
-  </div>
-  <div class="tabs"><div class="tabs-in">
-    <button class="tab on" id="tab-board" onclick="switchTab('board')">진행 보드</button>
-    <button class="tab" id="tab-done" onclick="switchTab('done')">완료 보관함</button>
-    <button class="tab" id="tab-devices" onclick="switchTab('devices')" style="display:none">기기 관리</button>
+    <div class="statline" id="statline"></div>
+    <div class="navline">
+      <button class="tab on" id="tab-board" onclick="switchTab('board')">진행 보드</button>
+      <button class="tab" id="tab-done" onclick="switchTab('done')">완료 보관함</button>
+      <button class="tab" id="tab-admin" onclick="switchTab('admin')" style="display:none">관리자</button>
+    </div>
   </div></div>
-
   <div class="wrap" id="mainWrap"></div>
 </div>
 
-<div id="setupNote">
-  <b>백엔드 연결 전입니다</b>
-  이 화면이 보이면 아직 <code>BACKEND_URL</code>이 설정되지 않은 것입니다.<br>
-  Apps Script 배포 후 웹 앱 URL을 코드에 넣고 다시 배포해 주세요.
-</div>
-
 <div id="connErrOv"><div class="box">
-  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#b5830a" stroke-width="1.6" style="margin:0 auto;display:block"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+  <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#c08a10" stroke-width="1.6" style="margin:0 auto;display:block"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
   <b>서버에 연결할 수 없습니다</b>
-  <p>데이터 서버(구글) 접속에 실패했습니다. 네트워크 상태를 확인해 주세요.<br><strong>데이터가 비어 보이는 것은 오류 때문이며 실제 CS 건이 삭제된 것이 아닙니다.</strong></p>
+  <p>네트워크 상태를 확인해 주세요. 데이터가 비어 보이는 것은 연결 문제 때문이며 실제 CS 건은 그대로 있습니다.</p>
   <button class="btn pri" style="width:100%" onclick="retryConn()">다시 연결하기</button>
 </div></div>
 
-<!-- 신규 등록 마법사 -->
 <div class="modal" id="mdNew"><div class="mbox">
-  <div class="mhead"><b id="wizTitle">새 CS 건 등록</b><button class="x" onclick="closeNew()">×</button></div>
+  <div class="mhead"><b>새 CS 건 등록</b><button class="x" onclick="closeNew()" aria-label="닫기">×</button></div>
   <div class="wiz-steps">
     <div class="wstep on" id="ws1">1. 기본 정보</div>
-    <div class="wstep" id="ws2">2. 유형 · 업무</div>
+    <div class="wstep" id="ws2">2. 유형과 업무</div>
     <div class="wstep" id="ws3">3. 담당 지정</div>
   </div>
   <div class="mbody" id="wizBody"></div>
@@ -349,20 +340,16 @@ code{background:var(--paper);border:1px solid var(--line);border-radius:5px;padd
   </div>
 </div></div>
 
-<!-- 담당 변경 -->
 <div class="modal" id="mdAssign"><div class="mbox">
-  <div class="mhead"><b>담당 변경</b><button class="x" onclick="closeModal('mdAssign')">×</button></div>
+  <div class="mhead"><b>담당 변경</b><button class="x" onclick="closeModal('mdAssign')" aria-label="닫기">×</button></div>
   <div class="mbody" id="assignBody"></div>
   <div class="mfoot"><button class="btn" onclick="closeModal('mdAssign')">취소</button><button class="btn pri" onclick="saveAssign()">담당 저장</button></div>
 </div></div>
 
-<!-- 보류 사유 -->
-<div class="modal" id="mdHold"><div class="mbox" style="max-width:440px">
-  <div class="mhead"><b>CS 건 보류</b><button class="x" onclick="closeModal('mdHold')">×</button></div>
-  <div class="mbody">
-    <div class="f"><label>보류 사유 <span class="req">*</span></label>
-    <textarea id="holdReason" placeholder="예: 고객사에서 작업 미진행 요청 (3월 재협의 예정)"></textarea></div>
-  </div>
+<div class="modal" id="mdHold"><div class="mbox" style="max-width:450px">
+  <div class="mhead"><b>CS 건 보류</b><button class="x" onclick="closeModal('mdHold')" aria-label="닫기">×</button></div>
+  <div class="mbody"><div class="f"><label>보류 사유 <span class="req">*</span></label>
+    <textarea id="holdReason" placeholder="예: 고객사에서 작업 미진행 요청 (1월 재협의 예정)"></textarea></div></div>
   <div class="mfoot"><button class="btn" onclick="closeModal('mdHold')">취소</button><button class="btn warn" onclick="confirmHold()">보류 처리</button></div>
 </div></div>
 
@@ -370,23 +357,19 @@ code{background:var(--paper);border:1px solid var(--line);border-radius:5px;padd
 
 <script>
 'use strict';
-/* ════════════════════════════════════════════════
-   ETS CS 트래커 — 고객사 CS 건 진행 현황 관리
-   (설계2 박하나 검토 요청 기반 · 해외물류 시스템 엔진 포크)
-   ════════════════════════════════════════════════ */
-const APP_VERSION='20261214-220732';
-// ★ Apps Script 배포 후 웹 앱 URL로 교체
+/* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
+const APP_VERSION='20261214-222021';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
-/* ─── 새 버전 자동 감지 (5분/포커스) ─── */
+/* ─── 새 버전 자동 감지 ─── */
 async function checkVersion(){
   try{
     const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});
-    const t=await r.text();
-    const m=t.match(/const APP_VERSION='([^']+)'/);
+    const m=(await r.text()).match(/const APP_VERSION='([^']+)'/);
     if(!m)return;
     if(m[1]===APP_VERSION){sessionStorage.removeItem('cs_update_target');return;}
-    if(sessionStorage.getItem('cs_update_target')===m[1])return; // 루프 방지
+    if(sessionStorage.getItem('cs_update_target')===m[1])return;
+    if(document.querySelector('.modal.show'))return; // 입력 중에는 보류
     sessionStorage.setItem('cs_update_target',m[1]);
     location.reload();
   }catch(e){}
@@ -395,7 +378,7 @@ setInterval(checkVersion,5*60*1000);
 window.addEventListener('focus',checkVersion);
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 
-/* ─── 백엔드 통신 (JSONP 조회 / no-cors POST 저장) ─── */
+/* ─── 백엔드 통신 ─── */
 function callBackend(params){
   return new Promise((resolve,reject)=>{
     const cbName='cs_cb_'+Math.random().toString(36).slice(2);
@@ -411,36 +394,27 @@ function callBackend(params){
 }
 async function postBackend(params){
   await fetch(BACKEND_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(params)});
-  return {ok:true,posted:true};
+  return {ok:true};
 }
 
-/* ─── 상수 ─── */
-const CS_TYPES=['유지보수','설계개조','서류제출','기타'];
-// 사업부별 역할 → 다우 조직도 부서 매핑 (2026-12 조직 기준)
-//  · gr: 그 역할의 GR(BM) 부서 / teams: 실무 팀
-//  · heads: 사업부 공통 리더 부서 (현재 미사용 — 사업부장·그룹장은 알림 제외)
-//  · S/F GR(신두섭)은 개발·기술의 BM 역할 / 제외: 베트남 소속(제어팀·제조팀·CNC & Laser·기술담당 등), 사업부장·그룹장
+/* ─── 조직 구조 (2026-12 기준) ───
+   gr: 그 역할의 BM 부서 / teams: 실무 팀. 사업부장·그룹장은 알림 대상 아님 */
 const BUS={
-  '2차전지':{label:'2차전지',heads:[],roles:[
+  '2차전지':{label:'2차전지',roles:[
     {key:'영업',gr:[],teams:['영업']},
     {key:'설계',gr:['설계 GR'],teams:['설계1','설계2']},
     {key:'생산기술',gr:['생산기술 GR'],teams:['생산기술1','생산기술2','생산관리']},
     {key:'전장제어',gr:['전장제어 GR'],teams:['제어','전장']},
   ]},
-  'S/F':{label:'Smart Factory',heads:[],roles:[
+  'S/F':{label:'Smart Factory',roles:[
     {key:'영업',gr:[],teams:['S/F 영업']},
     {key:'개발',gr:['S/F GR'],teams:['개발']},
     {key:'기술',gr:['S/F GR'],teams:['기술']},
   ]},
 };
 const BU_KEYS=Object.keys(BUS);
-// 유형 템플릿의 역할명을 S/F 역할로 변환
 const SF_ROLE_MAP={'설계':'개발','생산기술':'기술','전장제어':'기술'};
-function buOf(cs){return (cs&&cs.bu&&BUS[cs.bu])?cs.bu:'2차전지';}
-function rolesOf(bu){return BUS[bu].roles.map(r=>r.key);}
-function roleDef(bu,role){return BUS[bu].roles.find(r=>r.key===role)||{gr:[],teams:[]};}
-function mapRole(bu,role){return bu==='S/F'?(SF_ROLE_MAP[role]||role):role;}
-// 유형별 기본 업무 템플릿 (박하나 메일 기반 초안 — 건별로 수정 가능)
+const CS_TYPES=['유지보수','설계개조','서류제출','기타'];
 const TASK_TEMPLATES={
   '유지보수':[
     {label:'CS 접수 확인 · 고객사 요청 내용 정리',dept:'영업'},
@@ -474,21 +448,27 @@ const TASK_TEMPLATES={
     {label:'처리 완료',dept:'영업'},
   ],
 };
+function buOf(cs){return (cs&&cs.bu&&BUS[cs.bu])?cs.bu:'2차전지';}
+function rolesOf(bu){return BUS[bu].roles.map(r=>r.key);}
+function roleDef(bu,role){return BUS[bu].roles.find(r=>r.key===role)||{gr:[],teams:[]};}
+function mapRole(bu,role){return bu==='S/F'?(SF_ROLE_MAP[role]||role):role;}
+function taskRole(cs,t){return rolesOf(buOf(cs)).includes(t.dept)?t.dept:'기타';}
 
 /* ─── 상태 ─── */
-let currentUser=null, isAdmin=false, isViewOnly=false;
-let csList=[], orgTree=null, orgFlat=[];
+let currentUser=null, isAdmin=false;
+let csList=[], orgFlat=[];
 let curTab='board', curCsId=null;
-let filterType='전체', filterSt='전체', filterMine=false, searchQ='', filterBu='전체';
-const SUPER_EMP='2024020101'; // 양수길 — 자동 관리자
+let filterType='전체', filterHold=false, filterMine=false, searchQ='', filterBu='전체';
+const SUPER_EMP='2024020101';
 const ADMIN_PW='4028';
 
 /* ─── 유틸 ─── */
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
-const today=()=>{const d=new Date(Date.now()+9*3600*1000);return d.toISOString().slice(0,10);};
-const now=()=>{const d=new Date(Date.now()+9*3600*1000);return d.toISOString().slice(5,16).replace('T',' ');};
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2400);}
+const kst=()=>new Date(Date.now()+9*3600*1000).toISOString();
+const today=()=>kst().slice(0,10);
+const now=()=>kst().slice(5,16).replace('T',' ');
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2600);}
 function userLabel(u){return u?(u.name+(u.rank?' '+u.rank:'')):'';}
 function newId(){return 'CS'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();}
 function getDeviceId(){
@@ -497,78 +477,137 @@ function getDeviceId(){
   return id;
 }
 function getDeviceType(){return /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'mobile':'pc';}
+async function pwHash(name,pw){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ets-cs|'+name+'|'+pw));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
 
-/* ─── 로그인 ─── */
-async function boot(){
-  if(BACKEND_URL.indexOf('여기에')===0){
-    $('loginPage').style.display='none';$('setupNote').style.display='block';return;
+/* ═══ 로그인: 이름 → (처음이면 휴대폰 확인 후 비밀번호 설정 / 아니면 비밀번호) ═══ */
+let lg={step:'name',name:'',phone4:'',msg:'',cls:''};
+function lgSet(patch){Object.assign(lg,patch);renderLogin();}
+function renderLogin(){
+  const b=$('lgBox');
+  const msg=`<div class="lgmsg ${lg.cls}" id="lgMsg">${esc(lg.msg)}</div>`;
+  const help=`<div class="lghelp">비밀번호를 잊으셨다면 관리자에게 초기화를 요청해 주세요.<br>경영관리 양수길 책임 010-3469-2346</div>`;
+  if(lg.step==='name'){
+    b.innerHTML=`<h2>이름을 입력해 주세요</h2><div class="lead">처음이면 본인 확인 후 비밀번호를 정하고, 이미 정했다면 비밀번호로 로그인합니다.</div>
+      <div class="lgf"><label for="lgName">이름</label><input id="lgName" type="text" placeholder="실명" autocomplete="username" value="${esc(lg.name)}"></div>
+      <button class="lgbtn" id="lgGo" onclick="lgName()">계속</button>${msg}${help}`;
+    bindEnter('lgName',lgName);$('lgName').focus();
+  }else if(lg.step==='pw'){
+    b.innerHTML=`<h2>비밀번호로 로그인</h2><div class="lead">설정해 둔 비밀번호를 입력해 주세요.</div>
+      <div class="lgwho">${esc(lg.name)}<span>님</span></div>
+      <div class="lgf"><label for="lgPw">비밀번호</label><input id="lgPw" type="password" autocomplete="current-password"></div>
+      <button class="lgbtn" id="lgGo" onclick="lgPw()">로그인</button>${msg}
+      <div class="lgrow"><button class="lglink" onclick="lgSet({step:'name',msg:''})">이름 다시 입력</button><button class="lglink" onclick="lgSet({step:'first',msg:''})">처음이라 비밀번호가 없어요</button></div>${help}`;
+    bindEnter('lgPw',lgPw);$('lgPw').focus();
+  }else if(lg.step==='first'){
+    b.innerHTML=`<h2>처음 오셨네요</h2><div class="lead">휴대폰 번호 뒷자리 4자리로 본인을 확인합니다.</div>
+      <div class="lgwho">${esc(lg.name)}<span>님</span></div>
+      <div class="lgf"><label for="lgPhone">휴대폰 뒷자리 4자리</label><input id="lgPhone" type="tel" maxlength="4" inputmode="numeric" placeholder="0000" autocomplete="off"></div>
+      <button class="lgbtn" id="lgGo" onclick="lgFirst()">본인 확인</button>${msg}
+      <div class="lgrow"><button class="lglink" onclick="lgSet({step:'name',msg:''})">이름 다시 입력</button></div>${help}`;
+    bindEnter('lgPhone',lgFirst);$('lgPhone').focus();
+  }else{
+    b.innerHTML=`<h2>비밀번호를 정해 주세요</h2><div class="lead">본인 확인이 끝났습니다. 다음부터는 이름과 이 비밀번호로 로그인합니다.</div>
+      <div class="lgwho">${esc(lg.name)}<span>님</span></div>
+      <div class="lgf"><label for="lgNew">새 비밀번호 (4자 이상)</label><input id="lgNew" type="password" autocomplete="new-password"></div>
+      <div class="lgf"><label for="lgNew2">한 번 더 입력</label><input id="lgNew2" type="password" autocomplete="new-password"></div>
+      <button class="lgbtn" id="lgGo" onclick="lgSetPw()">비밀번호 정하고 시작하기</button>${msg}`;
+    bindEnter('lgNew2',lgSetPw);$('lgNew').focus();
   }
-  // 기기 자동 로그인
+}
+function bindEnter(id,fn){$(id).addEventListener('keydown',e=>{if(e.key==='Enter')fn();});}
+function lgBusy(t){const g=$('lgGo');if(g){g.disabled=true;g.textContent=t;}}
+const NET_ERR='서버에 연결할 수 없습니다.\n네트워크 확인 후 다시 시도해 주세요.';
+async function lgName(){
+  const name=$('lgName').value.trim();
+  if(!name){lgSet({msg:'이름을 입력해 주세요.',cls:'err'});return;}
+  lg.name=name;lgBusy('확인 중...');
+  try{
+    const r=await callBackend({action:'userStatus',name});
+    if(!r||!r.ok){lgSet({msg:(r&&r.message)||'등록된 직원을 찾을 수 없습니다.',cls:'err'});return;}
+    lgSet({step:r.hasPw?'pw':'first',msg:'',cls:''});
+  }catch(e){lgSet({msg:NET_ERR,cls:'err'});}
+}
+async function lgPw(){
+  const pw=$('lgPw').value;
+  if(!pw){lgSet({msg:'비밀번호를 입력해 주세요.',cls:'err'});return;}
+  lgBusy('로그인 중...');
+  try{
+    const r=await callBackend({action:'pwLogin',name:lg.name,pw:await pwHash(lg.name,pw)});
+    if(r&&r.ok&&r.name){await afterAuth(r);return;}
+    lgSet({msg:(r&&r.message)||'이름 또는 비밀번호가 일치하지 않습니다.',cls:'err'});
+  }catch(e){lgSet({msg:NET_ERR,cls:'err'});}
+}
+async function lgFirst(){
+  const p=$('lgPhone').value.trim();
+  if(!/^\d{4}$/.test(p)){lgSet({msg:'휴대폰 뒷자리 4자리를 숫자로 입력해 주세요.',cls:'err'});return;}
+  lgBusy('확인 중...');
+  try{
+    const r=await callBackend({action:'login',name:lg.name,phone4:p});
+    if(r&&r.ok){lg.phone4=p;lgSet({step:'setpw',msg:'',cls:''});return;}
+    if(r&&r.reason==='HAS_PW'){lgSet({step:'pw',msg:'이미 비밀번호가 설정되어 있습니다. 비밀번호로 로그인해 주세요.',cls:'err'});return;}
+    lgSet({msg:(r&&r.message)||'일치하는 직원 정보가 없습니다.',cls:'err'});
+  }catch(e){lgSet({msg:NET_ERR,cls:'err'});}
+}
+async function lgSetPw(){
+  const a=$('lgNew').value,b2=$('lgNew2').value;
+  if(a.length<4){lgSet({msg:'비밀번호는 4자 이상으로 정해 주세요.',cls:'err'});return;}
+  if(a!==b2){lgSet({msg:'두 비밀번호가 서로 다릅니다. 다시 입력해 주세요.',cls:'err'});return;}
+  lgBusy('저장 중...');
+  try{
+    const r=await callBackend({action:'setPw',name:lg.name,phone4:lg.phone4,pw:await pwHash(lg.name,a)});
+    if(r&&r.ok&&r.name){await afterAuth(r);return;}
+    lgSet({msg:(r&&r.message)||'비밀번호를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',cls:'err'});
+  }catch(e){lgSet({msg:NET_ERR,cls:'err'});}
+}
+async function afterAuth(r){
+  const u={name:r.name,rank:r.rank||'',dept:r.dept||'',empNo:r.empNo||''};
+  try{await callBackend({action:'deviceBind',deviceId:getDeviceId(),devType:getDeviceType(),name:u.name,rank:u.rank,dept:u.dept,empNo:u.empNo});}catch(e){}
+  enterApp(u);
+}
+async function boot(){
   try{
     const r=await callBackend({action:'deviceCheck',deviceId:getDeviceId()});
     if(r&&r.ok&&r.bound){enterApp({name:r.name,rank:r.rank,dept:r.dept,empNo:r.empNo});return;}
   }catch(e){}
-  $('lgName').focus();
+  renderLogin();
 }
-$('lgName')&&$('lgName').addEventListener('keydown',e=>{if(e.key==='Enter')$('lgPhone').focus();});
-$('lgPhone')&&$('lgPhone').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
-
-async function doLogin(){
-  const name=$('lgName').value.trim(), phone4=$('lgPhone').value.trim();
-  const msg=$('lgMsg');
-  if(!name||!phone4){msg.className='lgmsg err';msg.textContent='이름과 휴대폰 뒷자리를 입력해 주세요.';return;}
-  $('lgBtn').disabled=true;msg.className='lgmsg ok';msg.textContent='본인 확인 중...';
-  let u=null;
-  try{
-    const r=await callBackend({action:'login',name,phone4});
-    if(r&&r.ok)u={name:r.name,rank:r.rank,dept:r.dept,empNo:r.empNo};
-    else{msg.className='lgmsg err';msg.textContent=(r&&r.message)||'일치하는 직원 정보가 없습니다.';$('lgBtn').disabled=false;return;}
-  }catch(e){
-    msg.className='lgmsg err';msg.textContent='인증 서버에 연결할 수 없습니다.\n네트워크 확인 후 다시 시도해 주세요.';$('lgBtn').disabled=false;return;
-  }
-  try{await callBackend({action:'deviceBind',deviceId:getDeviceId(),devType:getDeviceType(),name:u.name,rank:u.rank,dept:u.dept,empNo:u.empNo});}catch(e){}
-  $('lgBtn').disabled=false;
-  enterApp(u);
-}
-
 async function enterApp(u){
   currentUser=u;
   $('loginPage').style.display='none';
   $('app').style.display='block';
-  $('tbUser').innerHTML=`<span class="dot"></span><b>${esc(userLabel(u))}</b><span class="tb-dept"> · ${esc(u.dept||'')}</span>`;
-  if(String(u.empNo)===SUPER_EMP&&!isAdmin){
-    isAdmin=true;$('tbAdmin').classList.add('on');$('tbAdmin').textContent='관리자 ON';
-    $('tab-devices').style.display='block';
-  }
+  $('tbUser').innerHTML=`<b>${esc(userLabel(u))}</b><span class="dp"> · ${esc(u.dept||'')}</span>`;
+  if(String(u.empNo)===SUPER_EMP)setAdmin(true,true);
   render();
   await loadAll();
-  render();
-  loadOrg();
-  // 딥링크 ?cs=id
+  await loadOrg();
   const p=new URLSearchParams(location.search);
-  if(p.get('cs')){openCs(p.get('cs'));history.replaceState(null,'',location.pathname);}
+  if(p.get('cs')){curCsId=p.get('cs');history.replaceState(null,'',location.pathname);}
+  render();
 }
-
 async function logout(){
-  if(!confirm(`로그아웃하시겠습니까?\n이 기기의 인증(${userLabel(currentUser)})이 해제되며,\n다른 직원이 이 기기에서 로그인할 수 있습니다.`))return;
+  if(!confirm('로그아웃하시겠습니까?\n이 기기의 자동 로그인이 해제됩니다.'))return;
   try{await callBackend({action:'deviceUnbind',deviceId:getDeviceId()});}catch(e){}
   localStorage.removeItem('cs_device_id');
   location.reload();
 }
-
+function setAdmin(on,silent){
+  isAdmin=on;
+  $('tbAdmin').classList.toggle('on',on);$('tbAdmin').textContent=on?'관리자 ON':'관리자';
+  $('tab-admin').style.display=on?'block':'none';
+  if(!on&&curTab==='admin'){switchTab('board');return;}
+  if(!silent)render();
+}
 function toggleAdmin(){
-  if(isAdmin){
-    isAdmin=false;$('tbAdmin').classList.remove('on');$('tbAdmin').textContent='관리자';
-    $('tab-devices').style.display='none';
-    if(curTab==='devices')switchTab('board');else render();
-    return;
-  }
+  if(isAdmin){setAdmin(false);return;}
   const pw=prompt('관리자 비밀번호를 입력하세요');
-  if(pw===ADMIN_PW){isAdmin=true;$('tbAdmin').classList.add('on');$('tbAdmin').textContent='관리자 ON';$('tab-devices').style.display='block';render();toast('관리자 모드가 켜졌습니다');}
+  if(pw===ADMIN_PW){setAdmin(true);toast('관리자 모드가 켜졌습니다');}
   else if(pw!=null)toast('비밀번호가 일치하지 않습니다');
 }
 
-/* ─── 데이터 로드 (재시도 3회 → 오류 화면) ─── */
+/* ─── 데이터 ─── */
 async function loadAll(){
   for(let a=1;a<=3;a++){
     try{
@@ -577,57 +616,49 @@ async function loadAll(){
     }catch(e){}
     if(a<3)await new Promise(res=>setTimeout(res,1200));
   }
-  csList=[];
-  $('connErrOv').style.display='flex';
+  csList=[];$('connErrOv').style.display='flex';
   return false;
 }
 async function retryConn(){
   const b=document.querySelector('#connErrOv .btn');b.disabled=true;b.textContent='연결 중...';
   const ok=await loadAll();
   b.disabled=false;b.textContent='다시 연결하기';
-  if(ok){render();toast('서버 연결 성공');}
-  else toast('여전히 연결할 수 없습니다');
+  if(ok){render();toast('서버에 다시 연결했습니다');}else toast('여전히 연결할 수 없습니다');
 }
 function saveCs(item){
   item.updated=now();
-  postBackend({action:'saveCS',id:item.id,data:JSON.stringify(item)}).catch(()=>toast('저장 통신 오류 — 네트워크를 확인해 주세요'));
+  postBackend({action:'saveCS',id:item.id,data:JSON.stringify(item)}).catch(()=>toast('저장하지 못했습니다. 네트워크를 확인해 주세요'));
 }
-
-/* ─── 조직도 (BM·TM 자동 포함용) ─── */
 async function loadOrg(){
   try{
     const r=await callBackend({action:'orgtree'});
-    if(r&&r.ok&&r.tree){orgTree=r.tree;orgFlat=[];r.tree.forEach(d=>d.members.forEach(m=>orgFlat.push({...m,dept:d.dept})));}
+    if(r&&r.ok&&r.tree){orgFlat=[];r.tree.forEach(d=>d.members.forEach(m=>orgFlat.push({...m,dept:d.dept})));}
   }catch(e){}
 }
+
+/* ─── 담당 · 리더 · 권한 ─── */
 const validName=n=>n&&!/공용|임시|관리자|메일|^ets/i.test(n);
 const isLeadRank=r=>/BM|TM|부서장/.test(r||'');
-// 역할 담당 후보 (팀원 + GR BM)
 function roleMembers(bu,role){
   const d=roleDef(bu,role),depts=[...d.gr,...d.teams];
   return orgFlat.filter(m=>depts.includes(m.dept)&&validName(m.name));
 }
-// 이 건·이 역할의 자동 공유 리더:
-//  GR의 BM + 담당자가 속한 팀의 TM·부서장 + 사업부 공통 리더(S/F GR)
+// 자동 공유 리더: 그 역할의 BM + 담당자가 속한 팀의 TM·부서장
 function leadersFor(cs,role){
-  const bu=buOf(cs),d=roleDef(bu,role);
+  const d=roleDef(buOf(cs),role);
   const assigned=((cs.assignees||{})[role])||[];
   if(!assigned.length)return [];
   const out=new Map();
   orgFlat.forEach(m=>{if(d.gr.includes(m.dept)&&validName(m.name))out.set(m.name,m);});
-  const teamsOfAssigned=new Set(orgFlat.filter(m=>assigned.includes(m.name)).map(m=>m.dept));
-  orgFlat.forEach(m=>{if(teamsOfAssigned.has(m.dept)&&d.teams.includes(m.dept)&&isLeadRank(m.rank))out.set(m.name,m);});
-  orgFlat.forEach(m=>{if(BUS[bu].heads.includes(m.dept)&&validName(m.name))out.set(m.name,m);});
+  const teams=new Set(orgFlat.filter(m=>assigned.includes(m.name)).map(m=>m.dept));
+  orgFlat.forEach(m=>{if(teams.has(m.dept)&&d.teams.includes(m.dept)&&isLeadRank(m.rank))out.set(m.name,m);});
   assigned.forEach(n=>out.delete(n));
   return [...out.values()];
 }
-// 담당 지정 화면 안내용: 이 역할의 리더 후보 전체
 function roleLeaderHint(bu,role){
   const d=roleDef(bu,role);
-  const names=orgFlat.filter(m=>validName(m.name)&&(d.gr.includes(m.dept)||(d.teams.includes(m.dept)&&isLeadRank(m.rank))||BUS[bu].heads.includes(m.dept))).map(m=>m.name);
-  return [...new Set(names)];
+  return [...new Set(orgFlat.filter(m=>validName(m.name)&&(d.gr.includes(m.dept)||(d.teams.includes(m.dept)&&isLeadRank(m.rank)))).map(m=>m.name))];
 }
-// 수신자: 지정 담당 전원 + 해당 리더 + 등록자
 function recipientsOf(cs){
   const names=new Set();
   rolesOf(buOf(cs)).forEach(role=>{
@@ -638,228 +669,246 @@ function recipientsOf(cs){
   return [...names];
 }
 function hasAnyAssignee(cs){return Object.values(cs.assignees||{}).some(a=>a&&a.length);}
+// 내 역할: 내 부서가 그 역할의 부서이거나, 이 건에서 그 역할 담당으로 지정된 경우
+function myRoles(cs){
+  if(!currentUser)return [];
+  const bu=buOf(cs);
+  return rolesOf(bu).filter(role=>{
+    const d=roleDef(bu,role);
+    return [...d.gr,...d.teams].includes(currentUser.dept)||(((cs.assignees||{})[role])||[]).includes(currentUser.name);
+  });
+}
+function isParticipant(cs){
+  return myRoles(cs).length>0||(cs.regBy||'').split(' ')[0]===currentUser.name;
+}
+// 업무 체크 권한: 관리자 / 자기 역할 업무 / '기타'는 이 건 관계자
+function canCheck(cs,t){
+  if(isAdmin)return true;
+  const role=taskRole(cs,t);
+  return role==='기타'?isParticipant(cs):myRoles(cs).includes(role);
+}
 
 /* ─── 알림 ─── */
 function sendNotify(cs,kind,extra){
   const to=recipientsOf(cs);
   if(!to.length)return;
   const link=location.origin+location.pathname+'?cs='+cs.id;
-  let title='',push='',lead='';
-  if(kind==='new'){title=`🆕 [CS] ${cs.pjt} · ${cs.title} — 담당 지정`;push=`[CS] 새 CS 건이 등록되었습니다: ${cs.pjt} · ${cs.title} (등록 ${userLabel(currentUser)})`;lead='새 CS 건의 담당자로 지정되었습니다';}
-  else if(kind==='task'){title=`✅ [CS] ${cs.title} — 업무 완료: ${extra}`;push=`[CS] ${cs.pjt} · ${cs.title}: 「${extra}」 완료 (처리 ${userLabel(currentUser)}) — 남은 업무 ${cs.tasks.filter(t=>!t.done).length}건`;lead='업무 1건이 완료 처리되었습니다';}
-  else if(kind==='done'){title=`🏁 [CS] ${cs.title} — 전체 완료`;push=`[CS] ${cs.pjt} · ${cs.title} 건의 모든 업무가 완료되었습니다. (처리 ${userLabel(currentUser)})`;lead='이 CS 건의 모든 업무가 완료되었습니다';}
-  else if(kind==='hold'){title=`⏸ [CS] ${cs.title} — 보류`;push=`[CS] ${cs.pjt} · ${cs.title} 건이 보류 처리되었습니다. 사유: ${extra}`;lead='이 CS 건이 보류 처리되었습니다';}
-  else if(kind==='resume'){title=`▶ [CS] ${cs.title} — 재개`;push=`[CS] ${cs.pjt} · ${cs.title} 건이 다시 진행됩니다. (처리 ${userLabel(currentUser)})`;lead='보류되었던 CS 건이 다시 진행됩니다';}
-  const mailHtml=buildMail(cs,lead,extra,link);
-  postBackend({action:'notify',to:to.join(','),title,push,mailHtml,senderEmpNo:currentUser.empNo||''}).catch(()=>{});
+  const who=userLabel(currentUser),head=`${cs.pjt} · ${cs.title}`;
+  const left=cs.tasks.filter(t=>!t.done).length;
+  const M={
+    new:['🆕 [CS] '+head+' — 담당 지정',`[CS] 새 CS 건이 등록되었습니다: ${head} (등록 ${who})`,'새 CS 건의 담당자로 지정되었습니다'],
+    task:['✅ [CS] '+cs.title+' — 업무 완료: '+extra,`[CS] ${head}: 「${extra}」 완료 (처리 ${who}) — 남은 업무 ${left}건`,'업무 1건이 완료되었습니다'],
+    done:['🏁 [CS] '+cs.title+' — 전체 완료',`[CS] ${head} 건의 모든 업무가 완료되었습니다. (처리 ${who})`,'이 CS 건의 모든 업무가 완료되었습니다'],
+    hold:['⏸ [CS] '+cs.title+' — 보류',`[CS] ${head} 건이 보류되었습니다. 사유: ${extra}`,'이 CS 건이 보류되었습니다'],
+    resume:['▶ [CS] '+cs.title+' — 재개',`[CS] ${head} 건이 다시 진행됩니다. (처리 ${who})`,'보류되었던 CS 건이 다시 진행됩니다'],
+  }[kind];
+  postBackend({action:'notify',to:to.join(','),title:M[0],push:M[1],mailHtml:buildMail(cs,M[2],extra,link),senderEmpNo:currentUser.empNo||''}).catch(()=>{});
 }
 function buildMail(cs,lead,extra,link){
   const doneN=cs.tasks.filter(t=>t.done).length;
-  const row=(k,v)=>`<tr><td style="padding:8px 0;border-bottom:1px solid #eef3f1;"><div style="font-size:11px;color:#93a19c;font-weight:bold;">${k}</div><div style="font-size:13.5px;color:#16211d;">${v}</div></td></tr>`;
-  return `<div style="max-width:480px;font-family:'Malgun Gothic',sans-serif;background:#ffffff;border:1px solid #dde4e1;border-radius:12px;overflow:hidden;">
-  <div style="background:#00695c;padding:20px 24px;">
-    <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.7);font-weight:bold;">ETS · CS TRACKER</div>
-    <div style="font-size:18px;font-weight:bold;color:#ffffff;margin-top:5px;">CS 진행 알림</div>
+  const next=cs.tasks.find(t=>!t.done);
+  const row=(k,v)=>`<tr><td style="padding:9px 0;border-bottom:1px solid #e8eeec;"><div style="font-size:11px;color:#98a5a1;font-weight:bold;">${k}</div><div style="font-size:13.5px;color:#0d1f1b;">${v}</div></td></tr>`;
+  return `<div style="max-width:480px;font-family:'Malgun Gothic',sans-serif;background:#ffffff;border:1px solid #dfe6e3;border-radius:14px;overflow:hidden;">
+  <div style="background:#04342d;padding:22px 26px;">
+    <div style="font-size:11px;color:#3fd9bf;font-weight:bold;">ETS CS 트래커</div>
+    <div style="font-size:19px;font-weight:bold;color:#ffffff;margin-top:6px;line-height:1.4;">${esc(lead)}</div>
   </div>
-  <div style="padding:20px 24px;">
-    <div style="font-size:16px;font-weight:bold;color:#16211d;line-height:1.4;">${esc(lead)}</div>
-    <table style="width:100%;border-collapse:collapse;margin-top:12px;">
+  <div style="padding:18px 26px 22px;">
+    <table style="width:100%;border-collapse:collapse;">
       ${row('프로젝트',esc(BUS[buOf(cs)].label)+' · '+esc(cs.pjt)+(cs.customer?' · '+esc(cs.customer):''))}
-      ${row('CS 건',esc(cs.title)+' <span style="font-size:11px;color:#5c6b66;">['+esc(cs.type)+']</span>')}
+      ${row('CS 건',esc(cs.title)+' <span style="font-size:11px;color:#64736e;">['+esc(cs.type)+']</span>')}
       ${extra?row('내용',esc(extra)):''}
-      ${row('업무 진행','총 '+cs.tasks.length+'건 중 '+doneN+'건 완료')}
+      ${row('진행','총 '+cs.tasks.length+'건 중 '+doneN+'건 완료')}
+      ${next?row('다음 업무',esc(next.label)+' <span style="font-size:11px;color:#64736e;">['+esc(next.dept)+']</span>'):''}
       ${row('처리자',esc(userLabel(currentUser)))}
     </table>
-    <a href="${link}" style="display:block;background:#009381;border-radius:8px;margin-top:16px;text-align:center;padding:12px 0;color:#ffffff;font-size:14px;font-weight:bold;text-decoration:none;">CS 건 확인하러 가기</a>
-    <div style="font-size:10.5px;color:#93a19c;margin-top:14px;line-height:1.7;border-top:1px solid #eef3f1;padding-top:10px;">본 메일은 ETS CS 트래커에서 자동 발송되었습니다.<br>담당자와 각 GR의 BM·TM에게 함께 발송됩니다.</div>
+    <a href="${link}" style="display:block;background:#009381;border-radius:10px;margin-top:18px;text-align:center;padding:13px 0;color:#ffffff;font-size:14px;font-weight:bold;text-decoration:none;">CS 건 확인하러 가기</a>
+    <div style="font-size:10.5px;color:#98a5a1;margin-top:14px;line-height:1.7;">ETS CS 트래커에서 자동 발송된 메일입니다. 담당자와 해당 조직의 리더에게 함께 발송됩니다.</div>
   </div></div>`;
 }
 
-/* ─── 렌더 ─── */
+/* ═══ 렌더 ═══ */
 function switchTab(t){
   curTab=t;curCsId=null;
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
   const el=$('tab-'+t);if(el)el.classList.add('on');
-  render();
+  render();window.scrollTo({top:0});
 }
 function render(){
+  renderStats();
   const w=$('mainWrap');
   if(curCsId){w.innerHTML=renderDetail(curCsId);return;}
-  if(curTab==='devices'){renderDevices();return;}
+  if(curTab==='admin'){renderAdmin();return;}
   w.innerHTML=renderBoard(curTab==='done');
 }
-
-function csProgress(cs){const d=cs.tasks.filter(t=>t.done).length;return {d,n:cs.tasks.length};}
-
-function renderBoard(doneMode){
-  const active=csList.filter(c=>doneMode?c.status==='완료':c.status!=='완료');
-  // KPI
+function renderStats(){
   const run=csList.filter(c=>c.status==='진행중'||c.status==='접수').length;
   const hold=csList.filter(c=>c.status==='보류').length;
-  const doneAll=csList.filter(c=>c.status==='완료').length;
   const late=csList.filter(c=>c.status!=='완료'&&c.due&&c.due<today()).length;
-  // 필터
-  let list=active.filter(c=>{
+  const done=csList.filter(c=>c.status==='완료').length;
+  const z=n=>n?'':' zero';
+  $('statline').innerHTML=`
+    <div class="stat${z(run)}"><b>${run}</b><span>진행 중</span></div>
+    <div class="stat hold${z(hold)}"><b>${hold}</b><span>보류</span></div>
+    <div class="stat late${z(late)}"><b>${late}</b><span>목표일 지남</span></div>
+    <div class="stat${z(done)}"><b>${done}</b><span>누적 완료</span></div>
+    <span class="sp"></span>
+    <button class="btn-new" onclick="openNew()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>CS 건 등록</button>`;
+}
+function pipeHtml(c){
+  const d=c.tasks.filter(t=>t.done).length;
+  return `<div class="pipe">${c.tasks.map(t=>`<i class="rc-${esc(taskRole(c,t))} ${t.done?'on':''}" title="${esc(t.label)} · ${esc(t.dept)}"></i>`).join('')}<small>${d}/${c.tasks.length}</small></div>`;
+}
+function renderBoard(doneMode){
+  let list=csList.filter(c=>doneMode?c.status==='완료':c.status!=='완료').filter(c=>{
     if(filterBu!=='전체'&&buOf(c)!==filterBu)return false;
     if(filterType!=='전체'&&c.type!==filterType)return false;
-    if(filterSt!=='전체'&&c.status!==filterSt)return false;
-    if(filterMine){
-      const mine=Object.values(c.assignees||{}).some(a=>(a||[]).includes(currentUser.name));
-      if(!mine)return false;
-    }
+    if(filterHold&&!doneMode&&c.status!=='보류')return false;
+    if(filterMine&&!Object.values(c.assignees||{}).some(a=>(a||[]).includes(currentUser.name)))return false;
     if(searchQ){
       const q=searchQ.toLowerCase();
-      const hay=(c.pjt+' '+c.title+' '+(c.customer||'')+' '+(c.desc||'')).toLowerCase();
-      if(!hay.includes(q))return false;
+      if(!(c.pjt+' '+c.title+' '+(c.customer||'')+' '+(c.desc||'')).toLowerCase().includes(q))return false;
     }
     return true;
   });
-  // 프로젝트별 그룹
-  const byPjt={};
-  list.forEach(c=>{const k=buOf(c)+'\u0001'+(c.pjt||'(프로젝트 미지정)');(byPjt[k]=byPjt[k]||[]).push(c);});
-  const pjts=Object.keys(byPjt).sort();
-
-  let h='';
-  if(!doneMode){
-    h+=`<div class="kpis">
-      <div class="kpi run"><b>${run}</b><span>진행 중인 CS</span></div>
-      <div class="kpi hold"><b>${hold}</b><span>보류</span></div>
-      <div class="kpi late"><b>${late}</b><span>목표일 지남</span></div>
-      <div class="kpi done"><b>${doneAll}</b><span>누적 완료</span></div>
-    </div>`;
-  }
-  h+=`<div class="filterbar bubar">
-    ${['전체',...BU_KEYS].map(b=>`<button class="bubtn ${filterBu===b?'on':''}" onclick="setFB('${b}')">${b==='전체'?'전체 사업부':esc(BUS[b].label)}</button>`).join('')}
+  const groups={};
+  list.forEach(c=>{const k=buOf(c)+'\u0001'+(c.pjt||'(프로젝트 미지정)');(groups[k]=groups[k]||[]).push(c);});
+  let h=`<div class="filters">
+    <div class="seg">${['전체',...BU_KEYS].map(b=>`<button class="${filterBu===b?'on':''}" onclick="setF('bu','${b}')">${b==='전체'?'전체 사업부':esc(BUS[b].label)}</button>`).join('')}</div>
+    <div class="searchbox"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" placeholder="프로젝트, CS 건, 고객사 검색" value="${esc(searchQ)}" oninput="setSQ(this.value)"></div>
   </div>
-  <div class="filterbar">
-    ${['전체',...CS_TYPES].map(t=>`<button class="chip ${filterType===t?'on':''}" onclick="setFT('${t}')">${t}</button>`).join('')}
-    ${doneMode?'':['보류'].map(s=>`<button class="chip ${filterSt===s?'on':''}" onclick="setFS('${s}')">보류만</button>`).join('')}
-    <button class="chip ${filterMine?'on':''}" onclick="setFM()">내 담당</button>
-    <div class="searchbox"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="프로젝트 · CS 건 · 고객사 검색" value="${esc(searchQ)}" oninput="setSQ(this.value)"></div>
-    ${doneMode?'':`<button class="btn-new" onclick="openNew()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>CS 건 등록</button>`}
+  <div class="filters" style="margin-top:-12px">
+    ${['전체',...CS_TYPES].map(t=>`<button class="chip ${filterType===t?'on':''}" onclick="setF('type','${t}')">${t==='전체'?'모든 유형':t}</button>`).join('')}
+    ${doneMode?'':`<button class="chip ${filterHold?'on':''}" onclick="setF('hold')">보류만</button>`}
+    <button class="chip ${filterMine?'on':''}" onclick="setF('mine')">내 담당만</button>
   </div>`;
-
-  if(!pjts.length){
-    h+=`<div class="empty"><b>${doneMode?'완료된 CS 건이 아직 없습니다':'표시할 CS 건이 없습니다'}</b>
-    <p>${doneMode?'진행 중인 건이 완료되면 이곳에 보관됩니다.':'고객사 요청 메일을 받으면 가장 먼저 여기 등록해 주세요.'}</p>
-    ${doneMode?'':'<button class="btn-new" style="margin:0 auto" onclick="openNew()">첫 CS 건 등록하기</button>'}</div>`;
+  const keys=Object.keys(groups).sort();
+  if(!keys.length){
+    const filtered=filterBu!=='전체'||filterType!=='전체'||filterHold||filterMine||searchQ;
+    h+=`<div class="empty"><b>${filtered?'조건에 맞는 CS 건이 없습니다':doneMode?'완료된 CS 건이 아직 없습니다':'등록된 CS 건이 없습니다'}</b>
+      <p>${filtered?'필터나 검색어를 바꿔 보세요.':doneMode?'모든 업무가 끝난 건이 이곳에 보관됩니다.':'고객사 요청 메일을 받으면 가장 먼저 여기에 등록해 주세요.'}</p>
+      ${(!filtered&&!doneMode)?'<button class="btn-new" onclick="openNew()">첫 CS 건 등록하기</button>':''}</div>`;
     return h;
   }
-  pjts.forEach(p=>{
-    const items=byPjt[p];
-    const cust=items.find(c=>c.customer)?.customer||'';
-    h+=`<section class="spine">
-      <div class="spine-head"><span class="buchip">${esc(BUS[p.split('\u0001')[0]].label)}</span><span class="pjt">${esc(p.split('\u0001')[1])}</span>${cust?`<span class="cust">${esc(cust)}</span>`:''}<span class="cnt">CS ${items.length}건</span></div>
-      <div class="spine-body">`;
+  keys.forEach(k=>{
+    const [bu,pjt]=k.split('\u0001'),items=groups[k];
+    const cust=(items.find(c=>c.customer)||{}).customer||'';
+    h+=`<section class="pjt"><div class="pjt-h"><span class="bu">${esc(BUS[bu].label)}</span><h3>${esc(pjt)}</h3>${cust?`<span class="cust">${esc(cust)}</span>`:''}<span class="cnt">CS ${items.length}건</span></div><div class="cards">`;
     items.forEach(c=>{
-      const pr=csProgress(c);
-      const grs=rolesOf(buOf(c)).filter(g=>((c.assignees||{})[g]||[]).length);
+      const next=c.tasks.find(t=>!t.done);
       const late=c.status!=='완료'&&c.due&&c.due<today();
-      h+=`<article class="cs-card ty-${esc(c.type)}" onclick="openCs('${c.id}')">
-        <div class="cs-row1"><span class="tychip ${esc(c.type)}">${esc(c.type)}</span><span class="cs-title">${esc(c.title)}</span><span class="stchip ${esc(c.status)}">${esc(c.status)}</span></div>
-        <div class="cs-prog"><div class="segbar">${c.tasks.map(t=>`<span class="seg ${t.done?'on':''}"></span>`).join('')}</div><small>${pr.d}/${pr.n} 업무</small></div>
-        <div class="cs-meta">${grs.map(g=>`<span class="grtag">${g} ${((c.assignees||{})[g]||[]).join('·')}</span>`).join('')}
-        ${c.due?`<span class="due ${late?'late':''}">목표 ${esc(c.due)}${late?' · 지남':''}</span>`:''}</div>
-      </article>`;
+      const mineNext=next&&c.status!=='보류'&&!isAdmin&&canCheck(c,next);
+      const roles=rolesOf(bu).filter(r=>((c.assignees||{})[r]||[]).length);
+      h+=`<button class="cs st-${esc(c.status)}" onclick="openCs('${c.id}')">
+        <div class="cs-top"><div class="cs-title">${esc(c.title)}</div><span class="stchip">${esc(c.status)}</span></div>
+        <span class="tychip">${esc(c.type)}</span>
+        ${pipeHtml(c)}
+        <div class="next">${c.status==='보류'?`<span class="lb">보류 사유</span><span class="tx">${esc(c.holdReason||'')}</span>`
+          :next?`<span class="lb">다음</span><span class="tx">${esc(next.label)}</span><span class="rdot rc-${esc(taskRole(c,next))}">${esc(next.dept)}</span>${mineNext?'<span class="mine">내 차례</span>':''}`
+          :`<span class="lb">완료</span><span class="tx">${esc(c.doneDate||'')}</span>`}</div>
+        <div class="cs-foot">${roles.map(r=>`<span class="pp rc-${esc(r)}">${esc(((c.assignees||{})[r]||[]).join(', '))}</span>`).join('')||'<span class="pp rc-기타">담당 미지정</span>'}
+          ${c.due?`<span class="due ${late?'late':''}">목표 ${esc(c.due.slice(5))}${late?' 지남':''}</span>`:''}</div>
+      </button>`;
     });
     h+=`</div></section>`;
   });
   return h;
 }
-function setFT(t){filterType=t;render();}
-function setFB(b){filterBu=b;render();}
-function setFS(s){filterSt=(filterSt===s?'전체':s);render();}
-function setFM(){filterMine=!filterMine;render();}
-function setSQ(v){searchQ=v;clearTimeout(window._sqT);window._sqT=setTimeout(render,250);
-  // 입력 포커스 유지
-  setTimeout(()=>{const i=document.querySelector('.searchbox input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},260);
+function setF(k,v){
+  if(k==='bu')filterBu=v;else if(k==='type')filterType=v;else if(k==='hold')filterHold=!filterHold;else if(k==='mine')filterMine=!filterMine;
+  render();
+}
+function setSQ(v){
+  searchQ=v;clearTimeout(window._sqT);
+  window._sqT=setTimeout(()=>{render();const i=$('sq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},260);
 }
 
 /* ─── 상세 ─── */
 function openCs(id){curCsId=id;render();window.scrollTo({top:0});}
 function closeCs(){curCsId=null;render();}
 function findCs(id){return csList.find(c=>c.id===id);}
-
+const CHECK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const LOCK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 function renderDetail(id){
   const c=findCs(id);
-  if(!c)return `<button class="back" onclick="closeCs()">← 보드로 돌아가기</button><div class="empty"><b>CS 건을 찾을 수 없습니다</b><p>삭제되었거나 아직 동기화되지 않았습니다.</p></div>`;
-  const pr=csProgress(c);
-  const canWork=c.status!=='완료'&&c.status!=='보류';
+  if(!c)return `<button class="back" onclick="closeCs()">← 보드로 돌아가기</button><div class="empty"><b>CS 건을 찾을 수 없습니다</b><p>삭제되었거나 주소가 잘못되었습니다.</p></div>`;
+  const bu=buOf(c),doneN=c.tasks.filter(t=>t.done).length;
+  const open=c.status!=='완료'&&c.status!=='보류';
+  const mine=myRoles(c);
   let h=`<button class="back" onclick="closeCs()">← 보드로 돌아가기</button>
-  <div class="detail-head ty-${esc(c.type)}">
-    <div class="dh-pjt">${esc(BUS[buOf(c)].label)} · ${esc(c.pjt)}${c.customer?' · '+esc(c.customer):''}</div>
-    <div class="dh-r1"><h2>${esc(c.title)}</h2><span class="tychip ${esc(c.type)}">${esc(c.type)}</span><span class="stchip ${esc(c.status)}">${esc(c.status)}</span></div>
+  <div class="dhead st-${esc(c.status)}">
+    <div class="dh-path">${esc(BUS[bu].label)} · ${esc(c.pjt)}${c.customer?' · '+esc(c.customer):''}</div>
+    <div class="dh-r1"><h2>${esc(c.title)}</h2><span class="stchip">${esc(c.status)}</span></div>
+    <span class="tychip">${esc(c.type)}</span>
     ${c.desc?`<div class="dh-desc">${esc(c.desc)}</div>`:''}
-    ${c.status==='보류'&&c.holdReason?`<div class="dh-desc" style="color:#8c6505"><b>보류 사유</b> — ${esc(c.holdReason)}</div>`:''}
+    ${c.status==='보류'&&c.holdReason?`<div class="dh-hold"><b>보류 사유</b> ${esc(c.holdReason)}</div>`:''}
+    <div class="dh-pipe">${pipeHtml(c)}</div>
     <div class="dh-info">
       <div><b>등록</b><span>${esc(c.regBy||'-')} · ${esc(c.regDate||'')}</span></div>
       <div><b>목표일</b><span>${esc(c.due||'미지정')}</span></div>
-      <div><b>업무 진행</b><span>${pr.d} / ${pr.n} 완료</span></div>
+      <div><b>진행</b><span>${doneN} / ${c.tasks.length} 완료</span></div>
     </div>
     <div class="dh-actions">
       <button class="btn" onclick="openAssign('${c.id}')">담당 변경</button>
-      ${c.status==='보류'
-        ?`<button class="btn pri" onclick="resumeCs('${c.id}')">다시 진행하기</button>`
-        :c.status!=='완료'?`<button class="btn warn" onclick="openHold('${c.id}')">보류 처리</button>`:''}
-      ${(isAdmin||c.status==='완료')&&c.status==='완료'?`<button class="btn" onclick="reopenCs('${c.id}')">완료 취소</button>`:''}
+      ${c.status==='보류'?`<button class="btn pri" onclick="resumeCs('${c.id}')">다시 진행하기</button>`
+        :c.status!=='완료'?`<button class="btn warn" onclick="openHold('${c.id}')">보류 처리</button>`
+        :`<button class="btn" onclick="reopenCs('${c.id}')">완료 취소</button>`}
       ${isAdmin?`<button class="btn dangr" onclick="delCs('${c.id}')">건 삭제</button>`:''}
     </div>
   </div>
   <div class="cols">
     <div class="panel">
-      <div class="panel-h"><b>업무 체크리스트</b><span class="mini">${pr.d}/${pr.n} 완료${canWork?'':' · '+esc(c.status)+' 상태'}</span></div>
-      <div class="panel-b">`;
+      <div class="panel-h"><b>업무 체크리스트</b><span class="mini">${doneN}/${c.tasks.length} 완료</span></div>
+      <div class="panel-b">
+      <div class="role-note">${isAdmin?'관리자는 모든 업무를 체크할 수 있습니다.':mine.length?`내 역할은 <b>${esc(mine.join(', '))}</b>입니다. 내 역할의 업무만 체크할 수 있습니다.`:'이 건에는 내 역할의 업무가 없어 보기만 할 수 있습니다.'}</div>`;
   c.tasks.forEach((t,i)=>{
-    h+=`<div class="task ${t.done?'done':''}">
-      <div class="ck ${t.done?'on':''} ${canWork?'':'lock'}" ${canWork?`onclick="toggleTask('${c.id}',${i})"`:''} role="checkbox" aria-checked="${t.done?'true':'false'}" tabindex="0">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-      </div>
+    const role=taskRole(c,t),ok=open&&canCheck(c,t);
+    h+=`<div class="task rc-${esc(role)} ${t.done?'done':''} ${ok?'':'locked'}">
+      <div class="ck ${t.done?'on':''} ${ok?'':'lock'}" onclick="toggleTask('${c.id}',${i})" role="checkbox" aria-checked="${t.done}" ${ok?'tabindex="0"':'aria-disabled="true"'} title="${ok?'':open?esc(t.dept)+' 담당만 체크할 수 있습니다':''}">${t.done?CHECK:ok?'':LOCK}</div>
       <div class="task-m">
         <div class="task-label">${esc(t.label)}</div>
-        <div class="task-sub"><span class="deptchip ${esc(t.dept)}">${esc(t.dept)}</span>${t.done?`<span class="task-by">${esc(t.by||'')} · ${esc(t.date||'')}</span>`:''}</div>
+        <div class="task-sub"><span class="rdot">${esc(t.dept)}</span>${(ok&&!t.done&&!isAdmin)?'<span class="mine">내 업무</span>':''}${t.done?`<span class="task-by">${esc(t.by||'')} · ${esc(t.date||'')}</span>`:''}</div>
       </div>
-      ${canWork&&!t.done?`<button class="task-del" onclick="delTask('${c.id}',${i})" title="업무 삭제">×</button>`:''}
+      ${ok&&!t.done?`<button class="task-del" onclick="delTask('${c.id}',${i})" title="업무 삭제" aria-label="업무 삭제">×</button>`:''}
     </div>`;
   });
-  if(canWork){
+  if(open&&(isAdmin||isParticipant(c))){
     h+=`<div class="addtask">
       <input id="ntLabel" placeholder="업무 추가 (예: 고객사 2차 미팅)" onkeydown="if(event.key==='Enter')addTask('${c.id}')">
-      <select id="ntDept">${rolesOf(buOf(c)).map(g=>`<option>${g}</option>`).join('')}<option>기타</option></select>
-      <button class="btn pri" onclick="addTask('${c.id}')">추가</button>
+      <select id="ntDept">${rolesOf(bu).map(g=>`<option ${mine[0]===g?'selected':''}>${g}</option>`).join('')}<option>기타</option></select>
+      <button class="btn pri" onclick="addTask('${c.id}')">업무 추가</button>
     </div>`;
   }
   h+=`</div></div>
     <div>
       <div class="panel" style="margin-bottom:14px">
-        <div class="panel-h"><b>담당 · 공유</b></div>
-        <div class="panel-b" style="padding-top:6px">`;
-  rolesOf(buOf(c)).forEach(gr=>{
-    const arr=(c.assignees||{})[gr]||[];
-    const leads=leadersFor(c,gr);
-    h+=`<div class="gr-block"><div class="gr-name">${gr}</div><div class="people">
+        <div class="panel-h"><b>담당과 공유</b></div>
+        <div class="panel-b">`;
+  rolesOf(bu).forEach(role=>{
+    const arr=(c.assignees||{})[role]||[],leads=leadersFor(c,role);
+    h+=`<div class="gr-block rc-${esc(role)}"><div class="gr-name"><span class="rdot" style="font-size:12px">${esc(role)}</span></div><div class="people">
       ${arr.length?arr.map(n=>`<span class="pchip">${esc(n)}</span>`).join(''):'<span class="pchip none">담당 없음</span>'}
-      ${leads.map(l=>`<span class="pchip lead">${esc(l.name)}<span class="rk">${esc(l.rank)}</span></span>`).join('')}
+      ${leads.map(l=>`<span class="pchip lead">${esc(l.name)}<span class="rk">${esc(l.rank||'리더')}</span></span>`).join('')}
     </div></div>`;
   });
-  h+=`<div class="watch-note">초록 칩은 자동 포함되는 각 GR의 BM·TM입니다. 담당자가 지정된 GR의 리더에게 모든 진행 알림이 함께 발송됩니다.</div>
-        </div>
-      </div>
+  h+=`<div class="watch-note">초록 칩은 자동으로 함께 알림을 받는 리더입니다. 그 역할의 BM과, 담당자가 속한 팀의 TM이 포함됩니다.</div>
+        </div></div>
       <div class="panel">
         <div class="panel-h"><b>진행 이력</b></div>
-        <div class="panel-b" style="padding-top:6px;max-height:340px;overflow-y:auto">
-          ${(c.history||[]).length?(c.history||[]).map(hh=>`<div class="hist"><b>${esc(hh.t)}</b><span class="hm">${esc(hh.m||'')}</span></div>`).join(''):'<div style="font-size:12px;color:var(--faint);padding:8px 0">아직 기록이 없습니다.</div>'}
-        </div>
-      </div>
+        <div class="panel-b" style="max-height:360px;overflow-y:auto">
+          ${(c.history||[]).length?(c.history||[]).map(x=>`<div class="hist"><b>${esc(x.t)}</b><span class="hm">${esc(x.m||'')}</span></div>`).join(''):'<div style="font-size:12.5px;color:var(--faint);padding:10px 0">아직 기록이 없습니다.</div>'}
+        </div></div>
     </div>
   </div>`;
   return h;
 }
-
 function pushHist(c,t,m){c.history=c.history||[];c.history.unshift({t,m:(m?m+' · ':'')+now()});}
-
 function toggleTask(id,i){
   const c=findCs(id);if(!c)return;
   const t=c.tasks[i];
+  if(c.status==='보류'){toast('보류 중인 건입니다. 먼저 다시 진행하기를 눌러 주세요');return;}
+  if(c.status==='완료'){toast('완료된 건입니다. 수정하려면 완료 취소를 눌러 주세요');return;}
+  if(!canCheck(c,t)){toast(`「${t.dept}」 담당만 체크할 수 있는 업무입니다`);return;}
   if(!t.done){
     t.done=true;t.by=userLabel(currentUser);t.date=now();
     pushHist(c,`「${t.label}」 완료`,t.by);
@@ -867,17 +916,14 @@ function toggleTask(id,i){
     if(c.status==='접수')c.status='진행중';
     if(left===0){
       c.status='완료';c.doneDate=today();
-      pushHist(c,'모든 업무 완료 — 건 완료 처리',userLabel(currentUser));
-      saveCs(c);sendNotify(c,'done');
-      toast('모든 업무가 완료되어 CS 건이 완료 처리되었습니다');
+      pushHist(c,'모든 업무 완료, 건 완료 처리',userLabel(currentUser));
+      saveCs(c);sendNotify(c,'done');toast('모든 업무가 끝나 CS 건이 완료되었습니다');
     }else{
-      saveCs(c);sendNotify(c,'task',t.label);
-      toast(`업무 완료 — 담당자 전원에게 알림을 보냈습니다 (남은 업무 ${left}건)`);
+      saveCs(c);sendNotify(c,'task',t.label);toast(`완료 처리하고 알림을 보냈습니다 (남은 업무 ${left}건)`);
     }
   }else{
     if(!confirm('완료 체크를 해제하시겠습니까?'))return;
     t.done=false;t.by='';t.date='';
-    if(c.status==='완료'){c.status='진행중';delete c.doneDate;}
     pushHist(c,`「${t.label}」 완료 해제`,userLabel(currentUser));
     saveCs(c);
   }
@@ -889,25 +935,24 @@ function addTask(id){
   if(!label){toast('업무 내용을 입력해 주세요');return;}
   c.tasks.push({label,dept:$('ntDept').value,done:false,by:'',date:''});
   pushHist(c,`업무 추가: 「${label}」`,userLabel(currentUser));
-  if(c.status==='완료'){c.status='진행중';delete c.doneDate;}
   saveCs(c);render();
 }
 function delTask(id,i){
   const c=findCs(id);if(!c)return;
   const t=c.tasks[i];
+  if(!canCheck(c,t)){toast(`「${t.dept}」 담당만 삭제할 수 있는 업무입니다`);return;}
+  if(c.tasks.length<=1){toast('업무는 1건 이상 남아 있어야 합니다');return;}
   if(!confirm(`「${t.label}」 업무를 삭제하시겠습니까?`))return;
   c.tasks.splice(i,1);
   pushHist(c,`업무 삭제: 「${t.label}」`,userLabel(currentUser));
   saveCs(c);render();
 }
-
-/* 보류 · 재개 · 완료취소 · 삭제 */
 let holdTarget=null;
 function openHold(id){holdTarget=id;$('holdReason').value='';$('mdHold').classList.add('show');setTimeout(()=>$('holdReason').focus(),80);}
 function confirmHold(){
   const c=findCs(holdTarget);if(!c)return;
   const r=$('holdReason').value.trim();
-  if(!r){toast('보류 사유를 입력해야 합니다');return;}
+  if(!r){toast('보류 사유를 입력해 주세요');return;}
   c.status='보류';c.holdReason=r;
   pushHist(c,'보류 처리',userLabel(currentUser)+' · '+r);
   saveCs(c);sendNotify(c,'hold',r);
@@ -916,8 +961,8 @@ function confirmHold(){
 function resumeCs(id){
   const c=findCs(id);if(!c)return;
   c.status=c.tasks.some(t=>t.done)?'진행중':'접수';delete c.holdReason;
-  pushHist(c,'보류 해제 — 다시 진행',userLabel(currentUser));
-  saveCs(c);sendNotify(c,'resume');render();toast('다시 진행 상태로 전환했습니다');
+  pushHist(c,'보류 해제, 다시 진행',userLabel(currentUser));
+  saveCs(c);sendNotify(c,'resume');render();toast('다시 진행 상태로 바꿨습니다');
 }
 function reopenCs(id){
   const c=findCs(id);if(!c)return;
@@ -928,39 +973,37 @@ function reopenCs(id){
 }
 function delCs(id){
   const c=findCs(id);if(!c)return;
-  if(!confirm(`「${c.title}」 건을 완전히 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다.`))return;
+  if(!confirm(`「${c.title}」 건을 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다.`))return;
   csList=csList.filter(x=>x.id!==id);
   postBackend({action:'deleteCS',id}).catch(()=>{});
   curCsId=null;render();toast('삭제했습니다');
 }
 
-/* ─── 담당 변경 모달 ─── */
-let assignTarget=null, assignTemp=null;
-function openAssign(id){
-  assignTarget=id;
-  const c=findCs(id);
-  assignTemp={};rolesOf(buOf(c)).forEach(g=>assignTemp[g]=[...((c.assignees||{})[g]||[])]);
-  renderAssignBody();
-  $('mdAssign').classList.add('show');
-}
-function renderAssignBody(){
-  const b=$('assignBody');
-  if(!orgFlat.length){b.innerHTML='<p style="font-size:13px;color:var(--sub)">조직도를 불러오는 중입니다. 잠시 후 다시 열어 주세요.</p>';return;}
-  const bu=buOf(findCs(assignTarget));
-  b.innerHTML=rolesOf(bu).map(gr=>{
-    const mem=roleMembers(bu,gr);
-    const leads=roleLeaderHint(bu,gr);
-    return `<div class="pick-gr">
-      <div class="pick-gr-h"><b>${gr}</b><small>${leads.length?'자동 공유 후보: '+leads.join(' · '):'자동 공유 리더 없음'}</small></div>
-      <div class="pick-list">${mem.map(m=>`<button class="pk ${assignTemp[gr].includes(m.name)?'on':''}" onclick="togglePick('${gr}','${esc(m.name)}')">${esc(m.name)}${m.rank?`<span class="rk">${esc(m.rank)}</span>`:''}</button>`).join('')||'<span style="font-size:12px;color:var(--faint)">인원 없음</span>'}</div>
+/* ─── 담당 선택 (등록 3단계 · 담당 변경 공용) ─── */
+function pickerHtml(bu,sel,fn){
+  if(!orgFlat.length)return '<p style="font-size:13px;color:var(--sub)">조직 정보를 불러오는 중입니다. 잠시 후 다시 열어 주세요.</p>';
+  return rolesOf(bu).map(role=>{
+    const mem=roleMembers(bu,role),leads=roleLeaderHint(bu,role);
+    return `<div class="pick-gr rc-${esc(role)}">
+      <div class="pick-gr-h"><span class="rdot" style="font-size:13px">${esc(role)}</span><small>${leads.length?'함께 알림: '+esc(leads.join(', ')):'함께 알림 받는 리더 없음'}</small></div>
+      <div class="pick-list">${mem.map(m=>`<button class="pk ${(sel[role]||[]).includes(m.name)?'on':''}" onclick="${fn}('${role}','${esc(m.name)}')">${esc(m.name)}${m.rank?`<span class="rk">${esc(m.rank)}</span>`:''}</button>`).join('')||'<span style="font-size:12.5px;color:var(--faint)">인원 없음</span>'}</div>
     </div>`;
   }).join('');
 }
-function togglePick(gr,name){
-  const a=assignTemp[gr];
-  const i=a.indexOf(name);
+function togglePickIn(sel,role,name){
+  const a=sel[role]=sel[role]||[];const i=a.indexOf(name);
   if(i>=0)a.splice(i,1);else a.push(name);
-  renderAssignBody();
+}
+let assignTarget=null, assignTemp=null;
+function openAssign(id){
+  const c=findCs(id);assignTarget=id;assignTemp={};
+  rolesOf(buOf(c)).forEach(r=>assignTemp[r]=[...((c.assignees||{})[r]||[])]);
+  $('assignBody').innerHTML=pickerHtml(buOf(c),assignTemp,'togglePick');
+  $('mdAssign').classList.add('show');
+}
+function togglePick(role,name){
+  togglePickIn(assignTemp,role,name);
+  $('assignBody').innerHTML=pickerHtml(buOf(findCs(assignTarget)),assignTemp,'togglePick');
 }
 function saveAssign(){
   const c=findCs(assignTarget);if(!c)return;
@@ -969,29 +1012,26 @@ function saveAssign(){
   saveCs(c);closeModal('mdAssign');render();toast('담당을 저장했습니다');
 }
 
-/* ─── 신규 등록 마법사 ─── */
+/* ─── 등록 마법사 ─── */
 let wiz={step:1,data:null};
 function openNew(){
-  wiz={step:1,data:{id:newId(),pjt:'',customer:'',title:'',desc:'',due:'',type:'',tasks:[],assignees:{},status:'접수',regBy:userLabel(currentUser),regDate:today(),history:[]}};
+  wiz={step:1,data:{id:newId(),bu:'',pjt:'',customer:'',title:'',desc:'',due:'',type:'',tasks:[],assignees:{},status:'접수',regBy:userLabel(currentUser),regDate:today(),history:[]}};
   renderWiz();$('mdNew').classList.add('show');
 }
 function closeNew(){$('mdNew').classList.remove('show');}
 function wizCollect(){
   const d=wiz.data;
-  if(wiz.step===1){
+  if(wiz.step===1&&$('wzPjt')){
     d.pjt=$('wzPjt').value.trim();d.customer=$('wzCust').value.trim();
     d.title=$('wzTitle').value.trim();d.desc=$('wzDesc').value.trim();d.due=$('wzDue').value;
-  }else if(wiz.step===2){
-    d.tasks=[...document.querySelectorAll('#wzTasks .tedit')].map(row=>({
-      label:row.querySelector('input').value.trim(),
-      dept:row.querySelector('select').value,done:false,by:'',date:''
-    })).filter(t=>t.label);
+  }else if(wiz.step===2&&$('wzTasks')){
+    d.tasks=[...document.querySelectorAll('#wzTasks .tedit')].map(row=>({label:row.querySelector('input').value.trim(),dept:row.querySelector('select').value,done:false,by:'',date:''})).filter(t=>t.label);
   }
 }
 function wizMove(dir){
+  wizCollect();
+  const d=wiz.data;
   if(dir>0){
-    wizCollect();
-    const d=wiz.data;
     if(wiz.step===1){
       if(!d.pjt){toast('프로젝트명을 입력해 주세요');return;}
       if(!d.title){toast('CS 건 제목을 입력해 주세요');return;}
@@ -1003,124 +1043,115 @@ function wizMove(dir){
     }
     if(wiz.step===3){finishWiz();return;}
     wiz.step++;
-  }else{wizCollect();wiz.step--;}
+  }else wiz.step--;
   renderWiz();
 }
+function tmplTasks(bu,type){return TASK_TEMPLATES[type].map(x=>({label:x.label,dept:mapRole(bu,x.dept),done:false,by:'',date:''}));}
 function pickBu(bu){
-  wizCollect();
-  const d=wiz.data;
-  if(d.bu===bu)return;
-  d.bu=bu;
-  d.assignees={};rolesOf(bu).forEach(r=>d.assignees[r]=[]);
-  if(d.type)d.tasks=TASK_TEMPLATES[d.type].map(x=>({...x,dept:mapRole(bu,x.dept),done:false,by:'',date:''}));
+  wizCollect();const d=wiz.data;
+  if(d.bu!==bu){d.bu=bu;d.assignees={};rolesOf(bu).forEach(r=>d.assignees[r]=[]);if(d.type)d.tasks=tmplTasks(bu,d.type);}
   renderWiz();
 }
-function pickType(t){
-  wizCollect();
-  const bu=wiz.data.bu||'2차전지';
-  wiz.data.type=t;
-  wiz.data.tasks=TASK_TEMPLATES[t].map(x=>({...x,dept:mapRole(bu,x.dept),done:false,by:'',date:''}));
-  renderWiz();
-}
+function pickType(t){wizCollect();wiz.data.type=t;wiz.data.tasks=tmplTasks(wiz.data.bu,t);renderWiz();}
 function wizAddTask(){
-  wizCollect();
-  wiz.data.tasks.push({label:'',dept:'영업',done:false,by:'',date:''});
-  renderWiz();
-  const rows=document.querySelectorAll('#wzTasks .tedit input');
-  if(rows.length)rows[rows.length-1].focus();
+  wizCollect();wiz.data.tasks.push({label:'',dept:rolesOf(wiz.data.bu)[0],done:false,by:'',date:''});renderWiz();
+  const rows=document.querySelectorAll('#wzTasks .tedit input');if(rows.length)rows[rows.length-1].focus();
 }
 function wizDelTask(i){wizCollect();wiz.data.tasks.splice(i,1);renderWiz();}
-function wizTogglePick(gr,name){
-  const a=wiz.data.assignees[gr];const i=a.indexOf(name);
-  if(i>=0)a.splice(i,1);else a.push(name);
-  renderWiz();
-}
+function wizTogglePick(role,name){togglePickIn(wiz.data.assignees,role,name);renderWiz();}
 function renderWiz(){
   const d=wiz.data,b=$('wizBody');
-  [1,2,3].forEach(n=>{const el=$('ws'+n);el.className='wstep'+(n===wiz.step?' on':n<wiz.step?' done':'');});
+  [1,2,3].forEach(n=>{$('ws'+n).className='wstep'+(n===wiz.step?' on':n<wiz.step?' done':'');});
   $('wizPrev').style.display=wiz.step>1?'inline-block':'none';
   $('wizNext').textContent=wiz.step===3?'등록하고 알림 보내기':'다음';
+  const opt=(on,fn,title,sub)=>`<button class="opt ${on?'on':''}" onclick="${fn}"><b>${title}</b><span>${sub}</span></button>`;
   if(wiz.step===1){
     b.innerHTML=`
+    <div class="f"><label>사업부 <span class="req">*</span></label><div class="optgrid">
+      ${opt(d.bu==='2차전지',"pickBu('2차전지')",'2차전지','영업, 설계, 생산기술, 전장제어')}
+      ${opt(d.bu==='S/F',"pickBu('S/F')",'Smart Factory','영업, 개발, 기술')}
+    </div></div>
     <div class="row2">
-      <div class="f"><label>프로젝트명 <span class="req">*</span></label><input type="text" id="wzPjt" value="${esc(d.pjt)}" placeholder="예: LGESAZ ELF 2호기"></div>
-      <div class="f"><label>고객사</label><input type="text" id="wzCust" value="${esc(d.customer)}" placeholder="예: LG에너지솔루션"></div>
+      <div class="f"><label for="wzPjt">프로젝트명 <span class="req">*</span></label><input type="text" id="wzPjt" value="${esc(d.pjt)}" placeholder="예: LGESAZ ELF 2호기"></div>
+      <div class="f"><label for="wzCust">고객사</label><input type="text" id="wzCust" value="${esc(d.customer)}" placeholder="예: LG에너지솔루션"></div>
     </div>
-    <div class="f"><label>CS 건 제목 <span class="req">*</span></label><input type="text" id="wzTitle" value="${esc(d.title)}" placeholder="예: 트레이 공급부 개조 요청"></div>
-    <div class="f"><label>요청 내용</label><textarea id="wzDesc" placeholder="고객사 요청 메일의 핵심 내용을 붙여 넣어 주세요">${esc(d.desc)}</textarea></div>
-    <div class="f" style="max-width:220px"><label>목표 완료일</label><input type="date" id="wzDue" value="${esc(d.due)}"></div>
-    <div class="f"><label>사업부 <span class="req">*</span> — 사업부에 따라 담당 GR이 달라집니다</label>
-      <div class="tygrid">
-        <button class="tycard ${d.bu==='2차전지'?'on':''}" onclick="pickBu('2차전지')"><b>2차전지</b><span>영업 · 설계 · 생산기술 · 전장제어</span></button>
-        <button class="tycard ${d.bu==='S/F'?'on':''}" onclick="pickBu('S/F')"><b>Smart Factory</b><span>S/F 영업 · 개발 · 기술</span></button>
-      </div></div>`;
+    <div class="f"><label for="wzTitle">CS 건 제목 <span class="req">*</span></label><input type="text" id="wzTitle" value="${esc(d.title)}" placeholder="예: 트레이 공급부 개조 요청"></div>
+    <div class="f"><label for="wzDesc">요청 내용</label><textarea id="wzDesc" placeholder="고객사 요청 메일의 핵심 내용을 붙여 넣어 주세요">${esc(d.desc)}</textarea></div>
+    <div class="f" style="max-width:230px"><label for="wzDue">목표 완료일</label><input type="date" id="wzDue" value="${esc(d.due)}"></div>`;
   }else if(wiz.step===2){
     b.innerHTML=`
-    <div class="f"><label>CS 유형 <span class="req">*</span> — 선택하면 기본 업무가 채워집니다</label>
-      <div class="tygrid">
-        <button class="tycard ${d.type==='유지보수'?'on':''}" onclick="pickType('유지보수')"><b>유지보수</b><span>부품 교체·수리 등 단순 유지보수 작업</span></button>
-        <button class="tycard ${d.type==='설계개조'?'on':''}" onclick="pickType('설계개조')"><b>설계 개조</b><span>설계 검토·원가·발주를 거치는 설비 개조</span></button>
-        <button class="tycard ${d.type==='서류제출'?'on':''}" onclick="pickType('서류제출')"><b>서류 제출</b><span>견적서·고객사 요청 자료 작성과 제출</span></button>
-        <button class="tycard ${d.type==='기타'?'on':''}" onclick="pickType('기타')"><b>기타</b><span>위 유형에 해당하지 않는 요청</span></button>
-      </div></div>
-    ${d.type?`<div class="f"><label>업무 목록 — 이 건에 맞게 수정·추가·삭제할 수 있습니다</label>
-      <div id="wzTasks">${d.tasks.map((t,i)=>`
-        <div class="tedit">
-          <input type="text" value="${esc(t.label)}" placeholder="업무 내용">
-          <select>${rolesOf(d.bu||'2차전지').map(g=>`<option ${t.dept===g?'selected':''}>${g}</option>`).join('')}<option ${t.dept==='기타'?'selected':''}>기타</option></select>
-          <button class="task-del" onclick="wizDelTask(${i})" title="삭제">×</button>
+    <div class="f"><label>CS 유형 <span class="req">*</span></label><div class="optgrid">
+      ${opt(d.type==='유지보수',"pickType('유지보수')",'유지보수','부품 교체, 수리 등 유지보수 작업')}
+      ${opt(d.type==='설계개조',"pickType('설계개조')",'설계 개조','검토, 원가, 발주를 거치는 설비 개조')}
+      ${opt(d.type==='서류제출',"pickType('서류제출')",'서류 제출','견적서, 고객사 요청 자료 제출')}
+      ${opt(d.type==='기타',"pickType('기타')",'기타','위 유형에 해당하지 않는 요청')}
+    </div></div>
+    ${d.type?`<div class="f"><label>업무 목록 (이 건에 맞게 고치거나 더하고 뺄 수 있습니다)</label>
+      <div id="wzTasks">${d.tasks.map((t,i)=>`<div class="tedit">
+          <input type="text" value="${esc(t.label)}" placeholder="업무 내용" aria-label="업무 내용">
+          <select aria-label="담당 역할">${rolesOf(d.bu).map(g=>`<option ${t.dept===g?'selected':''}>${g}</option>`).join('')}<option ${t.dept==='기타'?'selected':''}>기타</option></select>
+          <button class="task-del" onclick="wizDelTask(${i})" aria-label="업무 삭제">×</button>
         </div>`).join('')}</div>
-      <button class="btn" style="margin-top:9px" onclick="wizAddTask()">+ 업무 추가</button></div>`:''}`;
+      <button class="btn sm" style="margin-top:10px" onclick="wizAddTask()">업무 추가</button></div>`:''}`;
   }else{
-    const anyOrg=orgFlat.length>0;
-    b.innerHTML=`
-    <p style="font-size:12.5px;color:var(--sub);margin-bottom:14px;line-height:1.7">${esc(BUS[d.bu].label)} 사업부 담당자를 선택해 주세요. 담당자가 속한 GR의 <b>BM과 팀 TM은 자동으로 공유 대상에 포함</b>되어 모든 진행 알림을 함께 받습니다.</p>
-    ${anyOrg?rolesOf(d.bu).map(gr=>{
-      const mem=roleMembers(d.bu,gr);const leads=roleLeaderHint(d.bu,gr);
-      return `<div class="pick-gr">
-        <div class="pick-gr-h"><b>${gr}</b><small>${leads.length?'자동 공유 후보: '+leads.join(' · '):''}</small></div>
-        <div class="pick-list">${mem.map(m=>`<button class="pk ${d.assignees[gr].includes(m.name)?'on':''}" onclick="wizTogglePick('${gr}','${esc(m.name)}')">${esc(m.name)}${m.rank?`<span class="rk">${esc(m.rank)}</span>`:''}</button>`).join('')||'<span style="font-size:12px;color:var(--faint)">인원 없음</span>'}</div>
-      </div>`;
-    }).join(''):'<p style="font-size:13px;color:var(--sub)">조직도를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.</p>'}`;
+    b.innerHTML=`<p style="font-size:13px;color:var(--sub);margin-bottom:16px;line-height:1.7">역할별로 이 건을 맡을 담당자를 선택해 주세요. 각 업무는 그 역할의 사람만 체크할 수 있고, 진행 알림은 담당자와 리더에게 함께 갑니다.</p>
+    ${pickerHtml(d.bu,d.assignees,'wizTogglePick')}`;
   }
 }
 function finishWiz(){
-  const d=wiz.data;
-  const hasAssign=hasAnyAssignee(d);
-  if(!hasAssign&&!confirm('담당자를 아직 지정하지 않았습니다.\n담당 없이 등록하면 알림이 발송되지 않습니다. 그래도 등록할까요?'))return;
+  const d=wiz.data,has=hasAnyAssignee(d);
+  if(!has&&!confirm('담당자를 지정하지 않았습니다.\n담당 없이 등록하면 알림이 발송되지 않습니다. 그래도 등록할까요?'))return;
   pushHist(d,'CS 건 등록',d.regBy);
-  csList.unshift(d);
-  saveCs(d);
-  if(hasAssign)sendNotify(d,'new');
-  closeNew();
-  curCsId=d.id;render();
-  toast(hasAssign?'등록 완료 — 담당자와 BM·TM에게 알림을 보냈습니다':'등록 완료');
+  csList.unshift(d);saveCs(d);
+  if(has)sendNotify(d,'new');
+  closeNew();curCsId=d.id;render();
+  toast(has?'등록하고 담당자와 리더에게 알림을 보냈습니다':'등록했습니다');
 }
 
-/* ─── 기기 관리 (관리자) ─── */
-async function renderDevices(){
+/* ─── 관리자: 비밀번호 초기화 · 기기 ─── */
+async function renderAdmin(){
   const w=$('mainWrap');
-  w.innerHTML='<div class="panel"><div class="panel-h"><b>기기 관리</b><span class="mini">불러오는 중...</span></div></div>';
+  w.innerHTML='<div class="panel"><div class="panel-h"><b>관리자</b><span class="mini">불러오는 중...</span></div></div>';
+  let users=[],devs=[],fail=false;
   try{
-    const r=await callBackend({action:'deviceList'});
-    const list=(r&&r.devices)||[];
-    w.innerHTML=`<div class="panel"><div class="panel-h"><b>기기 관리</b><span class="mini">등록 ${list.length}대</span></div>
-    <div class="panel-b" style="overflow-x:auto"><table class="dev-table">
-      <tr><th>이름</th><th>부서</th><th>종류</th><th>등록 시각</th><th></th></tr>
-      ${list.map(d=>`<tr><td><b>${esc(d.name)}</b> ${esc(d.rank||'')}</td><td>${esc(d.dept||'')}</td><td>${d.devType==='mobile'?'모바일':'PC'}</td><td>${esc(String(d.boundAt||'').slice(0,16).replace('T',' '))}</td>
-      <td><button class="btn dangr" onclick="unbind('${esc(d.deviceId)}')">해제</button></td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--faint)">등록된 기기가 없습니다.</td></tr>'}
+    const [u,d]=await Promise.all([callBackend({action:'userList',adminKey:ADMIN_PW}),callBackend({action:'deviceList',adminKey:ADMIN_PW})]);
+    users=(u&&u.users)||[];devs=(d&&d.devices)||[];
+  }catch(e){fail=true;}
+  if(curTab!=='admin'||curCsId)return;
+  if(fail){w.innerHTML='<div class="empty"><b>목록을 불러오지 못했습니다</b><p>네트워크 확인 후 관리자 탭을 다시 열어 주세요.</p></div>';return;}
+  const dt=v=>esc(String(v||'').slice(0,16).replace('T',' '));
+  w.innerHTML=`
+  <div class="panel" style="margin-bottom:16px"><div class="panel-h"><b>비밀번호 관리</b><span class="mini">설정한 직원 ${users.length}명</span></div>
+    <div class="panel-b" style="overflow-x:auto">
+    <p style="font-size:12.5px;color:var(--sub);margin:8px 0 6px;line-height:1.7">비밀번호를 잊은 직원은 초기화해 주세요. 초기화하면 그 직원은 휴대폰 뒷자리로 다시 확인한 뒤 새 비밀번호를 정합니다.</p>
+    <table class="tbl"><tr><th>이름</th><th>부서</th><th>설정 시각</th><th></th></tr>
+    ${users.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.dept||'')}</td><td>${dt(u.setAt)}</td><td style="text-align:right"><button class="btn sm warn" onclick="resetPw('${esc(u.key)}','${esc(u.name)}')">비밀번호 초기화</button></td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--faint)">아직 비밀번호를 설정한 직원이 없습니다.</td></tr>'}
+    </table></div></div>
+  <div class="panel"><div class="panel-h"><b>자동 로그인 기기</b><span class="mini">${devs.length}대</span></div>
+    <div class="panel-b" style="overflow-x:auto"><table class="tbl"><tr><th>이름</th><th>부서</th><th>종류</th><th>등록 시각</th><th></th></tr>
+    ${devs.map(d=>`<tr><td><b>${esc(d.name)}</b> ${esc(d.rank||'')}</td><td>${esc(d.dept||'')}</td><td>${d.devType==='mobile'?'모바일':'PC'}</td><td>${dt(d.boundAt)}</td><td style="text-align:right"><button class="btn sm dangr" onclick="unbind('${esc(d.deviceId)}')">기기 해제</button></td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--faint)">등록된 기기가 없습니다.</td></tr>'}
     </table></div></div>`;
-  }catch(e){w.innerHTML='<div class="empty"><b>기기 목록을 불러오지 못했습니다</b><p>네트워크 확인 후 탭을 다시 열어 주세요.</p></div>';}
+}
+async function resetPw(key,name){
+  if(!confirm(`${name} 님의 비밀번호를 초기화하시겠습니까?\n이 직원의 자동 로그인 기기도 함께 해제됩니다.`))return;
+  try{
+    const r=await callBackend({action:'resetPw',adminKey:ADMIN_PW,key});
+    toast(r&&r.ok?`${name} 님의 비밀번호를 초기화했습니다`:(r&&r.message)||'초기화하지 못했습니다');
+  }catch(e){toast('초기화하지 못했습니다. 다시 시도해 주세요');}
+  renderAdmin();
 }
 async function unbind(id){
-  if(!confirm('이 기기의 인증을 해제하시겠습니까?'))return;
-  try{await callBackend({action:'deviceUnbind',deviceId:id});toast('해제했습니다');}catch(e){toast('해제 실패 — 다시 시도해 주세요');}
-  renderDevices();
+  if(!confirm('이 기기의 자동 로그인을 해제하시겠습니까?'))return;
+  try{await callBackend({action:'deviceUnbind',deviceId:id});toast('기기를 해제했습니다');}catch(e){toast('해제하지 못했습니다. 다시 시도해 주세요');}
+  renderAdmin();
 }
 
 function closeModal(id){$(id).classList.remove('show');}
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('mousedown',e=>{if(e.target===m)m.classList.remove('show');}));
-
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ck')){e.preventDefault();e.target.click();}
+});
 boot();
 </script>
 </body>
