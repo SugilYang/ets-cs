@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETS CS 트래커</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+:root{
+  --paper:#f2f5f4;--card:#ffffff;--ink:#16211d;--sub:#5c6b66;--faint:#93a19c;
+  --line:#dde4e1;--line2:#cbd5d1;
+  --teal:#009381;--teal-deep:#006f62;--teal-ink:#015347;--teal-soft:#e2f3f0;
+  --st-new:#67758f;--st-run:#009381;--st-hold:#b5830a;--st-done:#2e7d4f;
+  --ty-mt:#2f6bd8;--ty-mod:#bb5a12;--ty-doc:#7055c9;--ty-etc:#5c6b66;
+  --danger:#c84141;
+  --r:12px;--sh:0 1px 2px rgba(22,33,29,.06),0 4px 14px rgba(22,33,29,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.55;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;word-break:keep-all}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+::placeholder{color:var(--faint)}
+
+/* ─── 로그인 ─── */
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(165deg,#00443c 0%,#00695c 55%,#009381 115%);padding:24px}
+.lgbox{width:100%;max-width:370px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,40,34,.45)}
+.lghead{background:var(--teal-deep);padding:26px 26px 22px}
+.lghead img{height:30px;filter:brightness(0) invert(1);display:block;margin-bottom:14px}
+.lghead h1{color:#fff;font-size:22px;font-weight:900;letter-spacing:-.6px;line-height:1.25}
+.lghead p{color:rgba(255,255,255,.75);font-size:12.5px;margin-top:5px}
+.lgbody{padding:24px 26px 26px}
+.lgf{margin-bottom:13px}
+.lgf label{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:5px}
+.lgf input{width:100%;border:1.5px solid var(--line2);border-radius:9px;padding:11px 13px;font-size:15px;transition:border-color .15s}
+.lgf input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px rgba(0,147,129,.14)}
+.lgbtn{width:100%;padding:13px;background:var(--teal);border:none;border-radius:9px;color:#fff;font-size:15px;font-weight:800;margin-top:4px;transition:background .15s}
+.lgbtn:hover{background:var(--teal-deep)}
+.lgmsg{min-height:20px;font-size:12.5px;margin-top:10px;text-align:center;white-space:pre-line}
+.lgmsg.err{color:var(--danger)}
+.lgmsg.ok{color:var(--teal-deep)}
+.lgfoot{border-top:1px solid var(--line);padding:13px 26px;font-size:11px;color:var(--faint);line-height:1.7}
+
+/* ─── 앱바 ─── */
+#app{display:none;min-height:100vh}
+.topbar{background:var(--teal-deep);color:#fff;position:sticky;top:0;z-index:300;box-shadow:0 2px 10px rgba(0,60,52,.25)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:0 18px;height:58px;display:flex;align-items:center;gap:14px}
+.topbar img{height:22px;filter:brightness(0) invert(1)}
+.topbar .app-name{font-size:16.5px;font-weight:900;letter-spacing:-.4px}
+.topbar .app-name small{display:block;font-size:9.5px;font-weight:600;color:rgba(255,255,255,.65);letter-spacing:1.6px;margin-top:-1px}
+.topbar .sp{flex:1}
+.tb-user{display:flex;align-items:center;gap:7px;font-size:12.5px;color:rgba(255,255,255,.9)}
+.tb-user b{font-weight:800}
+.tb-user .dot{width:7px;height:7px;border-radius:50%;background:#7ef2cf}
+.tb-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;transition:background .15s}
+.tb-btn:hover{background:rgba(255,255,255,.24)}
+.tb-btn.on{background:#fff;color:var(--teal-deep)}
+.tb-user,.tb-btn{white-space:nowrap}
+@media(max-width:640px){
+  .tb-user .tb-dept{display:none}
+  .topbar .app-name small{display:none}
+  .topbar-in{gap:8px;padding:0 12px;height:52px}
+  .topbar img{height:19px}
+  .topbar .app-name{font-size:15px}
+  .tb-btn{padding:6px 10px;font-size:11.5px}
+}
+
+/* ─── 탭 ─── */
+.tabs{background:#fff;border-bottom:1px solid var(--line)}
+.tabs-in{max-width:1180px;margin:0 auto;padding:0 18px;display:flex;gap:2px}
+.tab{padding:12px 15px;font-size:13.5px;font-weight:700;color:var(--sub);background:none;border:none;border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--teal-deep);border-bottom-color:var(--teal)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 90px}
+
+/* ─── KPI 스트립 ─── */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 16px;box-shadow:var(--sh)}
+.kpi b{display:block;font-size:26px;font-weight:900;letter-spacing:-1px;line-height:1.1}
+.kpi span{font-size:12px;color:var(--sub);font-weight:600}
+.kpi.run b{color:var(--st-run)}.kpi.hold b{color:var(--st-hold)}.kpi.late b{color:var(--danger)}.kpi.done b{color:var(--st-done)}
+
+/* ─── 필터 바 ─── */
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.chip{border:1.5px solid var(--line2);background:#fff;border-radius:20px;padding:6px 14px;font-size:12.5px;font-weight:700;color:var(--sub);transition:all .12s}
+.chip.on{background:var(--teal-ink);border-color:var(--teal-ink);color:#fff}
+.searchbox{flex:1;min-width:160px;display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--line2);border-radius:20px;padding:6px 14px}
+.searchbox input{border:none;outline:none;flex:1;font-size:13px;background:none;min-width:0}
+.searchbox svg{flex-shrink:0;color:var(--faint)}
+.btn-new{background:var(--teal);color:#fff;border:none;border-radius:20px;padding:8px 18px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(0,147,129,.3)}
+.btn-new:hover{background:var(--teal-deep)}
+
+/* ─── 프로젝트 스파인 보드 ─── */
+.spine{margin-bottom:22px}
+.spine-head{display:flex;align-items:center;gap:11px;padding:10px 14px;background:var(--teal-ink);border-radius:11px 11px 0 0;color:#fff}
+.spine-head .pjt{font-size:15px;font-weight:900;letter-spacing:-.3px}
+.spine-head .cust{font-size:11.5px;color:rgba(255,255,255,.65);font-weight:600}
+.spine-head .cnt{margin-left:auto;font-size:11px;font-weight:800;background:rgba(255,255,255,.15);border-radius:12px;padding:2px 10px}
+.spine-body{border-left:4px solid var(--teal-ink);padding:12px 0 4px 16px;display:flex;flex-direction:column;gap:10px}
+.cs-card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:13px 16px 12px;box-shadow:var(--sh);cursor:pointer;transition:border-color .12s,transform .12s;border-top:3px solid var(--ty-etc)}
+.cs-card:hover{border-color:var(--teal);transform:translateX(2px)}
+.cs-card::before{content:'';position:absolute;left:-20px;top:24px;width:16px;height:2px;background:var(--line2)}
+.cs-card.ty-유지보수{border-top-color:var(--ty-mt)}
+.cs-card.ty-설계개조{border-top-color:var(--ty-mod)}
+.cs-card.ty-서류제출{border-top-color:var(--ty-doc)}
+.cs-row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cs-title{font-size:14.5px;font-weight:800;letter-spacing:-.2px;flex:1;min-width:140px}
+.tychip{font-size:10px;font-weight:800;padding:2px 9px;border-radius:5px;flex-shrink:0}
+.tychip.유지보수{background:#e7eefc;color:var(--ty-mt)}
+.tychip.설계개조{background:#f9ecdf;color:var(--ty-mod)}
+.tychip.서류제출{background:#eee9fa;color:var(--ty-doc)}
+.tychip.기타{background:#e9edec;color:var(--ty-etc)}
+.stchip{font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:12px;flex-shrink:0}
+.stchip.접수{background:#eceff5;color:var(--st-new)}
+.stchip.진행중{background:var(--teal-soft);color:var(--teal-deep)}
+.stchip.보류{background:#faf1da;color:#8c6505}
+.stchip.완료{background:#e4f2e9;color:var(--st-done)}
+.cs-prog{display:flex;align-items:center;gap:9px;margin:9px 0 7px}
+.segbar{display:flex;gap:3px;flex:1;max-width:340px}
+.seg{height:7px;flex:1;border-radius:3px;background:var(--line)}
+.seg.on{background:var(--teal)}
+.cs-prog small{font-size:11px;font-weight:800;color:var(--sub);flex-shrink:0}
+.cs-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--faint)}
+.grtag{font-size:10px;font-weight:700;background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:1.5px 7px;color:var(--sub)}
+.cs-meta .due{margin-left:auto;font-weight:700}
+.cs-meta .due.late{color:var(--danger)}
+
+.empty{background:var(--card);border:1.5px dashed var(--line2);border-radius:var(--r);padding:52px 24px;text-align:center}
+.empty b{display:block;font-size:16px;font-weight:800;margin-bottom:6px}
+.empty p{font-size:13px;color:var(--sub);margin-bottom:18px}
+
+/* ─── 상세 ─── */
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--sub);font-size:13px;font-weight:700;padding:4px 2px;margin-bottom:12px}
+.back:hover{color:var(--teal-deep)}
+.detail-head{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px 22px;margin-bottom:14px;border-top:4px solid var(--ty-etc)}
+.detail-head.ty-유지보수{border-top-color:var(--ty-mt)}
+.detail-head.ty-설계개조{border-top-color:var(--ty-mod)}
+.detail-head.ty-서류제출{border-top-color:var(--ty-doc)}
+.dh-r1{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.dh-r1 h2{font-size:20px;font-weight:900;letter-spacing:-.5px;flex:1;min-width:200px;line-height:1.3}
+.dh-pjt{font-size:12px;font-weight:800;color:var(--teal-deep);margin-bottom:4px}
+.dh-desc{font-size:13px;color:var(--sub);margin-top:9px;line-height:1.7;white-space:pre-line}
+.dh-info{display:flex;gap:16px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+.dh-info div b{display:block;font-size:10.5px;font-weight:700;color:var(--faint);margin-bottom:2px}
+.dh-info div span{font-size:13px;font-weight:700}
+.dh-actions{display:flex;gap:7px;margin-top:14px;flex-wrap:wrap}
+.btn{border-radius:8px;padding:8px 15px;font-size:12.5px;font-weight:800;border:1.5px solid var(--line2);background:#fff;color:var(--ink)}
+.btn:hover{border-color:var(--teal)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.pri:hover{background:var(--teal-deep)}
+.btn.warn{color:#8c6505;border-color:#e6cf96}
+.btn.dangr{color:var(--danger);border-color:#ecc6c6}
+
+.cols{display:grid;grid-template-columns:1fr 330px;gap:14px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.panel-h{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--line)}
+.panel-h b{font-size:14px;font-weight:900;letter-spacing:-.2px}
+.panel-h .mini{margin-left:auto;font-size:11px;font-weight:800;color:var(--sub)}
+.panel-b{padding:14px 18px 16px}
+
+/* 업무 체크리스트 */
+.task{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:none}
+.ck{width:22px;height:22px;border:2px solid var(--line2);border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;transition:all .12s;margin-top:1px;cursor:pointer}
+.ck.on{background:var(--teal);border-color:var(--teal)}
+.ck svg{opacity:0;transition:opacity .12s}
+.ck.on svg{opacity:1}
+.ck.lock{opacity:.45;cursor:not-allowed}
+.task-m{flex:1;min-width:0}
+.task-label{font-size:13.5px;font-weight:700;line-height:1.4}
+.task.done .task-label{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--line2)}
+.task-sub{display:flex;align-items:center;gap:7px;margin-top:3px;flex-wrap:wrap}
+.deptchip{font-size:9.5px;font-weight:800;padding:1.5px 8px;border-radius:4px;background:var(--paper);border:1px solid var(--line);color:var(--sub)}
+.deptchip.영업{background:#e7eefc;border-color:#cdddf7;color:#2f6bd8}
+.deptchip.설계{background:#fbe9f0;border-color:#f3cfdd;color:#c2416f}
+.deptchip.생산기술{background:#e4f2e9;border-color:#c9e4d3;color:#2e7d4f}
+.deptchip.전장제어{background:#f2ecdc;border-color:#e4d7b4;color:#8c6505}
+.task-by{font-size:10.5px;color:var(--faint)}
+.task-del{background:none;border:none;color:var(--line2);font-size:16px;line-height:1;padding:3px;flex-shrink:0}
+.task-del:hover{color:var(--danger)}
+.addtask{display:flex;gap:7px;margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--line)}
+.addtask input{flex:1;border:1.5px solid var(--line2);border-radius:8px;padding:8px 11px;font-size:13px;min-width:0}
+.addtask select{border:1.5px solid var(--line2);border-radius:8px;padding:8px 8px;font-size:12px;background:#fff}
+
+/* 담당 패널 */
+.gr-block{padding:10px 0;border-bottom:1px solid var(--line)}
+.gr-block:last-child{border-bottom:none}
+.gr-name{font-size:11.5px;font-weight:900;color:var(--sub);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.people{display:flex;gap:5px;flex-wrap:wrap}
+.pchip{display:inline-flex;align-items:center;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:3.5px 11px;font-size:12px;font-weight:700}
+.pchip .rk{font-size:9.5px;color:var(--faint);font-weight:700}
+.pchip.lead{background:var(--teal-soft);border-color:#bfe3dc;color:var(--teal-ink)}
+.pchip.none{color:var(--faint);border-style:dashed;background:none;font-weight:600}
+.watch-note{font-size:10.5px;color:var(--faint);margin-top:10px;line-height:1.6}
+
+/* 이력 */
+.hist{padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.hist:last-child{border-bottom:none}
+.hist b{font-weight:800}
+.hist .hm{display:block;font-size:11px;color:var(--faint);margin-top:1px}
+
+/* ─── 모달 공통 ─── */
+.modal{position:fixed;inset:0;z-index:800;background:rgba(14,26,22,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow-y:auto}
+.modal.show{display:flex}
+.mbox{background:#fff;border-radius:16px;width:100%;max-width:640px;box-shadow:0 30px 80px rgba(0,30,25,.4);overflow:hidden;animation:mIn .22s cubic-bezier(.3,1.2,.5,1)}
+@keyframes mIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.mhead{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.mhead b{font-size:16px;font-weight:900;letter-spacing:-.3px}
+.mhead .x{margin-left:auto;background:none;border:none;font-size:20px;color:var(--faint);padding:4px}
+.mbody{padding:18px 22px;max-height:66vh;overflow-y:auto}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line);background:#fafcfb}
+.f{margin-bottom:13px}
+.f label{display:block;font-size:12px;font-weight:800;color:var(--sub);margin-bottom:5px}
+.f label .req{color:var(--danger)}
+.f input[type=text],.f input[type=date],.f select,.f textarea{width:100%;border:1.5px solid var(--line2);border-radius:9px;padding:10px 12px;font-size:14px}
+.f textarea{resize:vertical;min-height:72px;line-height:1.6}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px rgba(0,147,129,.13)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+
+/* 등록 마법사 단계 표시 */
+.wiz-steps{display:flex;gap:6px;padding:14px 22px 0}
+.wstep{flex:1;text-align:center;font-size:11px;font-weight:800;color:var(--faint);padding-bottom:9px;border-bottom:2.5px solid var(--line)}
+.wstep.on{color:var(--teal-deep);border-bottom-color:var(--teal)}
+.wstep.done{color:var(--teal-deep);border-bottom-color:var(--teal-soft)}
+/* 유형 선택 카드 */
+.tygrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:560px){.tygrid{grid-template-columns:1fr}}
+.tycard{border:1.5px solid var(--line2);border-radius:11px;padding:13px 15px;text-align:left;background:#fff;transition:all .12s}
+.tycard b{display:block;font-size:14px;font-weight:900;margin-bottom:3px}
+.tycard span{font-size:11.5px;color:var(--sub);line-height:1.5;display:block}
+.tycard.on{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 3px rgba(0,147,129,.12)}
+/* 업무 편집 목록 */
+.tedit{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.tedit input[type=text]{flex:1;border:1px solid transparent;border-radius:6px;padding:5px 8px;font-size:13px;background:none;min-width:0}
+.tedit input[type=text]:hover,.tedit input[type=text]:focus{border-color:var(--line2);background:#fff}
+.tedit select{border:1px solid var(--line2);border-radius:6px;padding:4px 6px;font-size:11.5px;background:#fff}
+/* 모달(.f) 내부 width:100% 규칙이 업무 행을 덮지 않도록 재지정 */
+.f .tedit input[type=text]{width:auto;flex:1;border:1px solid transparent;border-radius:6px;padding:5px 8px;font-size:13px;background:none}
+.f .tedit input[type=text]:hover,.f .tedit input[type=text]:focus{border-color:var(--line2);background:#fff;box-shadow:none}
+.f .tedit select{width:auto;flex:0 0 auto;border:1px solid var(--line2);border-radius:6px;padding:4px 6px;font-size:11.5px}
+/* 담당 지정 피커 */
+.pick-gr{margin-bottom:14px}
+.pick-gr-h{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.pick-gr-h b{font-size:13px;font-weight:900}
+.pick-gr-h small{font-size:10.5px;color:var(--faint);font-weight:600}
+.pick-list{display:flex;gap:5px;flex-wrap:wrap}
+.pk{border:1.5px solid var(--line2);background:#fff;border-radius:14px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--ink);transition:all .1s}
+.pk.on{background:var(--teal-ink);border-color:var(--teal-ink);color:#fff}
+.pk .rk{font-size:9.5px;opacity:.6;font-weight:700;margin-left:3px}
+
+/* 기기 관리 */
+.dev-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.dev-table th{text-align:left;font-size:11px;color:var(--sub);padding:9px 10px;border-bottom:1.5px solid var(--line2);font-weight:800}
+.dev-table td{padding:9px 10px;border-bottom:1px solid var(--line)}
+.dev-table .btn{padding:4px 11px;font-size:11px}
+
+/* 토스트 · 오버레이 */
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--ink);color:#fff;border-radius:10px;padding:11px 20px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:all .28s cubic-bezier(.3,1.2,.5,1);z-index:999;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#connErrOv{position:fixed;inset:0;z-index:900;background:rgba(14,26,22,.92);display:none;align-items:center;justify-content:center;padding:24px}
+#connErrOv .box{background:#fff;border-radius:16px;padding:30px 28px;max-width:360px;width:100%;text-align:center}
+#connErrOv .box b{display:block;font-size:16px;font-weight:900;margin:10px 0 7px}
+#connErrOv .box p{font-size:12.5px;color:var(--sub);line-height:1.7;margin-bottom:18px}
+#setupNote{display:none;max-width:560px;margin:60px auto;background:#fff;border:1.5px solid var(--line2);border-radius:14px;padding:28px;line-height:1.8;font-size:13.5px}
+#setupNote b{font-size:16px;display:block;margin-bottom:8px}
+code{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ═══ 로그인 ═══ -->
+<div id="loginPage">
+  <div class="lgbox">
+    <div class="lghead">
+      <img src="https://raw.githubusercontent.com/SugilYang/ets-news/main/assets/logo.png" alt="ETS">
+      <h1>CS 트래커</h1>
+      <p>고객사 CS 건 진행 현황 관리</p>
+    </div>
+    <div class="lgbody">
+      <div class="lgf"><label for="lgName">이름</label><input id="lgName" type="text" placeholder="다우오피스 등록 실명" autocomplete="off"></div>
+      <div class="lgf"><label for="lgPhone">휴대폰 뒷자리 4자리</label><input id="lgPhone" type="tel" maxlength="4" placeholder="0000" autocomplete="off"></div>
+      <button class="lgbtn" id="lgBtn" onclick="doLogin()">본인 확인하고 시작하기</button>
+      <div class="lgmsg" id="lgMsg"></div>
+    </div>
+    <div class="lgfoot">최초 1회 인증 후 이 기기에서는 자동 로그인됩니다.<br>로그인 문제 문의: 경영관리 양수길 책임 010-3469-2346</div>
+  </div>
+</div>
+
+<!-- ═══ 앱 ═══ -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-in">
+      <img src="https://raw.githubusercontent.com/SugilYang/ets-news/main/assets/logo.png" alt="ETS">
+      <div class="app-name">CS 트래커<small>CUSTOMER SERVICE TRACKER</small></div>
+      <div class="sp"></div>
+      <div class="tb-user" id="tbUser"></div>
+      <button class="tb-btn" id="tbAdmin" onclick="toggleAdmin()">관리자</button>
+      <button class="tb-btn" onclick="logout()">로그아웃</button>
+    </div>
+  </div>
+  <div class="tabs"><div class="tabs-in">
+    <button class="tab on" id="tab-board" onclick="switchTab('board')">진행 보드</button>
+    <button class="tab" id="tab-done" onclick="switchTab('done')">완료 보관함</button>
+    <button class="tab" id="tab-devices" onclick="switchTab('devices')" style="display:none">기기 관리</button>
+  </div></div>
+
+  <div class="wrap" id="mainWrap"></div>
+</div>
+
+<div id="setupNote">
+  <b>백엔드 연결 전입니다</b>
+  이 화면이 보이면 아직 <code>BACKEND_URL</code>이 설정되지 않은 것입니다.<br>
+  Apps Script 배포 후 웹 앱 URL을 코드에 넣고 다시 배포해 주세요.
+</div>
+
+<div id="connErrOv"><div class="box">
+  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#b5830a" stroke-width="1.6" style="margin:0 auto;display:block"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+  <b>서버에 연결할 수 없습니다</b>
+  <p>데이터 서버(구글) 접속에 실패했습니다. 네트워크 상태를 확인해 주세요.<br><strong>데이터가 비어 보이는 것은 오류 때문이며 실제 CS 건이 삭제된 것이 아닙니다.</strong></p>
+  <button class="btn pri" style="width:100%" onclick="retryConn()">다시 연결하기</button>
+</div></div>
+
+<!-- 신규 등록 마법사 -->
+<div class="modal" id="mdNew"><div class="mbox">
+  <div class="mhead"><b id="wizTitle">새 CS 건 등록</b><button class="x" onclick="closeNew()">×</button></div>
+  <div class="wiz-steps">
+    <div class="wstep on" id="ws1">1. 기본 정보</div>
+    <div class="wstep" id="ws2">2. 유형 · 업무</div>
+    <div class="wstep" id="ws3">3. 담당 지정</div>
+  </div>
+  <div class="mbody" id="wizBody"></div>
+  <div class="mfoot">
+    <button class="btn" id="wizPrev" onclick="wizMove(-1)" style="display:none">이전</button>
+    <button class="btn pri" id="wizNext" onclick="wizMove(1)">다음</button>
+  </div>
+</div></div>
+
+<!-- 담당 변경 -->
+<div class="modal" id="mdAssign"><div class="mbox">
+  <div class="mhead"><b>담당 변경</b><button class="x" onclick="closeModal('mdAssign')">×</button></div>
+  <div class="mbody" id="assignBody"></div>
+  <div class="mfoot"><button class="btn" onclick="closeModal('mdAssign')">취소</button><button class="btn pri" onclick="saveAssign()">담당 저장</button></div>
+</div></div>
+
+<!-- 보류 사유 -->
+<div class="modal" id="mdHold"><div class="mbox" style="max-width:440px">
+  <div class="mhead"><b>CS 건 보류</b><button class="x" onclick="closeModal('mdHold')">×</button></div>
+  <div class="mbody">
+    <div class="f"><label>보류 사유 <span class="req">*</span></label>
+    <textarea id="holdReason" placeholder="예: 고객사에서 작업 미진행 요청 (3월 재협의 예정)"></textarea></div>
+  </div>
+  <div class="mfoot"><button class="btn" onclick="closeModal('mdHold')">취소</button><button class="btn warn" onclick="confirmHold()">보류 처리</button></div>
+</div></div>
+
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ════════════════════════════════════════════════
+   ETS CS 트래커 — 고객사 CS 건 진행 현황 관리
+   (설계2 박하나 검토 요청 기반 · 해외물류 시스템 엔진 포크)
+   ════════════════════════════════════════════════ */
+const APP_VERSION='CS-INIT';
+// ★ Apps Script 배포 후 웹 앱 URL로 교체
+const BACKEND_URL='여기에_배포후_웹앱_URL';
+
+/* ─── 새 버전 자동 감지 (5분/포커스) ─── */
+async function checkVersion(){
+  try{
+    const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});
+    const t=await r.text();
+    const m=t.match(/const APP_VERSION='([^']+)'/);
+    if(!m)return;
+    if(m[1]===APP_VERSION){sessionStorage.removeItem('cs_update_target');return;}
+    if(sessionStorage.getItem('cs_update_target')===m[1])return; // 루프 방지
+    sessionStorage.setItem('cs_update_target',m[1]);
+    location.reload();
+  }catch(e){}
+}
+setInterval(checkVersion,5*60*1000);
+window.addEventListener('focus',checkVersion);
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
+
+/* ─── 백엔드 통신 (JSONP 조회 / no-cors POST 저장) ─── */
+function callBackend(params){
+  return new Promise((resolve,reject)=>{
+    const cbName='cs_cb_'+Math.random().toString(36).slice(2);
+    const qs=Object.entries(params).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+    const script=document.createElement('script');
+    const to=setTimeout(()=>{cleanup();reject(new Error('timeout'));},15000);
+    function cleanup(){delete window[cbName];script.remove();clearTimeout(to);}
+    window[cbName]=d=>{cleanup();resolve(d);};
+    script.onerror=()=>{cleanup();reject(new Error('neterr'));};
+    script.src=BACKEND_URL+'?'+qs+'&callback='+cbName;
+    document.body.appendChild(script);
+  });
+}
+async function postBackend(params){
+  await fetch(BACKEND_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(params)});
+  return {ok:true,posted:true};
+}
+
+/* ─── 상수 ─── */
+const CS_TYPES=['유지보수','설계개조','서류제출','기타'];
+const CS_GRS=['영업','설계','생산기술','전장제어'];
+// GR → 다우 조직도 부서 매핑 (사용안함·휴직자는 백엔드에서 제외됨)
+const GR_DEPTS={
+  '영업':['영업 GR'],
+  '설계':['설계 GR','설계1','설계2'],
+  '생산기술':['생산기술 GR','생산기술1','생산기술2','생산관리'],
+  '전장제어':['전장제어 GR','전장','제어'],
+};
+// 유형별 기본 업무 템플릿 (박하나 메일 기반 초안 — 건별로 수정 가능)
+const TASK_TEMPLATES={
+  '유지보수':[
+    {label:'CS 접수 확인 · 고객사 요청 내용 정리',dept:'영업'},
+    {label:'작업 범위 · 부품 확인',dept:'생산기술'},
+    {label:'작업 일수 · 투입 인원 확정',dept:'생산기술'},
+    {label:'견적 발행',dept:'영업'},
+    {label:'고객사 작업 일정 협의',dept:'영업'},
+    {label:'현장 유지보수 작업',dept:'생산기술'},
+    {label:'작업 완료 보고',dept:'영업'},
+  ],
+  '설계개조':[
+    {label:'CS 접수 확인 · 고객사 요청 내용 정리',dept:'영업'},
+    {label:'설계 검토',dept:'설계'},
+    {label:'원가 산출',dept:'설계'},
+    {label:'견적 발행',dept:'영업'},
+    {label:'고객사 협의 · 수주 확정',dept:'영업'},
+    {label:'자재 발주',dept:'설계'},
+    {label:'작업 일수 · 투입 인원 확정',dept:'생산기술'},
+    {label:'개조 작업 (기구)',dept:'생산기술'},
+    {label:'개조 작업 (전장 · 제어)',dept:'전장제어'},
+    {label:'작업 완료 보고',dept:'영업'},
+  ],
+  '서류제출':[
+    {label:'CS 접수 확인 · 요청 자료 범위 정리',dept:'영업'},
+    {label:'자료 작성',dept:'설계'},
+    {label:'견적 발행 (해당 시)',dept:'영업'},
+    {label:'고객사 제출',dept:'영업'},
+  ],
+  '기타':[
+    {label:'CS 접수 확인',dept:'영업'},
+    {label:'처리 완료',dept:'영업'},
+  ],
+};
+
+/* ─── 상태 ─── */
+let currentUser=null, isAdmin=false, isViewOnly=false;
+let csList=[], orgTree=null, orgFlat=[];
+let curTab='board', curCsId=null;
+let filterType='전체', filterSt='전체', filterMine=false, searchQ='';
+const SUPER_EMP='2024020101'; // 양수길 — 자동 관리자
+const ADMIN_PW='4028';
+
+/* ─── 유틸 ─── */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+const today=()=>{const d=new Date(Date.now()+9*3600*1000);return d.toISOString().slice(0,10);};
+const now=()=>{const d=new Date(Date.now()+9*3600*1000);return d.toISOString().slice(5,16).replace('T',' ');};
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2400);}
+function userLabel(u){return u?(u.name+(u.rank?' '+u.rank:'')):'';}
+function newId(){return 'CS'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();}
+function getDeviceId(){
+  let id=localStorage.getItem('cs_device_id');
+  if(!id){id='dev_'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('cs_device_id',id);}
+  return id;
+}
+function getDeviceType(){return /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'mobile':'pc';}
+
+/* ─── 로그인 ─── */
+async function boot(){
+  if(BACKEND_URL.indexOf('여기에')===0){
+    $('loginPage').style.display='none';$('setupNote').style.display='block';return;
+  }
+  // 기기 자동 로그인
+  try{
+    const r=await callBackend({action:'deviceCheck',deviceId:getDeviceId()});
+    if(r&&r.ok&&r.bound){enterApp({name:r.name,rank:r.rank,dept:r.dept,empNo:r.empNo});return;}
+  }catch(e){}
+  $('lgName').focus();
+}
+$('lgName')&&$('lgName').addEventListener('keydown',e=>{if(e.key==='Enter')$('lgPhone').focus();});
+$('lgPhone')&&$('lgPhone').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+async function doLogin(){
+  const name=$('lgName').value.trim(), phone4=$('lgPhone').value.trim();
+  const msg=$('lgMsg');
+  if(!name||!phone4){msg.className='lgmsg err';msg.textContent='이름과 휴대폰 뒷자리를 입력해 주세요.';return;}
+  $('lgBtn').disabled=true;msg.className='lgmsg ok';msg.textContent='본인 확인 중...';
+  let u=null;
+  try{
+    const r=await callBackend({action:'login',name,phone4});
+    if(r&&r.ok)u={name:r.name,rank:r.rank,dept:r.dept,empNo:r.empNo};
+    else{msg.className='lgmsg err';msg.textContent=(r&&r.message)||'일치하는 직원 정보가 없습니다.';$('lgBtn').disabled=false;return;}
+  }catch(e){
+    msg.className='lgmsg err';msg.textContent='인증 서버에 연결할 수 없습니다.\n네트워크 확인 후 다시 시도해 주세요.';$('lgBtn').disabled=false;return;
+  }
+  try{await callBackend({action:'deviceBind',deviceId:getDeviceId(),devType:getDeviceType(),name:u.name,rank:u.rank,dept:u.dept,empNo:u.empNo});}catch(e){}
+  $('lgBtn').disabled=false;
+  enterApp(u);
+}
+
+async function enterApp(u){
+  currentUser=u;
+  $('loginPage').style.display='none';
+  $('app').style.display='block';
+  $('tbUser').innerHTML=`<span class="dot"></span><b>${esc(userLabel(u))}</b><span class="tb-dept"> · ${esc(u.dept||'')}</span>`;
+  if(String(u.empNo)===SUPER_EMP&&!isAdmin){
+    isAdmin=true;$('tbAdmin').classList.add('on');$('tbAdmin').textContent='관리자 ON';
+    $('tab-devices').style.display='block';
+  }
+  render();
+  await loadAll();
+  render();
+  loadOrg();
+  // 딥링크 ?cs=id
+  const p=new URLSearchParams(location.search);
+  if(p.get('cs')){openCs(p.get('cs'));history.replaceState(null,'',location.pathname);}
+}
+
+async function logout(){
+  if(!confirm(`로그아웃하시겠습니까?\n이 기기의 인증(${userLabel(currentUser)})이 해제되며,\n다른 직원이 이 기기에서 로그인할 수 있습니다.`))return;
+  try{await callBackend({action:'deviceUnbind',deviceId:getDeviceId()});}catch(e){}
+  localStorage.removeItem('cs_device_id');
+  location.reload();
+}
+
+function toggleAdmin(){
+  if(isAdmin){
+    isAdmin=false;$('tbAdmin').classList.remove('on');$('tbAdmin').textContent='관리자';
+    $('tab-devices').style.display='none';
+    if(curTab==='devices')switchTab('board');else render();
+    return;
+  }
+  const pw=prompt('관리자 비밀번호를 입력하세요');
+  if(pw===ADMIN_PW){isAdmin=true;$('tbAdmin').classList.add('on');$('tbAdmin').textContent='관리자 ON';$('tab-devices').style.display='block';render();toast('관리자 모드가 켜졌습니다');}
+  else if(pw!=null)toast('비밀번호가 일치하지 않습니다');
+}
+
+/* ─── 데이터 로드 (재시도 3회 → 오류 화면) ─── */
+async function loadAll(){
+  for(let a=1;a<=3;a++){
+    try{
+      const r=await callBackend({action:'loadCS'});
+      if(r&&r.ok&&Array.isArray(r.items)){csList=r.items;$('connErrOv').style.display='none';return true;}
+    }catch(e){}
+    if(a<3)await new Promise(res=>setTimeout(res,1200));
+  }
+  csList=[];
+  $('connErrOv').style.display='flex';
+  return false;
+}
+async function retryConn(){
+  const b=document.querySelector('#connErrOv .btn');b.disabled=true;b.textContent='연결 중...';
+  const ok=await loadAll();
+  b.disabled=false;b.textContent='다시 연결하기';
+  if(ok){render();toast('서버 연결 성공');}
+  else toast('여전히 연결할 수 없습니다');
+}
+function saveCs(item){
+  item.updated=now();
+  postBackend({action:'saveCS',id:item.id,data:JSON.stringify(item)}).catch(()=>toast('저장 통신 오류 — 네트워크를 확인해 주세요'));
+}
+
+/* ─── 조직도 (BM·TM 자동 포함용) ─── */
+async function loadOrg(){
+  try{
+    const r=await callBackend({action:'orgtree'});
+    if(r&&r.ok&&r.tree){orgTree=r.tree;orgFlat=[];r.tree.forEach(d=>d.members.forEach(m=>orgFlat.push({...m,dept:d.dept})));}
+  }catch(e){}
+}
+function grMembers(gr){
+  const depts=GR_DEPTS[gr]||[];
+  return orgFlat.filter(m=>depts.includes(m.dept)&&m.name&&!/공용|임시|관리자|메일/.test(m.name));
+}
+function grLeaders(gr){
+  return grMembers(gr).filter(m=>/BM|TM/.test(m.rank||''));
+}
+// 수신자: 지정 담당 전원 + 담당이 있는 GR의 BM·TM + 등록자
+function recipientsOf(cs){
+  const names=new Set();
+  CS_GRS.forEach(gr=>{
+    const arr=(cs.assignees&&cs.assignees[gr])||[];
+    if(arr.length){arr.forEach(n=>names.add(n));grLeaders(gr).forEach(l=>names.add(l.name));}
+  });
+  if(cs.regBy)names.add(cs.regBy.split(' ')[0]);
+  return [...names];
+}
+
+/* ─── 알림 ─── */
+function sendNotify(cs,kind,extra){
+  const to=recipientsOf(cs);
+  if(!to.length)return;
+  const link=location.origin+location.pathname+'?cs='+cs.id;
+  let title='',push='',lead='';
+  if(kind==='new'){title=`🆕 [CS] ${cs.pjt} · ${cs.title} — 담당 지정`;push=`[CS] 새 CS 건이 등록되었습니다: ${cs.pjt} · ${cs.title} (등록 ${userLabel(currentUser)})`;lead='새 CS 건의 담당자로 지정되었습니다';}
+  else if(kind==='task'){title=`✅ [CS] ${cs.title} — 업무 완료: ${extra}`;push=`[CS] ${cs.pjt} · ${cs.title}: 「${extra}」 완료 (처리 ${userLabel(currentUser)}) — 남은 업무 ${cs.tasks.filter(t=>!t.done).length}건`;lead='업무 1건이 완료 처리되었습니다';}
+  else if(kind==='done'){title=`🏁 [CS] ${cs.title} — 전체 완료`;push=`[CS] ${cs.pjt} · ${cs.title} 건의 모든 업무가 완료되었습니다. (처리 ${userLabel(currentUser)})`;lead='이 CS 건의 모든 업무가 완료되었습니다';}
+  else if(kind==='hold'){title=`⏸ [CS] ${cs.title} — 보류`;push=`[CS] ${cs.pjt} · ${cs.title} 건이 보류 처리되었습니다. 사유: ${extra}`;lead='이 CS 건이 보류 처리되었습니다';}
+  else if(kind==='resume'){title=`▶ [CS] ${cs.title} — 재개`;push=`[CS] ${cs.pjt} · ${cs.title} 건이 다시 진행됩니다. (처리 ${userLabel(currentUser)})`;lead='보류되었던 CS 건이 다시 진행됩니다';}
+  const mailHtml=buildMail(cs,lead,extra,link);
+  postBackend({action:'notify',to:to.join(','),title,push,mailHtml,senderEmpNo:currentUser.empNo||''}).catch(()=>{});
+}
+function buildMail(cs,lead,extra,link){
+  const doneN=cs.tasks.filter(t=>t.done).length;
+  const row=(k,v)=>`<tr><td style="padding:8px 0;border-bottom:1px solid #eef3f1;"><div style="font-size:11px;color:#93a19c;font-weight:bold;">${k}</div><div style="font-size:13.5px;color:#16211d;">${v}</div></td></tr>`;
+  return `<div style="max-width:480px;font-family:'Malgun Gothic',sans-serif;background:#ffffff;border:1px solid #dde4e1;border-radius:12px;overflow:hidden;">
+  <div style="background:#00695c;padding:20px 24px;">
+    <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.7);font-weight:bold;">ETS · CS TRACKER</div>
+    <div style="font-size:18px;font-weight:bold;color:#ffffff;margin-top:5px;">CS 진행 알림</div>
+  </div>
+  <div style="padding:20px 24px;">
+    <div style="font-size:16px;font-weight:bold;color:#16211d;line-height:1.4;">${esc(lead)}</div>
+    <table style="width:100%;border-collapse:collapse;margin-top:12px;">
+      ${row('프로젝트',esc(cs.pjt)+(cs.customer?' · '+esc(cs.customer):''))}
+      ${row('CS 건',esc(cs.title)+' <span style="font-size:11px;color:#5c6b66;">['+esc(cs.type)+']</span>')}
+      ${extra?row('내용',esc(extra)):''}
+      ${row('업무 진행','총 '+cs.tasks.length+'건 중 '+doneN+'건 완료')}
+      ${row('처리자',esc(userLabel(currentUser)))}
+    </table>
+    <a href="${link}" style="display:block;background:#009381;border-radius:8px;margin-top:16px;text-align:center;padding:12px 0;color:#ffffff;font-size:14px;font-weight:bold;text-decoration:none;">CS 건 확인하러 가기</a>
+    <div style="font-size:10.5px;color:#93a19c;margin-top:14px;line-height:1.7;border-top:1px solid #eef3f1;padding-top:10px;">본 메일은 ETS CS 트래커에서 자동 발송되었습니다.<br>담당자와 각 GR의 BM·TM에게 함께 발송됩니다.</div>
+  </div></div>`;
+}
+
+/* ─── 렌더 ─── */
+function switchTab(t){
+  curTab=t;curCsId=null;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  const el=$('tab-'+t);if(el)el.classList.add('on');
+  render();
+}
+function render(){
+  const w=$('mainWrap');
+  if(curCsId){w.innerHTML=renderDetail(curCsId);return;}
+  if(curTab==='devices'){renderDevices();return;}
+  w.innerHTML=renderBoard(curTab==='done');
+}
+
+function csProgress(cs){const d=cs.tasks.filter(t=>t.done).length;return {d,n:cs.tasks.length};}
+
+function renderBoard(doneMode){
+  const active=csList.filter(c=>doneMode?c.status==='완료':c.status!=='완료');
+  // KPI
+  const run=csList.filter(c=>c.status==='진행중'||c.status==='접수').length;
+  const hold=csList.filter(c=>c.status==='보류').length;
+  const doneAll=csList.filter(c=>c.status==='완료').length;
+  const late=csList.filter(c=>c.status!=='완료'&&c.due&&c.due<today()).length;
+  // 필터
+  let list=active.filter(c=>{
+    if(filterType!=='전체'&&c.type!==filterType)return false;
+    if(filterSt!=='전체'&&c.status!==filterSt)return false;
+    if(filterMine){
+      const mine=CS_GRS.some(g=>((c.assignees||{})[g]||[]).includes(currentUser.name));
+      if(!mine)return false;
+    }
+    if(searchQ){
+      const q=searchQ.toLowerCase();
+      const hay=(c.pjt+' '+c.title+' '+(c.customer||'')+' '+(c.desc||'')).toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+  // 프로젝트별 그룹
+  const byPjt={};
+  list.forEach(c=>{const k=c.pjt||'(프로젝트 미지정)';(byPjt[k]=byPjt[k]||[]).push(c);});
+  const pjts=Object.keys(byPjt).sort();
+
+  let h='';
+  if(!doneMode){
+    h+=`<div class="kpis">
+      <div class="kpi run"><b>${run}</b><span>진행 중인 CS</span></div>
+      <div class="kpi hold"><b>${hold}</b><span>보류</span></div>
+      <div class="kpi late"><b>${late}</b><span>목표일 지남</span></div>
+      <div class="kpi done"><b>${doneAll}</b><span>누적 완료</span></div>
+    </div>`;
+  }
+  h+=`<div class="filterbar">
+    ${['전체',...CS_TYPES].map(t=>`<button class="chip ${filterType===t?'on':''}" onclick="setFT('${t}')">${t}</button>`).join('')}
+    ${doneMode?'':['보류'].map(s=>`<button class="chip ${filterSt===s?'on':''}" onclick="setFS('${s}')">보류만</button>`).join('')}
+    <button class="chip ${filterMine?'on':''}" onclick="setFM()">내 담당</button>
+    <div class="searchbox"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="프로젝트 · CS 건 · 고객사 검색" value="${esc(searchQ)}" oninput="setSQ(this.value)"></div>
+    ${doneMode?'':`<button class="btn-new" onclick="openNew()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>CS 건 등록</button>`}
+  </div>`;
+
+  if(!pjts.length){
+    h+=`<div class="empty"><b>${doneMode?'완료된 CS 건이 아직 없습니다':'표시할 CS 건이 없습니다'}</b>
+    <p>${doneMode?'진행 중인 건이 완료되면 이곳에 보관됩니다.':'고객사 요청 메일을 받으면 가장 먼저 여기 등록해 주세요.'}</p>
+    ${doneMode?'':'<button class="btn-new" style="margin:0 auto" onclick="openNew()">첫 CS 건 등록하기</button>'}</div>`;
+    return h;
+  }
+  pjts.forEach(p=>{
+    const items=byPjt[p];
+    const cust=items.find(c=>c.customer)?.customer||'';
+    h+=`<section class="spine">
+      <div class="spine-head"><span class="pjt">${esc(p)}</span>${cust?`<span class="cust">${esc(cust)}</span>`:''}<span class="cnt">CS ${items.length}건</span></div>
+      <div class="spine-body">`;
+    items.forEach(c=>{
+      const pr=csProgress(c);
+      const grs=CS_GRS.filter(g=>((c.assignees||{})[g]||[]).length);
+      const late=c.status!=='완료'&&c.due&&c.due<today();
+      h+=`<article class="cs-card ty-${esc(c.type)}" onclick="openCs('${c.id}')">
+        <div class="cs-row1"><span class="tychip ${esc(c.type)}">${esc(c.type)}</span><span class="cs-title">${esc(c.title)}</span><span class="stchip ${esc(c.status)}">${esc(c.status)}</span></div>
+        <div class="cs-prog"><div class="segbar">${c.tasks.map(t=>`<span class="seg ${t.done?'on':''}"></span>`).join('')}</div><small>${pr.d}/${pr.n} 업무</small></div>
+        <div class="cs-meta">${grs.map(g=>`<span class="grtag">${g} ${((c.assignees||{})[g]||[]).join('·')}</span>`).join('')}
+        ${c.due?`<span class="due ${late?'late':''}">목표 ${esc(c.due)}${late?' · 지남':''}</span>`:''}</div>
+      </article>`;
+    });
+    h+=`</div></section>`;
+  });
+  return h;
+}
+function setFT(t){filterType=t;render();}
+function setFS(s){filterSt=(filterSt===s?'전체':s);render();}
+function setFM(){filterMine=!filterMine;render();}
+function setSQ(v){searchQ=v;clearTimeout(window._sqT);window._sqT=setTimeout(render,250);
+  // 입력 포커스 유지
+  setTimeout(()=>{const i=document.querySelector('.searchbox input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},260);
+}
+
+/* ─── 상세 ─── */
+function openCs(id){curCsId=id;render();window.scrollTo({top:0});}
+function closeCs(){curCsId=null;render();}
+function findCs(id){return csList.find(c=>c.id===id);}
+
+function renderDetail(id){
+  const c=findCs(id);
+  if(!c)return `<button class="back" onclick="closeCs()">← 보드로 돌아가기</button><div class="empty"><b>CS 건을 찾을 수 없습니다</b><p>삭제되었거나 아직 동기화되지 않았습니다.</p></div>`;
+  const pr=csProgress(c);
+  const canWork=c.status!=='완료'&&c.status!=='보류';
+  let h=`<button class="back" onclick="closeCs()">← 보드로 돌아가기</button>
+  <div class="detail-head ty-${esc(c.type)}">
+    <div class="dh-pjt">${esc(c.pjt)}${c.customer?' · '+esc(c.customer):''}</div>
+    <div class="dh-r1"><h2>${esc(c.title)}</h2><span class="tychip ${esc(c.type)}">${esc(c.type)}</span><span class="stchip ${esc(c.status)}">${esc(c.status)}</span></div>
+    ${c.desc?`<div class="dh-desc">${esc(c.desc)}</div>`:''}
+    ${c.status==='보류'&&c.holdReason?`<div class="dh-desc" style="color:#8c6505"><b>보류 사유</b> — ${esc(c.holdReason)}</div>`:''}
+    <div class="dh-info">
+      <div><b>등록</b><span>${esc(c.regBy||'-')} · ${esc(c.regDate||'')}</span></div>
+      <div><b>목표일</b><span>${esc(c.due||'미지정')}</span></div>
+      <div><b>업무 진행</b><span>${pr.d} / ${pr.n} 완료</span></div>
+    </div>
+    <div class="dh-actions">
+      <button class="btn" onclick="openAssign('${c.id}')">담당 변경</button>
+      ${c.status==='보류'
+        ?`<button class="btn pri" onclick="resumeCs('${c.id}')">다시 진행하기</button>`
+        :c.status!=='완료'?`<button class="btn warn" onclick="openHold('${c.id}')">보류 처리</button>`:''}
+      ${(isAdmin||c.status==='완료')&&c.status==='완료'?`<button class="btn" onclick="reopenCs('${c.id}')">완료 취소</button>`:''}
+      ${isAdmin?`<button class="btn dangr" onclick="delCs('${c.id}')">건 삭제</button>`:''}
+    </div>
+  </div>
+  <div class="cols">
+    <div class="panel">
+      <div class="panel-h"><b>업무 체크리스트</b><span class="mini">${pr.d}/${pr.n} 완료${canWork?'':' · '+esc(c.status)+' 상태'}</span></div>
+      <div class="panel-b">`;
+  c.tasks.forEach((t,i)=>{
+    h+=`<div class="task ${t.done?'done':''}">
+      <div class="ck ${t.done?'on':''} ${canWork?'':'lock'}" ${canWork?`onclick="toggleTask('${c.id}',${i})"`:''} role="checkbox" aria-checked="${t.done?'true':'false'}" tabindex="0">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <div class="task-m">
+        <div class="task-label">${esc(t.label)}</div>
+        <div class="task-sub"><span class="deptchip ${esc(t.dept)}">${esc(t.dept)}</span>${t.done?`<span class="task-by">${esc(t.by||'')} · ${esc(t.date||'')}</span>`:''}</div>
+      </div>
+      ${canWork&&!t.done?`<button class="task-del" onclick="delTask('${c.id}',${i})" title="업무 삭제">×</button>`:''}
+    </div>`;
+  });
+  if(canWork){
+    h+=`<div class="addtask">
+      <input id="ntLabel" placeholder="업무 추가 (예: 고객사 2차 미팅)" onkeydown="if(event.key==='Enter')addTask('${c.id}')">
+      <select id="ntDept">${CS_GRS.map(g=>`<option>${g}</option>`).join('')}<option>기타</option></select>
+      <button class="btn pri" onclick="addTask('${c.id}')">추가</button>
+    </div>`;
+  }
+  h+=`</div></div>
+    <div>
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-h"><b>담당 · 공유</b></div>
+        <div class="panel-b" style="padding-top:6px">`;
+  CS_GRS.forEach(gr=>{
+    const arr=(c.assignees||{})[gr]||[];
+    const leads=arr.length?grLeaders(gr):[];
+    h+=`<div class="gr-block"><div class="gr-name">${gr}</div><div class="people">
+      ${arr.length?arr.map(n=>`<span class="pchip">${esc(n)}</span>`).join(''):'<span class="pchip none">담당 없음</span>'}
+      ${leads.map(l=>`<span class="pchip lead">${esc(l.name)}<span class="rk">${esc(l.rank)}</span></span>`).join('')}
+    </div></div>`;
+  });
+  h+=`<div class="watch-note">초록 칩은 자동 포함되는 각 GR의 BM·TM입니다. 담당자가 지정된 GR의 리더에게 모든 진행 알림이 함께 발송됩니다.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><b>진행 이력</b></div>
+        <div class="panel-b" style="padding-top:6px;max-height:340px;overflow-y:auto">
+          ${(c.history||[]).length?(c.history||[]).map(hh=>`<div class="hist"><b>${esc(hh.t)}</b><span class="hm">${esc(hh.m||'')}</span></div>`).join(''):'<div style="font-size:12px;color:var(--faint);padding:8px 0">아직 기록이 없습니다.</div>'}
+        </div>
+      </div>
+    </div>
+  </div>`;
+  return h;
+}
+
+function pushHist(c,t,m){c.history=c.history||[];c.history.unshift({t,m:(m?m+' · ':'')+now()});}
+
+function toggleTask(id,i){
+  const c=findCs(id);if(!c)return;
+  const t=c.tasks[i];
+  if(!t.done){
+    t.done=true;t.by=userLabel(currentUser);t.date=now();
+    pushHist(c,`「${t.label}」 완료`,t.by);
+    const left=c.tasks.filter(x=>!x.done).length;
+    if(c.status==='접수')c.status='진행중';
+    if(left===0){
+      c.status='완료';c.doneDate=today();
+      pushHist(c,'모든 업무 완료 — 건 완료 처리',userLabel(currentUser));
+      saveCs(c);sendNotify(c,'done');
+      toast('모든 업무가 완료되어 CS 건이 완료 처리되었습니다');
+    }else{
+      saveCs(c);sendNotify(c,'task',t.label);
+      toast(`업무 완료 — 담당자 전원에게 알림을 보냈습니다 (남은 업무 ${left}건)`);
+    }
+  }else{
+    if(!confirm('완료 체크를 해제하시겠습니까?'))return;
+    t.done=false;t.by='';t.date='';
+    if(c.status==='완료'){c.status='진행중';delete c.doneDate;}
+    pushHist(c,`「${t.label}」 완료 해제`,userLabel(currentUser));
+    saveCs(c);
+  }
+  render();
+}
+function addTask(id){
+  const c=findCs(id);if(!c)return;
+  const label=$('ntLabel').value.trim();
+  if(!label){toast('업무 내용을 입력해 주세요');return;}
+  c.tasks.push({label,dept:$('ntDept').value,done:false,by:'',date:''});
+  pushHist(c,`업무 추가: 「${label}」`,userLabel(currentUser));
+  if(c.status==='완료'){c.status='진행중';delete c.doneDate;}
+  saveCs(c);render();
+}
+function delTask(id,i){
+  const c=findCs(id);if(!c)return;
+  const t=c.tasks[i];
+  if(!confirm(`「${t.label}」 업무를 삭제하시겠습니까?`))return;
+  c.tasks.splice(i,1);
+  pushHist(c,`업무 삭제: 「${t.label}」`,userLabel(currentUser));
+  saveCs(c);render();
+}
+
+/* 보류 · 재개 · 완료취소 · 삭제 */
+let holdTarget=null;
+function openHold(id){holdTarget=id;$('holdReason').value='';$('mdHold').classList.add('show');setTimeout(()=>$('holdReason').focus(),80);}
+function confirmHold(){
+  const c=findCs(holdTarget);if(!c)return;
+  const r=$('holdReason').value.trim();
+  if(!r){toast('보류 사유를 입력해야 합니다');return;}
+  c.status='보류';c.holdReason=r;
+  pushHist(c,'보류 처리',userLabel(currentUser)+' · '+r);
+  saveCs(c);sendNotify(c,'hold',r);
+  closeModal('mdHold');render();toast('보류 처리하고 담당자들에게 알렸습니다');
+}
+function resumeCs(id){
+  const c=findCs(id);if(!c)return;
+  c.status=c.tasks.some(t=>t.done)?'진행중':'접수';delete c.holdReason;
+  pushHist(c,'보류 해제 — 다시 진행',userLabel(currentUser));
+  saveCs(c);sendNotify(c,'resume');render();toast('다시 진행 상태로 전환했습니다');
+}
+function reopenCs(id){
+  const c=findCs(id);if(!c)return;
+  if(!confirm('완료를 취소하고 진행 중으로 되돌리시겠습니까?'))return;
+  c.status='진행중';delete c.doneDate;
+  pushHist(c,'완료 취소',userLabel(currentUser));
+  saveCs(c);render();
+}
+function delCs(id){
+  const c=findCs(id);if(!c)return;
+  if(!confirm(`「${c.title}」 건을 완전히 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다.`))return;
+  csList=csList.filter(x=>x.id!==id);
+  postBackend({action:'deleteCS',id}).catch(()=>{});
+  curCsId=null;render();toast('삭제했습니다');
+}
+
+/* ─── 담당 변경 모달 ─── */
+let assignTarget=null, assignTemp=null;
+function openAssign(id){
+  assignTarget=id;
+  const c=findCs(id);
+  assignTemp={};CS_GRS.forEach(g=>assignTemp[g]=[...((c.assignees||{})[g]||[])]);
+  renderAssignBody();
+  $('mdAssign').classList.add('show');
+}
+function renderAssignBody(){
+  const b=$('assignBody');
+  if(!orgFlat.length){b.innerHTML='<p style="font-size:13px;color:var(--sub)">조직도를 불러오는 중입니다. 잠시 후 다시 열어 주세요.</p>';return;}
+  b.innerHTML=CS_GRS.map(gr=>{
+    const mem=grMembers(gr);
+    const leads=grLeaders(gr).map(l=>l.name);
+    return `<div class="pick-gr">
+      <div class="pick-gr-h"><b>${gr}</b><small>담당자가 1명이라도 있으면 ${leads.length?leads.join('·')+' (BM·TM)':'리더'}에게 자동 공유</small></div>
+      <div class="pick-list">${mem.map(m=>`<button class="pk ${assignTemp[gr].includes(m.name)?'on':''}" onclick="togglePick('${gr}','${esc(m.name)}')">${esc(m.name)}${m.rank?`<span class="rk">${esc(m.rank)}</span>`:''}</button>`).join('')||'<span style="font-size:12px;color:var(--faint)">인원 없음</span>'}</div>
+    </div>`;
+  }).join('');
+}
+function togglePick(gr,name){
+  const a=assignTemp[gr];
+  const i=a.indexOf(name);
+  if(i>=0)a.splice(i,1);else a.push(name);
+  renderAssignBody();
+}
+function saveAssign(){
+  const c=findCs(assignTarget);if(!c)return;
+  c.assignees=assignTemp;
+  pushHist(c,'담당 변경',userLabel(currentUser));
+  saveCs(c);closeModal('mdAssign');render();toast('담당을 저장했습니다');
+}
+
+/* ─── 신규 등록 마법사 ─── */
+let wiz={step:1,data:null};
+function openNew(){
+  wiz={step:1,data:{id:newId(),pjt:'',customer:'',title:'',desc:'',due:'',type:'',tasks:[],assignees:{},status:'접수',regBy:userLabel(currentUser),regDate:today(),history:[]}};
+  CS_GRS.forEach(g=>wiz.data.assignees[g]=[]);
+  renderWiz();$('mdNew').classList.add('show');
+}
+function closeNew(){$('mdNew').classList.remove('show');}
+function wizCollect(){
+  const d=wiz.data;
+  if(wiz.step===1){
+    d.pjt=$('wzPjt').value.trim();d.customer=$('wzCust').value.trim();
+    d.title=$('wzTitle').value.trim();d.desc=$('wzDesc').value.trim();d.due=$('wzDue').value;
+  }else if(wiz.step===2){
+    d.tasks=[...document.querySelectorAll('#wzTasks .tedit')].map(row=>({
+      label:row.querySelector('input').value.trim(),
+      dept:row.querySelector('select').value,done:false,by:'',date:''
+    })).filter(t=>t.label);
+  }
+}
+function wizMove(dir){
+  if(dir>0){
+    wizCollect();
+    const d=wiz.data;
+    if(wiz.step===1){
+      if(!d.pjt){toast('프로젝트명을 입력해 주세요');return;}
+      if(!d.title){toast('CS 건 제목을 입력해 주세요');return;}
+    }
+    if(wiz.step===2){
+      if(!d.type){toast('CS 유형을 선택해 주세요');return;}
+      if(!d.tasks.length){toast('업무가 1건 이상 필요합니다');return;}
+    }
+    if(wiz.step===3){finishWiz();return;}
+    wiz.step++;
+  }else{wizCollect();wiz.step--;}
+  renderWiz();
+}
+function pickType(t){
+  wizCollect();
+  wiz.data.type=t;
+  wiz.data.tasks=TASK_TEMPLATES[t].map(x=>({...x,done:false,by:'',date:''}));
+  renderWiz();
+}
+function wizAddTask(){
+  wizCollect();
+  wiz.data.tasks.push({label:'',dept:'영업',done:false,by:'',date:''});
+  renderWiz();
+  const rows=document.querySelectorAll('#wzTasks .tedit input');
+  if(rows.length)rows[rows.length-1].focus();
+}
+function wizDelTask(i){wizCollect();wiz.data.tasks.splice(i,1);renderWiz();}
+function wizTogglePick(gr,name){
+  const a=wiz.data.assignees[gr];const i=a.indexOf(name);
+  if(i>=0)a.splice(i,1);else a.push(name);
+  renderWiz();
+}
+function renderWiz(){
+  const d=wiz.data,b=$('wizBody');
+  [1,2,3].forEach(n=>{const el=$('ws'+n);el.className='wstep'+(n===wiz.step?' on':n<wiz.step?' done':'');});
+  $('wizPrev').style.display=wiz.step>1?'inline-block':'none';
+  $('wizNext').textContent=wiz.step===3?'등록하고 알림 보내기':'다음';
+  if(wiz.step===1){
+    b.innerHTML=`
+    <div class="row2">
+      <div class="f"><label>프로젝트명 <span class="req">*</span></label><input type="text" id="wzPjt" value="${esc(d.pjt)}" placeholder="예: LGESAZ ELF 2호기"></div>
+      <div class="f"><label>고객사</label><input type="text" id="wzCust" value="${esc(d.customer)}" placeholder="예: LG에너지솔루션"></div>
+    </div>
+    <div class="f"><label>CS 건 제목 <span class="req">*</span></label><input type="text" id="wzTitle" value="${esc(d.title)}" placeholder="예: 트레이 공급부 개조 요청"></div>
+    <div class="f"><label>요청 내용</label><textarea id="wzDesc" placeholder="고객사 요청 메일의 핵심 내용을 붙여 넣어 주세요">${esc(d.desc)}</textarea></div>
+    <div class="f" style="max-width:220px"><label>목표 완료일</label><input type="date" id="wzDue" value="${esc(d.due)}"></div>`;
+  }else if(wiz.step===2){
+    b.innerHTML=`
+    <div class="f"><label>CS 유형 <span class="req">*</span> — 선택하면 기본 업무가 채워집니다</label>
+      <div class="tygrid">
+        <button class="tycard ${d.type==='유지보수'?'on':''}" onclick="pickType('유지보수')"><b>유지보수</b><span>부품 교체·수리 등 단순 유지보수 작업</span></button>
+        <button class="tycard ${d.type==='설계개조'?'on':''}" onclick="pickType('설계개조')"><b>설계 개조</b><span>설계 검토·원가·발주를 거치는 설비 개조</span></button>
+        <button class="tycard ${d.type==='서류제출'?'on':''}" onclick="pickType('서류제출')"><b>서류 제출</b><span>견적서·고객사 요청 자료 작성과 제출</span></button>
+        <button class="tycard ${d.type==='기타'?'on':''}" onclick="pickType('기타')"><b>기타</b><span>위 유형에 해당하지 않는 요청</span></button>
+      </div></div>
+    ${d.type?`<div class="f"><label>업무 목록 — 이 건에 맞게 수정·추가·삭제할 수 있습니다</label>
+      <div id="wzTasks">${d.tasks.map((t,i)=>`
+        <div class="tedit">
+          <input type="text" value="${esc(t.label)}" placeholder="업무 내용">
+          <select>${CS_GRS.map(g=>`<option ${t.dept===g?'selected':''}>${g}</option>`).join('')}<option ${t.dept==='기타'?'selected':''}>기타</option></select>
+          <button class="task-del" onclick="wizDelTask(${i})" title="삭제">×</button>
+        </div>`).join('')}</div>
+      <button class="btn" style="margin-top:9px" onclick="wizAddTask()">+ 업무 추가</button></div>`:''}`;
+  }else{
+    const anyOrg=orgFlat.length>0;
+    b.innerHTML=`
+    <p style="font-size:12.5px;color:var(--sub);margin-bottom:14px;line-height:1.7">GR별로 이 건을 맡을 담당자를 선택해 주세요. 담당자가 지정된 GR의 <b>BM·TM은 자동으로 공유 대상에 포함</b>되어 모든 진행 알림을 함께 받습니다.</p>
+    ${anyOrg?CS_GRS.map(gr=>{
+      const mem=grMembers(gr);const leads=grLeaders(gr).map(l=>l.name);
+      return `<div class="pick-gr">
+        <div class="pick-gr-h"><b>${gr}</b><small>${leads.length?'자동 공유: '+leads.join(' · '):''}</small></div>
+        <div class="pick-list">${mem.map(m=>`<button class="pk ${d.assignees[gr].includes(m.name)?'on':''}" onclick="wizTogglePick('${gr}','${esc(m.name)}')">${esc(m.name)}${m.rank?`<span class="rk">${esc(m.rank)}</span>`:''}</button>`).join('')||'<span style="font-size:12px;color:var(--faint)">인원 없음</span>'}</div>
+      </div>`;
+    }).join(''):'<p style="font-size:13px;color:var(--sub)">조직도를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.</p>'}`;
+  }
+}
+function finishWiz(){
+  const d=wiz.data;
+  const hasAssign=CS_GRS.some(g=>d.assignees[g].length);
+  if(!hasAssign&&!confirm('담당자를 아직 지정하지 않았습니다.\n담당 없이 등록하면 알림이 발송되지 않습니다. 그래도 등록할까요?'))return;
+  pushHist(d,'CS 건 등록',d.regBy);
+  csList.unshift(d);
+  saveCs(d);
+  if(hasAssign)sendNotify(d,'new');
+  closeNew();
+  curCsId=d.id;render();
+  toast(hasAssign?'등록 완료 — 담당자와 BM·TM에게 알림을 보냈습니다':'등록 완료');
+}
+
+/* ─── 기기 관리 (관리자) ─── */
+async function renderDevices(){
+  const w=$('mainWrap');
+  w.innerHTML='<div class="panel"><div class="panel-h"><b>기기 관리</b><span class="mini">불러오는 중...</span></div></div>';
+  try{
+    const r=await callBackend({action:'deviceList'});
+    const list=(r&&r.devices)||[];
+    w.innerHTML=`<div class="panel"><div class="panel-h"><b>기기 관리</b><span class="mini">등록 ${list.length}대</span></div>
+    <div class="panel-b" style="overflow-x:auto"><table class="dev-table">
+      <tr><th>이름</th><th>부서</th><th>종류</th><th>등록 시각</th><th></th></tr>
+      ${list.map(d=>`<tr><td><b>${esc(d.name)}</b> ${esc(d.rank||'')}</td><td>${esc(d.dept||'')}</td><td>${d.devType==='mobile'?'모바일':'PC'}</td><td>${esc(String(d.boundAt||'').slice(0,16).replace('T',' '))}</td>
+      <td><button class="btn dangr" onclick="unbind('${esc(d.deviceId)}')">해제</button></td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--faint)">등록된 기기가 없습니다.</td></tr>'}
+    </table></div></div>`;
+  }catch(e){w.innerHTML='<div class="empty"><b>기기 목록을 불러오지 못했습니다</b><p>네트워크 확인 후 탭을 다시 열어 주세요.</p></div>';}
+}
+async function unbind(id){
+  if(!confirm('이 기기의 인증을 해제하시겠습니까?'))return;
+  try{await callBackend({action:'deviceUnbind',deviceId:id});toast('해제했습니다');}catch(e){toast('해제 실패 — 다시 시도해 주세요');}
+  renderDevices();
+}
+
+function closeModal(id){$(id).classList.remove('show');}
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('mousedown',e=>{if(e.target===m)m.classList.remove('show');}));
+
+boot();
+</script>
+</body>
+</html>
