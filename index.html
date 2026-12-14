@@ -101,7 +101,7 @@ button:focus-visible,.ck:focus-visible{outline:2.5px solid var(--teal);outline-o
 @media(max-width:680px){
   .band-in{padding:0 14px}.topline{gap:9px;height:54px}.topline img{height:19px}.topline .nm{font-size:14.5px;padding-left:9px}
   .who .dp{display:none}.tb-btn{padding:6px 10px;font-size:11.5px}
-  .statline{gap:22px;padding:16px 0 18px}.stat b{font-size:30px}.stat span{font-size:11px}
+  .statline{gap:16px;padding:16px 0 18px}.stat b{font-size:30px}.stat span{font-size:11px}
   .btn-new{width:100%;justify-content:center}
   .tab{padding:10px 12px;font-size:13px}
 }
@@ -153,6 +153,47 @@ button:focus-visible,.ck:focus-visible{outline:2.5px solid var(--teal);outline-o
 .pp::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--rc,var(--r-etc))}
 .due{margin-left:auto;font-size:11px;font-weight:700;color:var(--faint)}
 .due.late{color:var(--danger)}
+
+.cs:focus-visible{outline:2.5px solid var(--teal);outline-offset:2px}
+.tag{font-size:11px;font-weight:800;border-radius:6px;padding:3px 8px;flex-shrink:0;white-space:nowrap;background:var(--paper);color:var(--ink2)}
+.tag.late{background:#fbe6e4;color:var(--danger)}
+.tag.stall{background:#fbf3df;color:#7a5606}
+.cs-nudge{margin-top:10px;display:flex}
+.btn.nudge{display:inline-flex;align-items:center;gap:6px;color:#7a5606;border-color:#e3cd95;background:#fffaf0}
+.btn.nudge:hover{border-color:#b98a1c}
+.nudged{font-size:11.5px;font-weight:700;color:var(--faint);display:inline-flex;align-items:center;padding:5px 0}
+.stat.stall{background:none;border:none;color:inherit;text-align:left;padding:0;font:inherit;border-radius:8px}
+.stat.stall b{color:#f2c45a}.stat.stall.zero b{color:rgba(255,255,255,.35)}
+.stat.stall.on span{color:#f2c45a;text-decoration:underline;text-underline-offset:3px}
+
+/* ═══ 내 할 일 ═══ */
+.todo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px 20px 6px;margin-bottom:22px}
+.todo-h{display:flex;align-items:baseline;gap:10px;padding-bottom:10px}
+.todo-h h3{font-size:17px;font-weight:900;letter-spacing:-.5px}
+.todo-h .cnt{font-size:12px;font-weight:800;color:var(--sub)}
+.todo-none{font-size:13px;color:var(--sub);padding:2px 0 12px}
+.td{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.td .ck{margin-top:0}
+.td-m{flex:1;min-width:0;background:none;border:none;text-align:left;white-space:normal;font:inherit;color:inherit;padding:0}
+.td-l{display:block;font-size:14px;font-weight:700;line-height:1.4}
+.td-s{display:block;font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.td-m:hover .td-l{text-decoration:underline;text-underline-offset:3px}
+.td.wait .td-l{color:var(--sub)}
+.td-tags{display:flex;gap:6px;flex-shrink:0}
+.todo-more{background:none;border:none;border-top:1px solid var(--line);width:100%;text-align:left;font-size:12.5px;font-weight:800;color:var(--sub);padding:11px 0}
+.todo-more:hover{color:var(--ink)}
+@media(max-width:520px){.todo{padding:14px 14px 4px}.td{flex-wrap:wrap;row-gap:6px}.td-m{flex-basis:calc(100% - 40px)}.td-tags{margin-left:36px}}
+
+/* 프로젝트명 자동완성 */
+.sugwrap{position:relative}
+.sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:5;background:#fff;border-radius:10px;border:1px solid var(--line2);box-shadow:var(--sh-up);overflow:hidden}
+.sug:empty{display:none}
+.sug button{display:block;width:100%;text-align:left;background:#fff;border:none;border-bottom:1px solid var(--line);padding:10px 13px;white-space:normal}
+.sug button:last-child{border-bottom:none}
+.sug button:hover{background:var(--mint2)}
+.sug b{display:block;font-size:13.5px;font-weight:800}
+.sug span{display:block;font-size:11.5px;color:var(--sub);margin-top:1px}
+.prefill{background:var(--mint2);border-radius:9px;padding:10px 14px;font-size:12.5px;color:var(--teal-d);font-weight:700;margin-bottom:14px;line-height:1.6}
 
 .empty{background:var(--card);border:1.5px dashed var(--line2);border-radius:var(--r);padding:56px 24px;text-align:center}
 .empty b{display:block;font-size:17px;font-weight:900;margin-bottom:7px;letter-spacing:-.3px}
@@ -358,7 +399,7 @@ button:focus-visible,.ck:focus-visible{outline:2.5px solid var(--teal);outline-o
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261214-223626';
+const APP_VERSION='20261215-083704';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
@@ -459,6 +500,7 @@ let currentUser=null, isAdmin=false;
 let csList=[], orgFlat=[];
 let curTab='board', curCsId=null;
 let filterType='전체', filterHold=false, filterMine=false, searchQ='', filterBu='전체';
+let filterStall=false, todoMore=false;
 const SUPER_EMP='2024020101';
 const ADMIN_PW='9481';
 
@@ -688,9 +730,95 @@ function canCheck(cs,t){
   return role==='기타'?isParticipant(cs):myRoles(cs).includes(role);
 }
 
+/* ─── 진행 멈춤 · 내 할 일 · 재촉 ─── */
+const STALL_DAYS=3; // 주말 제외 이 일수만큼 진행이 없으면 '멈춤'
+const isOpen=c=>c.status==='접수'||c.status==='진행중';
+function touch(c){c.lastAct=today();}
+function lastActOf(c){
+  if(c.lastAct)return c.lastAct;
+  let d=c.regDate||today();
+  const y=+today().slice(0,4);
+  (c.tasks||[]).forEach(t=>{
+    if(!t.done||!/^\d\d-\d\d/.test(t.date||''))return;
+    let x=y+'-'+t.date.slice(0,5);
+    if(x>today())x=(y-1)+'-'+t.date.slice(0,5);
+    if(x>d)d=x;
+  });
+  return d;
+}
+function bizDaysSince(d){
+  let n=0;const cur=new Date(d+'T00:00:00Z'),end=new Date(today()+'T00:00:00Z');
+  while(cur<end){cur.setUTCDate(cur.getUTCDate()+1);const w=cur.getUTCDay();if(w!==0&&w!==6)n++;}
+  return n;
+}
+function stallDays(c){
+  if(!isOpen(c))return 0;
+  const n=bizDaysSince(lastActOf(c));
+  return n>=STALL_DAYS?n:0;
+}
+// 내 할 일: 그 역할에 담당자가 지정돼 있으면 담당자만, 없으면 그 역할 부서원
+function isMyTask(c,t){
+  const role=taskRole(c,t);
+  if(role==='기타')return isParticipant(c);
+  const arr=((c.assignees||{})[role])||[];
+  return arr.length?arr.includes(currentUser.name):myRoles(c).includes(role);
+}
+function myTodos(){
+  const out=[];
+  csList.forEach(c=>{
+    if(!isOpen(c))return;
+    const first=c.tasks.findIndex(t=>!t.done);
+    c.tasks.forEach((t,i)=>{if(!t.done&&isMyTask(c,t))out.push({c,t,i,ready:i===first});});
+  });
+  return out.sort((a,b)=>(b.ready-a.ready)||((a.c.due||'9999')<(b.c.due||'9999')?-1:(a.c.due||'9999')>(b.c.due||'9999')?1:0));
+}
+function todoHtml(){
+  const list=myTodos(),rd=list.filter(x=>x.ready),wt=list.filter(x=>!x.ready);
+  let h=`<section class="todo"><div class="todo-h"><h3>내 할 일</h3><span class="cnt">${list.length?`지금 차례 ${rd.length}건`+(wt.length?`, 대기 ${wt.length}건`:''):''}</span></div>`;
+  if(!list.length)return h+`<p class="todo-none">지금 체크할 내 업무가 없습니다.</p></section>`;
+  const row=x=>{
+    const c=x.c,late=c.due&&c.due<today(),sd=x.ready?stallDays(c):0;
+    return `<div class="td rc-${esc(taskRole(c,x.t))} ${x.ready?'':'wait'}">
+      <div class="ck" onclick="toggleTask('${c.id}',${x.i})" role="checkbox" aria-checked="false" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTask('${c.id}',${x.i})}" title="완료 체크" aria-label="${esc(x.t.label)} 완료 체크"></div>
+      <button class="td-m" onclick="openCs('${c.id}')"><span class="td-l">${esc(x.t.label)}</span><span class="td-s">${esc(c.pjt)} · ${esc(c.title)}</span></button>
+      <div class="td-tags">${x.ready?'':'<span class="tag">앞 업무 대기</span>'}${sd?`<span class="tag stall">${sd}일째 내 차례</span>`:''}${c.due?`<span class="tag ${late?'late':''}">목표 ${esc(c.due.slice(5))}${late?' 지남':''}</span>`:''}</div>
+    </div>`;
+  };
+  h+=rd.map(row).join('');
+  if(wt.length){
+    if(todoMore||!rd.length)h+=wt.map(row).join('');
+    if(rd.length)h+=`<button class="todo-more" onclick="todoMore=!todoMore;render()">${todoMore?'대기 중인 업무 접기':`앞 업무를 기다리는 내 업무 ${wt.length}건 보기`}</button>`;
+  }
+  return h+`</section>`;
+}
+const BELL='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+// 재촉 대상: 다음 업무 역할의 담당자 (나 자신 제외)
+function nudgeTargets(c){
+  if(!isOpen(c))return null;
+  const t=c.tasks.find(x=>!x.done);if(!t)return null;
+  const names=(((c.assignees||{})[taskRole(c,t)])||[]).filter(n=>n!==currentUser.name);
+  return names.length?{t,names}:null;
+}
+const nudgeWho=names=>names.length>2?`${names[0]} 외 ${names.length-1}명`:names.join(', ');
+function nudgeBtn(c){
+  if(!(isAdmin||isParticipant(c)))return '';
+  const n=nudgeTargets(c);if(!n)return '';
+  if((c.nudge||{}).d===today())return `<span class="nudged">오늘 재촉 알림을 보냈습니다</span>`;
+  return `<button class="btn sm nudge" onclick="event.stopPropagation();nudge('${c.id}')">${BELL}${esc(nudgeWho(n.names))} 님에게 재촉하기</button>`;
+}
+function nudge(id){
+  const c=findCs(id);if(!c)return;
+  const n=nudgeTargets(c);if(!n)return;
+  if((c.nudge||{}).d===today()){toast('이 건은 오늘 이미 재촉했습니다. 내일 다시 보낼 수 있습니다');return;}
+  c.nudge={d:today(),by:userLabel(currentUser)};
+  pushHist(c,`재촉 알림: ${n.names.join(', ')} (「${n.t.label}」)`,userLabel(currentUser));
+  saveCs(c);sendNotify(c,'nudge',n.t.label,n.names);render();
+  toast(`${nudgeWho(n.names)} 님에게 알림을 보냈습니다`);
+}
+
 /* ─── 알림 ─── */
-function sendNotify(cs,kind,extra){
-  const to=recipientsOf(cs);
+function sendNotify(cs,kind,extra,toOnly){
+  const to=toOnly||recipientsOf(cs);
   if(!to.length)return;
   const link=location.origin+location.pathname+'?cs='+cs.id;
   const who=userLabel(currentUser),head=`${cs.pjt} · ${cs.title}`;
@@ -701,6 +829,7 @@ function sendNotify(cs,kind,extra){
     done:['🏁 [CS] '+cs.title+' — 전체 완료',`[CS] ${head} 건의 모든 업무가 완료되었습니다. (처리 ${who})`,'이 CS 건의 모든 업무가 완료되었습니다'],
     hold:['⏸ [CS] '+cs.title+' — 보류',`[CS] ${head} 건이 보류되었습니다. 사유: ${extra}`,'이 CS 건이 보류되었습니다'],
     resume:['▶ [CS] '+cs.title+' — 재개',`[CS] ${head} 건이 다시 진행됩니다. (처리 ${who})`,'보류되었던 CS 건이 다시 진행됩니다'],
+    nudge:['🔔 [CS] '+cs.title+' — 확인 요청: '+extra,`[CS] ${head}: 「${extra}」 차례입니다. ${who} 님이 확인을 요청했습니다.`,'내 차례인 업무의 확인 요청이 왔습니다'],
   }[kind];
   postBackend({action:'notify',to:to.join(','),title:M[0],push:M[1],mailHtml:buildMail(cs,M[2],extra,link),senderEmpNo:currentUser.empNo||''}).catch(()=>{});
 }
@@ -720,7 +849,7 @@ function buildMail(cs,lead,extra,link){
       ${extra?row('내용',esc(extra)):''}
       ${row('진행','총 '+cs.tasks.length+'건 중 '+doneN+'건 완료')}
       ${next?row('다음 업무',esc(next.label)+' <span style="font-size:11px;color:#64736e;">['+esc(next.dept)+']</span>'):''}
-      ${row('처리자',esc(userLabel(currentUser)))}
+      ${row(lead.includes('확인 요청')?'요청자':'처리자',esc(userLabel(currentUser)))}
     </table>
     <a href="${link}" style="display:block;background:#009381;border-radius:10px;margin-top:18px;text-align:center;padding:13px 0;color:#ffffff;font-size:14px;font-weight:bold;text-decoration:none;">CS 건 확인하러 가기</a>
     <div style="font-size:10.5px;color:#98a5a1;margin-top:14px;line-height:1.7;">ETS CS 트래커에서 자동 발송된 메일입니다. 담당자와 해당 조직의 리더에게 함께 발송됩니다.</div>
@@ -746,10 +875,12 @@ function renderStats(){
   const hold=csList.filter(c=>c.status==='보류').length;
   const late=csList.filter(c=>c.status!=='완료'&&c.due&&c.due<today()).length;
   const done=csList.filter(c=>c.status==='완료').length;
+  const stall=csList.filter(c=>stallDays(c)).length;
   const z=n=>n?'':' zero';
   $('statline').innerHTML=`
     <div class="stat${z(run)}"><b>${run}</b><span>진행 중</span></div>
     <div class="stat hold${z(hold)}"><b>${hold}</b><span>보류</span></div>
+    <button class="stat stall${z(stall)}${filterStall?' on':''}" onclick="statStall()" title="${STALL_DAYS}일 넘게 진행이 없는 건만 보기"><b>${stall}</b><span>멈춘 건</span></button>
     <div class="stat late${z(late)}"><b>${late}</b><span>목표일 지남</span></div>
     <div class="stat${z(done)}"><b>${done}</b><span>누적 완료</span></div>
     <span class="sp"></span>
@@ -764,6 +895,7 @@ function renderBoard(doneMode){
     if(filterBu!=='전체'&&buOf(c)!==filterBu)return false;
     if(filterType!=='전체'&&c.type!==filterType)return false;
     if(filterHold&&!doneMode&&c.status!=='보류')return false;
+    if(filterStall&&!doneMode&&!stallDays(c))return false;
     if(filterMine&&!Object.values(c.assignees||{}).some(a=>(a||[]).includes(currentUser.name)))return false;
     if(searchQ){
       const q=searchQ.toLowerCase();
@@ -773,18 +905,18 @@ function renderBoard(doneMode){
   });
   const groups={};
   list.forEach(c=>{const k=buOf(c)+'\u0001'+(c.pjt||'(프로젝트 미지정)');(groups[k]=groups[k]||[]).push(c);});
-  let h=`<div class="filters">
+  let h=(doneMode?'':todoHtml())+`<div class="filters">
     <div class="seg">${['전체',...BU_KEYS].map(b=>`<button class="${filterBu===b?'on':''}" onclick="setF('bu','${b}')">${b==='전체'?'전체 사업부':esc(BUS[b].label)}</button>`).join('')}</div>
     <div class="searchbox"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" placeholder="프로젝트, CS 건, 고객사 검색" value="${esc(searchQ)}" oninput="setSQ(this.value)"></div>
   </div>
   <div class="filters" style="margin-top:-12px">
     ${['전체',...CS_TYPES].map(t=>`<button class="chip ${filterType===t?'on':''}" onclick="setF('type','${t}')">${t==='전체'?'모든 유형':t}</button>`).join('')}
-    ${doneMode?'':`<button class="chip ${filterHold?'on':''}" onclick="setF('hold')">보류만</button>`}
+    ${doneMode?'':`<button class="chip ${filterHold?'on':''}" onclick="setF('hold')">보류만</button><button class="chip ${filterStall?'on':''}" onclick="setF('stall')">멈춘 건만</button>`}
     <button class="chip ${filterMine?'on':''}" onclick="setF('mine')">내 담당만</button>
   </div>`;
   const keys=Object.keys(groups).sort();
   if(!keys.length){
-    const filtered=filterBu!=='전체'||filterType!=='전체'||filterHold||filterMine||searchQ;
+    const filtered=filterBu!=='전체'||filterType!=='전체'||filterHold||filterMine||searchQ||(filterStall&&!doneMode);
     h+=`<div class="empty"><b>${filtered?'조건에 맞는 CS 건이 없습니다':doneMode?'완료된 CS 건이 아직 없습니다':'등록된 CS 건이 없습니다'}</b>
       <p>${filtered?'필터나 검색어를 바꿔 보세요.':doneMode?'모든 업무가 끝난 건이 이곳에 보관됩니다.':'고객사 요청 메일을 받으면 가장 먼저 여기에 등록해 주세요.'}</p>
       ${(!filtered&&!doneMode)?'<button class="btn-new" onclick="openNew()">첫 CS 건 등록하기</button>':''}</div>`;
@@ -797,10 +929,11 @@ function renderBoard(doneMode){
     items.forEach(c=>{
       const next=c.tasks.find(t=>!t.done);
       const late=c.status!=='완료'&&c.due&&c.due<today();
-      const mineNext=next&&c.status!=='보류'&&!isAdmin&&canCheck(c,next);
+      const mineNext=next&&c.status!=='보류'&&isMyTask(c,next);
       const roles=rolesOf(bu).filter(r=>((c.assignees||{})[r]||[]).length);
-      h+=`<button class="cs st-${esc(c.status)}" onclick="openCs('${c.id}')">
-        <div class="cs-top"><div class="cs-title">${esc(c.title)}</div><span class="stchip">${esc(c.status)}</span></div>
+      const sd=stallDays(c),nb=nudgeBtn(c);
+      h+=`<div class="cs st-${esc(c.status)}" role="button" tabindex="0" onclick="openCs('${c.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)openCs('${c.id}')">
+        <div class="cs-top"><div class="cs-title">${esc(c.title)}</div>${sd?`<span class="tag stall">${sd}일째 멈춤</span>`:''}<span class="stchip">${esc(c.status)}</span></div>
         <span class="tychip">${esc(c.type)}</span>
         ${pipeHtml(c)}
         <div class="next">${c.status==='보류'?`<span class="lb">보류 사유</span><span class="tx">${esc(c.holdReason||'')}</span>`
@@ -808,15 +941,20 @@ function renderBoard(doneMode){
           :`<span class="lb">완료</span><span class="tx">${esc(c.doneDate||'')}</span>`}</div>
         <div class="cs-foot">${roles.map(r=>`<span class="pp rc-${esc(r)}">${esc(((c.assignees||{})[r]||[]).join(', '))}</span>`).join('')||'<span class="pp rc-기타">담당 미지정</span>'}
           ${c.due?`<span class="due ${late?'late':''}">목표 ${esc(c.due.slice(5))}${late?' 지남':''}</span>`:''}</div>
-      </button>`;
+        ${nb?`<div class="cs-nudge">${nb}</div>`:''}
+      </div>`;
     });
     h+=`</div></section>`;
   });
   return h;
 }
 function setF(k,v){
-  if(k==='bu')filterBu=v;else if(k==='type')filterType=v;else if(k==='hold')filterHold=!filterHold;else if(k==='mine')filterMine=!filterMine;
+  if(k==='bu')filterBu=v;else if(k==='type')filterType=v;else if(k==='hold')filterHold=!filterHold;else if(k==='mine')filterMine=!filterMine;else if(k==='stall')filterStall=!filterStall;
   render();
+}
+function statStall(){
+  filterStall=!filterStall;
+  if(filterStall&&(curTab!=='board'||curCsId))switchTab('board');else render();
 }
 function setSQ(v){
   searchQ=v;clearTimeout(window._sqT);
@@ -838,7 +976,7 @@ function renderDetail(id){
   let h=`<button class="back" onclick="closeCs()">← 보드로 돌아가기</button>
   <div class="dhead st-${esc(c.status)}">
     <div class="dh-path">${esc(BUS[bu].label)} · ${esc(c.pjt)}${c.customer?' · '+esc(c.customer):''}</div>
-    <div class="dh-r1"><h2>${esc(c.title)}</h2><span class="stchip">${esc(c.status)}</span></div>
+    <div class="dh-r1"><h2>${esc(c.title)}</h2>${stallDays(c)?`<span class="tag stall">${stallDays(c)}일째 멈춤</span>`:''}<span class="stchip">${esc(c.status)}</span></div>
     <span class="tychip">${esc(c.type)}</span>
     ${c.desc?`<div class="dh-desc">${esc(c.desc)}</div>`:''}
     ${c.status==='보류'&&c.holdReason?`<div class="dh-hold"><b>보류 사유</b> ${esc(c.holdReason)}</div>`:''}
@@ -850,6 +988,7 @@ function renderDetail(id){
     </div>
     <div class="dh-actions">
       <button class="btn" onclick="openAssign('${c.id}')">담당 변경</button>
+      ${nudgeBtn(c).replace('btn sm nudge','btn nudge')}
       ${c.status==='보류'?`<button class="btn pri" onclick="resumeCs('${c.id}')">다시 진행하기</button>`
         :c.status!=='완료'?`<button class="btn warn" onclick="openHold('${c.id}')">보류 처리</button>`
         :`<button class="btn" onclick="reopenCs('${c.id}')">완료 취소</button>`}
@@ -910,7 +1049,7 @@ function toggleTask(id,i){
   if(c.status==='완료'){toast('완료된 건입니다. 수정하려면 완료 취소를 눌러 주세요');return;}
   if(!canCheck(c,t)){toast(`「${t.dept}」 담당만 체크할 수 있는 업무입니다`);return;}
   if(!t.done){
-    t.done=true;t.by=userLabel(currentUser);t.date=now();
+    t.done=true;t.by=userLabel(currentUser);t.date=now();touch(c);
     pushHist(c,`「${t.label}」 완료`,t.by);
     const left=c.tasks.filter(x=>!x.done).length;
     if(c.status==='접수')c.status='진행중';
@@ -960,14 +1099,14 @@ function confirmHold(){
 }
 function resumeCs(id){
   const c=findCs(id);if(!c)return;
-  c.status=c.tasks.some(t=>t.done)?'진행중':'접수';delete c.holdReason;
+  c.status=c.tasks.some(t=>t.done)?'진행중':'접수';delete c.holdReason;touch(c);
   pushHist(c,'보류 해제, 다시 진행',userLabel(currentUser));
   saveCs(c);sendNotify(c,'resume');render();toast('다시 진행 상태로 바꿨습니다');
 }
 function reopenCs(id){
   const c=findCs(id);if(!c)return;
   if(!confirm('완료를 취소하고 진행 중으로 되돌리시겠습니까?'))return;
-  c.status='진행중';delete c.doneDate;
+  c.status='진행중';delete c.doneDate;touch(c);
   pushHist(c,'완료 취소',userLabel(currentUser));
   saveCs(c);render();
 }
@@ -1015,7 +1154,7 @@ function saveAssign(){
 /* ─── 등록 마법사 ─── */
 let wiz={step:1,data:null};
 function openNew(){
-  wiz={step:1,data:{id:newId(),bu:'',pjt:'',customer:'',title:'',desc:'',due:'',type:'',tasks:[],assignees:{},status:'접수',regBy:userLabel(currentUser),regDate:today(),history:[]}};
+  wiz={step:1,prefill:'',data:{id:newId(),bu:'',pjt:'',customer:'',title:'',desc:'',due:'',type:'',tasks:[],assignees:{},status:'접수',regBy:userLabel(currentUser),regDate:today(),history:[]}};
   renderWiz();$('mdNew').classList.add('show');
 }
 function closeNew(){$('mdNew').classList.remove('show');}
@@ -1049,7 +1188,7 @@ function wizMove(dir){
 function tmplTasks(bu,type){return TASK_TEMPLATES[type].map(x=>({label:x.label,dept:mapRole(bu,x.dept),done:false,by:'',date:''}));}
 function pickBu(bu){
   wizCollect();const d=wiz.data;
-  if(d.bu!==bu){d.bu=bu;d.assignees={};rolesOf(bu).forEach(r=>d.assignees[r]=[]);if(d.type)d.tasks=tmplTasks(bu,d.type);}
+  if(d.bu!==bu){wiz.prefill='';d.bu=bu;d.assignees={};rolesOf(bu).forEach(r=>d.assignees[r]=[]);if(d.type)d.tasks=tmplTasks(bu,d.type);}
   renderWiz();
 }
 function pickType(t){wizCollect();wiz.data.type=t;wiz.data.tasks=tmplTasks(wiz.data.bu,t);renderWiz();}
@@ -1072,7 +1211,7 @@ function renderWiz(){
       ${opt(d.bu==='S/F',"pickBu('S/F')",'Smart Factory','영업, 개발, 기술')}
     </div></div>
     <div class="row2">
-      <div class="f"><label for="wzPjt">프로젝트명 <span class="req">*</span></label><input type="text" id="wzPjt" value="${esc(d.pjt)}" placeholder="예: LGESAZ ELF 2호기"></div>
+      <div class="f sugwrap"><label for="wzPjt">프로젝트명 <span class="req">*</span></label><input type="text" id="wzPjt" value="${esc(d.pjt)}" placeholder="예: LGESAZ ELF 2호기" autocomplete="off" oninput="wizSug()" onfocus="wizSug()" onblur="setTimeout(()=>{const s=$('wzSug');if(s&&document.activeElement!==$('wzPjt'))s.innerHTML='';},180)"><div class="sug" id="wzSug"></div></div>
       <div class="f"><label for="wzCust">고객사</label><input type="text" id="wzCust" value="${esc(d.customer)}" placeholder="예: LG에너지솔루션"></div>
     </div>
     <div class="f"><label for="wzTitle">CS 건 제목 <span class="req">*</span></label><input type="text" id="wzTitle" value="${esc(d.title)}" placeholder="예: 트레이 공급부 개조 요청"></div>
@@ -1094,14 +1233,42 @@ function renderWiz(){
         </div>`).join('')}</div>
       <button class="btn sm" style="margin-top:10px" onclick="wizAddTask()">업무 추가</button></div>`:''}`;
   }else{
-    b.innerHTML=`<p style="font-size:13px;color:var(--sub);margin-bottom:16px;line-height:1.7">역할별로 이 건을 맡을 담당자를 선택해 주세요. 각 업무는 그 역할의 사람만 체크할 수 있고, 진행 알림은 담당자와 리더에게 함께 갑니다.</p>
+    b.innerHTML=`${wiz.prefill&&hasAnyAssignee(d)?`<div class="prefill">「${esc(wiz.prefill)}」의 지난번 담당자를 미리 선택해 두었습니다. 바꿀 사람만 눌러 주세요.</div>`:''}<p style="font-size:13px;color:var(--sub);margin-bottom:16px;line-height:1.7">역할별로 이 건을 맡을 담당자를 선택해 주세요. 각 업무는 그 역할의 사람만 체크할 수 있고, 진행 알림은 담당자와 리더에게 함께 갑니다.</p>
     ${pickerHtml(d.bu,d.assignees,'wizTogglePick')}`;
   }
+}
+// 이미 등록된 프로젝트 목록 (프로젝트마다 가장 최근 건)
+function pjtIndex(){
+  const m=new Map();
+  csList.forEach(c=>{if(!c.pjt)return;const p=m.get(c.pjt);if(!p||(c.regDate||'')>(p.regDate||''))m.set(c.pjt,c);});
+  return [...m.values()].sort((a,b)=>(a.regDate||'')>(b.regDate||'')?-1:(a.regDate||'')<(b.regDate||'')?1:0);
+}
+let sugList=[];
+function wizSug(){
+  const box=$('wzSug');if(!box)return;
+  const q=$('wzPjt').value.trim().toLowerCase();
+  sugList=pjtIndex().filter(c=>!q||(c.pjt+' '+(c.customer||'')).toLowerCase().includes(q)).slice(0,5);
+  box.innerHTML=sugList.map((c,i)=>`<button type="button" onmousedown="event.preventDefault();wizPick(${i})"><b>${esc(c.pjt)}</b><span>${esc([c.customer,BUS[buOf(c)].label].filter(Boolean).join(', '))}</span></button>`).join('');
+}
+function wizPick(i){
+  const src=sugList[i];if(!src)return;
+  wizCollect();
+  const d=wiz.data,bu=buOf(src),buChanged=d.bu!==bu;
+  d.pjt=src.pjt;if(src.customer)d.customer=src.customer;
+  d.bu=bu;d.assignees={};
+  rolesOf(bu).forEach(r=>{
+    const mem=orgFlat.length?new Set(roleMembers(bu,r).map(m=>m.name)):null;
+    d.assignees[r]=(((src.assignees||{})[r])||[]).filter(n=>!mem||mem.has(n));
+  });
+  if(buChanged&&d.type)d.tasks=tmplTasks(bu,d.type);
+  wiz.prefill=src.pjt;
+  renderWiz();$('wzTitle').focus();
+  toast('고객사, 사업부, 지난번 담당자를 채웠습니다');
 }
 function finishWiz(){
   const d=wiz.data,has=hasAnyAssignee(d);
   if(!has&&!confirm('담당자를 지정하지 않았습니다.\n담당 없이 등록하면 알림이 발송되지 않습니다. 그래도 등록할까요?'))return;
-  pushHist(d,'CS 건 등록',d.regBy);
+  pushHist(d,'CS 건 등록',d.regBy);touch(d);
   csList.unshift(d);saveCs(d);
   if(has)sendNotify(d,'new');
   closeNew();curCsId=d.id;render();
