@@ -646,23 +646,50 @@ body{font-feature-settings:'tnum' 1}
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261215-130909';
+const APP_VERSION='20261215-131227';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
+// 새 버전이 올라오면: 입력 중이면 미루고, 아니면 안내 후 새로 열어 보던 화면으로 돌아온다
+let updPending=false,updTimer=null;
+const isBusy=()=>{const a=document.activeElement;return !!document.querySelector('.modal.show')||!!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName));};
 async function checkVersion(){
+  if(updTimer)return;
   try{
     const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});
     const m=(await r.text()).match(/const APP_VERSION='([^']+)'/);
     if(!m)return;
-    if(m[1]===APP_VERSION){sessionStorage.removeItem('cs_update_target');return;}
-    if(sessionStorage.getItem('cs_update_target')===m[1])return;
-    if(document.querySelector('.modal.show'))return; // 입력 중에는 보류
-    sessionStorage.setItem('cs_update_target',m[1]);
-    location.reload();
+    if(m[1]===APP_VERSION){updPending=false;sessionStorage.removeItem('cs_update_target');return;}
+    if(sessionStorage.getItem('cs_update_target')===m[1]){updPending=false;return;}
+    if(isBusy()){updPending=true;return;} // 입력이 끝날 때까지 미룬다
+    toast('새 버전으로 바꿉니다. 보던 화면으로 바로 돌아옵니다');
+    updTimer=setTimeout(()=>{
+      updTimer=null;
+      if(isBusy()){updPending=true;return;}
+      updPending=false;
+      sessionStorage.setItem('cs_update_target',m[1]);
+      if(currentUser){
+        try{sessionStorage.setItem('cs_resume',JSON.stringify({tab:curTab,cs:curCsId,admin:isAdmin,y:window.scrollY,
+          f:{filterType,filterHold,filterMine,filterStall,filterLate,filterIssue,filterRole,filterBu,searchQ,sortKey,sortDir}}));}catch(e){}
+      }
+      location.reload();
+    },2200);
   }catch(e){}
 }
+function resumeView(){
+  let st=null;
+  try{st=JSON.parse(sessionStorage.getItem('cs_resume')||'null');sessionStorage.removeItem('cs_resume');}catch(e){}
+  if(!st)return false;
+  if(st.admin&&!isAdmin)setAdmin(true,true);
+  const f=st.f||{};
+  if(f.filterType!=null){filterType=f.filterType;filterHold=!!f.filterHold;filterMine=!!f.filterMine;filterStall=!!f.filterStall;filterLate=!!f.filterLate;filterIssue=!!f.filterIssue;filterRole=f.filterRole||'';filterBu=f.filterBu||'전체';searchQ=f.searchQ||'';sortKey=f.sortKey||'reg';sortDir=f.sortDir||-1;}
+  if(st.tab&&(st.tab!=='admin'||isAdmin))curTab=st.tab;
+  curCsId=st.cs&&findCs(st.cs)?st.cs:null;
+  setTimeout(()=>{window.scrollTo(0,st.y||0);toast('새 버전으로 바뀌었습니다');},60);
+  return true;
+}
 setInterval(checkVersion,5*60*1000);
+setInterval(()=>{if(updPending)checkVersion();},15*1000);
 window.addEventListener('focus',checkVersion);
 /* ─── 바탕화면(홈 화면)에 설치 ─── */
 let installEvt=null;
@@ -930,6 +957,7 @@ async function enterApp(u){
   await loadAll();
   await loadOrg();
   loading=false;instOffer();
+  resumeView();
   const p=new URLSearchParams(location.search);
   if(p.get('cs')){curCsId=p.get('cs');history.replaceState(null,'',location.pathname);}
   render();
