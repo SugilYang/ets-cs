@@ -538,6 +538,8 @@ body{font-feature-settings:'tnum' 1}
 .fb-acts select{border:1px solid var(--line2);border-radius:6px;padding:5px 8px;font-size:12px;background:#fff}
 .tag.info{background:#e6f0fb;color:#1f5fa8}
 
+.hist .hd{display:block;font-size:12px;color:var(--ink2);white-space:pre-line;line-height:1.6;margin-top:3px;background:var(--paper);border-radius:6px;padding:6px 9px}
+
 /* 담당 선택: 팀별 묶음 */
 .pick-team{margin-top:12px}
 .pick-team-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
@@ -646,7 +648,7 @@ body{font-feature-settings:'tnum' 1}
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261215-171450';
+const APP_VERSION='20261215-172616';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
@@ -1102,6 +1104,13 @@ function myRoles(cs){
 function isParticipant(cs){
   return myRoles(cs).length>0||(cs.regBy||'').split(' ')[0]===currentUser.name;
 }
+// 담당 변경·보류·완료 취소·업무 추가 권한: 관리자 / 관계자 / 이 건의 알림을 받는 리더
+function canManage(cs){
+  if(!currentUser)return false;
+  if(isAdmin||isParticipant(cs))return true;
+  return rolesOf(buOf(cs)).some(r=>leadersFor(cs,r).includes(currentUser.name));
+}
+const NO_RIGHT='이 건의 관계자와 관리자만 할 수 있습니다';
 // 업무 체크 권한: 관리자 / 자기 역할 업무 / '기타'는 이 건 관계자
 function canCheck(cs,t){
   if(isAdmin)return true;
@@ -1655,9 +1664,9 @@ function renderDetail(id){
       <div><b>진행</b><span>${doneN} / ${c.tasks.length} 완료</span></div>
     </div>
     <div class="dh-actions">
-      <button class="btn" onclick="openAssign('${c.id}')">담당 변경</button>
+      ${canManage(c)?`<button class="btn" onclick="openAssign('${c.id}')">담당 변경</button>`:''}
       ${nudgeBtn(c).replace('btn sm nudge','btn nudge')}
-      ${c.status==='보류'?`<button class="btn pri" onclick="resumeCs('${c.id}')">다시 진행하기</button>`
+      ${!canManage(c)?'':c.status==='보류'?`<button class="btn pri" onclick="resumeCs('${c.id}')">다시 진행하기</button>`
         :c.status!=='완료'?`<button class="btn warn" onclick="openHold('${c.id}')">보류 처리</button>`
         :`<button class="btn" onclick="reopenCs('${c.id}')">완료 취소</button>`}
       ${canDel(c)?`<button class="btn dangr" onclick="delCs('${c.id}')">건 삭제</button>`:''}
@@ -1683,7 +1692,7 @@ function renderDetail(id){
       ${ok&&!t.done?`<button class="task-del" onclick="delTask('${c.id}',${i})" title="업무 삭제" aria-label="업무 삭제">×</button>`:''}
     </div>`;
   });
-  if(open&&(isAdmin||isParticipant(c))){
+  if(open&&canManage(c)){
     h+=`<div class="addtask">
       <input id="ntLabel" placeholder="업무 추가 (예: 고객사 2차 미팅)" onkeydown="if(event.key==='Enter')addTask('${c.id}')">
       <select id="ntDept">${rolesOf(bu).map(g=>`<option ${mine[0]===g?'selected':''}>${g}</option>`).join('')}<option>기타</option></select>
@@ -1707,7 +1716,7 @@ function renderDetail(id){
   });
   h+=`<div class="watch-note">초록 칩은 자동으로 함께 알림을 받는 리더입니다. 그 역할의 BM과, 담당자가 속한 팀의 TM이 포함됩니다.</div>
         </div></div>
-      ${(c.history||[]).length?`<details class="rawhist"><summary>변경 기록 전체 보기 (${c.history.length}건)</summary><div class="panel" style="margin-top:8px"><div class="panel-b" style="max-height:360px;overflow-y:auto">${c.history.map(x=>`<div class="hist"><b>${esc(x.t)}</b><span class="hm">${esc(x.m||'')}</span></div>`).join('')}</div></div></details>`:''}
+      ${(c.history||[]).length?`<details class="rawhist"><summary>변경 기록 전체 보기 (${c.history.length}건)</summary><div class="panel" style="margin-top:8px"><div class="panel-b" style="max-height:360px;overflow-y:auto">${c.history.map(x=>`<div class="hist"><b>${esc(x.t)}</b><span class="hm">${esc(x.m||'')}</span>${x.d?`<span class="hd">${esc(x.d)}</span>`:''}</div>`).join('')}</div></div></details>`:''}
     </div>
   </div>`;
   return h;
@@ -1810,19 +1819,22 @@ function editOverview(id){
   const bu0=buOf(c);
   askForm({title:'개요 수정',ok:'개요 저장',note:'사업부를 바꾸면 업무의 역할이 새 사업부에 맞게 바뀌고, 담당자는 다시 지정해야 합니다.',
     fields:F.map(f=>({id:f[0],label:f[1],type:f[2],req:!!f[3],value:f[0]==='bu'?bu0:(c[f[0]]||''),options:f[0]==='bu'?BU_KEYS.map(b=>[b,BUS[b].label]):null})),done:v=>{
-    const ch=F.filter(f=>(f[0]==='bu'?bu0:(c[f[0]]||''))!==v[f[0]]).map(f=>f[1]);
+    const chF=F.filter(f=>(f[0]==='bu'?bu0:(c[f[0]]||''))!==v[f[0]]);
+    const ch=chF.map(f=>f[1].replace(/ \(.*\)$/,''));
     if(!ch.length)return;
+    const cut=x=>{x=String(x||'').replace(/\s+/g,' ').trim();return x?(x.length>120?x.slice(0,120)+'…':x):'(없음)';};
+    const before=chF.filter(f=>f[0]!=='bu').map(f=>`${f[1].replace(/ \(.*\)$/,'')}: ${cut(c[f[0]])} → ${cut(v[f[0]])}`).join('\n');
     const buChanged=v.bu!==bu0;
     F.forEach(f=>c[f[0]]=v[f[0]]);
     if(c.pjtNo)c.pjtManual=false;
     if(buChanged){
       c.tasks.forEach(t=>{t.dept=moveRole(v.bu,t.dept);});
       c.assignees={};rolesOf(v.bu).forEach(r=>c.assignees[r]=[]);
-      pushHist(c,`사업부 변경: ${BUS[bu0].label} → ${BUS[v.bu].label}`,userLabel(currentUser),'edit');
+      pushHist(c,`사업부 변경: ${BUS[bu0].label} → ${BUS[v.bu].label}`,userLabel(currentUser),'edit',before);
       saveCs(c);render();openAssign(c.id);toast('사업부를 바꿨습니다. 담당자를 다시 지정해 주세요');
       return;
     }
-    pushHist(c,'개요 수정: '+ch.join(', '),userLabel(currentUser),'edit');
+    pushHist(c,'개요 수정: '+ch.join(', '),userLabel(currentUser),'edit',before);
     saveCs(c);render();toast('개요를 저장했습니다');
   }});
 }
@@ -1835,8 +1847,9 @@ function editResult(id){
   const c=findCs(id);if(!c)return;
   askForm({title:'결과 요약',ok:'결과 저장',fields:[{id:'result',label:'최종적으로 무엇을 어떻게 했는지, 특이사항',type:'textarea',value:c.result||'',ph:'예: 트레이 공급부 가이드 교체 완료, 고객사 검수 승인'}],done:v=>{
     if((c.result||'')===v.result)return;
+    const oldR=c.result||'';
     c.result=v.result;c.resultBy=userLabel(currentUser);c.resultAt=stamp();
-    pushHist(c,'결과 요약 수정',c.resultBy,'edit');
+    pushHist(c,'결과 요약 수정',c.resultBy,'edit',oldR?'이전 내용: '+oldR:'');
     saveCs(c);render();toast('결과를 저장했습니다');
   }});
 }
@@ -1846,8 +1859,9 @@ function setNote(id,i){
   if(!canCheck(c,t)){toast(`「${t.dept}」 담당만 고칠 수 있는 내용입니다`);return;}
   askForm({title:`「${t.label}」 처리 내용`,ok:'처리 내용 저장',fields:[{id:'note',label:'처리 내용',type:'textarea',value:t.note||'',ph:'예: 견적서 발행, 고객사 구매팀에 메일 송부'}],done:v=>{
     if((t.note||'')===v.note)return;
+    const oldN=t.note||'';
     t.note=v.note;
-    pushHist(c,`「${t.label}」 처리 내용 수정`,userLabel(currentUser));
+    pushHist(c,`「${t.label}」 처리 내용 수정`,userLabel(currentUser),'note',oldN?'이전 내용: '+oldN:'');
     saveCs(c);render();toast('처리 내용을 저장했습니다');
   }});
 }
@@ -1855,7 +1869,7 @@ function addMemo(id,i){
   const c=findCs(id);if(!c)return;const t=c.tasks[i];if(!t)return;
   askForm({title:`「${t.label}」 메모`,ok:'메모 남기기',fields:[{id:'x',label:'지금 상황',type:'textarea',req:1,ph:'예: 고객사 회신 대기 중, 12월 18일 재확인 예정'}],done:v=>{
     (t.memos=t.memos||[]).push({x:v.x,by:userLabel(currentUser),at:stamp()});
-    pushHist(c,`「${t.label}」 메모`,userLabel(currentUser));
+    pushHist(c,`「${t.label}」 메모`,userLabel(currentUser),'memo',v.x);
     saveCs(c);render();toast('메모를 남겼습니다');
   }});
 }
@@ -1877,7 +1891,7 @@ function addIssue(id){
   const c=findCs(id);if(!c)return;
   askForm({title:'이슈 등록',ok:'이슈 등록하고 알리기',fields:[{id:'text',label:'이슈 내용',type:'textarea',req:1,ph:'예: 발주한 가이드 블록 납기 2주 지연'},{id:'date',label:'발생일',type:'date',value:today()}],done:v=>{
     (c.issues=c.issues||[]).push({id:'I'+Date.now().toString(36),text:v.text,date:v.date||today(),by:userLabel(currentUser),at:stamp(),action:'',solved:false});
-    pushHist(c,'이슈 등록',userLabel(currentUser));
+    pushHist(c,'이슈 등록',userLabel(currentUser),'issue',v.text);
     saveCs(c);sendNotify(c,'issue',v.text);render();toast('이슈를 등록하고 담당자들에게 알렸습니다');
   }});
 }
@@ -1890,7 +1904,7 @@ function issueAct(id,iid){
     if((x.action||'')!==v.action){x.action=v.action;x.actBy=who;x.actAt=stamp();}
     if(v.solved&&!x.solved){x.solved=true;x.solvedBy=who;x.solvedAt=stamp();}
     else if(!v.solved&&x.solved){x.solved=false;delete x.solvedBy;delete x.solvedAt;}
-    pushHist(c,x.solved?'이슈 해결':'이슈 조치 내용 수정',who);
+    pushHist(c,x.solved?'이슈 해결':'이슈 조치 내용 수정',who,'issue',`이슈: ${x.text}\n조치: ${x.action||'(없음)'}`);
     saveCs(c);render();toast(x.solved?'이슈를 해결로 처리했습니다':'조치 내용을 저장했습니다');
   }});
 }
@@ -1910,7 +1924,7 @@ function timelineHtml(c){
   [...(c.history||[])].reverse().forEach(e=>{
     let k=e.k;
     if(!k)k=/^보류 처리/.test(e.t)?'hold':/^보류 해제/.test(e.t)?'resume':/^완료 취소/.test(e.t)?'reopen':/^(재촉 알림|처리 요청)/.test(e.t)?'nudge':'';
-    if(!['hold','resume','reopen','nudge','edit'].includes(k))return;
+    if(!['hold','resume','reopen','nudge','edit','assign'].includes(k))return;
     const parts=(e.m||'').split(' · '),tail=parts.pop();
     ev.push({at:e.at||fullAt(tail)||'',k:k==='hold'?'hold':'etc',t:e.t,by:parts[0],x:e.d||(k==='hold'?parts.slice(1).join(' · '):'')});
   });
@@ -1928,6 +1942,7 @@ function timelineHtml(c){
 
 function addTask(id){
   const c=findCs(id);if(!c)return;
+  if(!canManage(c)){toast(NO_RIGHT);return;}
   const label=$('ntLabel').value.trim();
   if(!label){toast('업무 내용을 입력해 주세요');return;}
   c.tasks.push({label,dept:$('ntDept').value,done:false,by:'',date:''});
@@ -1945,9 +1960,10 @@ function delTask(id,i){
   saveCs(c);render();
 }
 let holdTarget=null;
-function openHold(id){holdTarget=id;$('holdReason').value='';$('mdHold').classList.add('show');setTimeout(()=>$('holdReason').focus(),80);}
+function openHold(id){const c0=findCs(id);if(!c0||!canManage(c0)){toast(NO_RIGHT);return;}holdTarget=id;$('holdReason').value='';$('mdHold').classList.add('show');setTimeout(()=>$('holdReason').focus(),80);}
 function confirmHold(){
   const c=findCs(holdTarget);if(!c)return;
+  if(!canManage(c)){closeModal('mdHold');toast(NO_RIGHT);return;}
   const r=$('holdReason').value.trim();
   if(!r){toast('보류 사유를 입력해 주세요');return;}
   c.status='보류';c.holdReason=r;
@@ -1957,12 +1973,14 @@ function confirmHold(){
 }
 function resumeCs(id){
   const c=findCs(id);if(!c)return;
+  if(!canManage(c)){toast(NO_RIGHT);return;}
   c.status=c.tasks.some(t=>t.done)?'진행중':'접수';delete c.holdReason;touch(c);
   pushHist(c,'보류 해제, 다시 진행',userLabel(currentUser),'resume');
   saveCs(c);sendNotify(c,'resume');render();toast('다시 진행 상태로 바꿨습니다');
 }
 function reopenCs(id){
   const c=findCs(id);if(!c)return;
+  if(!canManage(c)){toast(NO_RIGHT);return;}
   if(!confirm('완료를 취소하고 진행 중으로 되돌리시겠습니까?'))return;
   c.status='진행중';delete c.doneDate;touch(c);
   pushHist(c,'완료 취소',userLabel(currentUser),'reopen');
@@ -2005,7 +2023,9 @@ function togglePickIn(sel,role,name){
 }
 let assignTarget=null, assignTemp=null;
 function openAssign(id){
-  const c=findCs(id);assignTarget=id;assignTemp={};
+  const c=findCs(id);if(!c)return;
+  if(!canManage(c)){toast(NO_RIGHT);return;}
+  assignTarget=id;assignTemp={};
   rolesOf(buOf(c)).forEach(r=>assignTemp[r]=[...((c.assignees||{})[r]||[])]);
   $('assignBody').innerHTML=pickerHtml(buOf(c),assignTemp,'togglePick');
   $('mdAssign').classList.add('show');
@@ -2016,8 +2036,16 @@ function togglePick(role,name){
 }
 function saveAssign(){
   const c=findCs(assignTarget);if(!c)return;
+  if(!canManage(c)){closeModal('mdAssign');toast(NO_RIGHT);return;}
+  // 누가 추가되고 빠졌는지 역할별로 남긴다
+  const diff=rolesOf(buOf(c)).map(r=>{
+    const a=((c.assignees||{})[r])||[],b=assignTemp[r]||[];
+    const add=b.filter(n=>!a.includes(n)),del=a.filter(n=>!b.includes(n));
+    return (add.length||del.length)?`${r}: ${[add.length?'추가 '+add.join(', '):'',del.length?'제외 '+del.join(', '):''].filter(Boolean).join(' / ')}`:'';
+  }).filter(Boolean);
+  if(!diff.length){closeModal('mdAssign');return;}
   c.assignees=assignTemp;
-  pushHist(c,'담당 변경',userLabel(currentUser));
+  pushHist(c,'담당 변경',userLabel(currentUser),'assign',diff.join('\n'));
   saveCs(c);closeModal('mdAssign');render();toast('담당을 저장했습니다');
 }
 
