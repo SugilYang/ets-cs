@@ -550,6 +550,8 @@ body{font-feature-settings:'tnum' 1}
 .sug button.manual b{color:var(--teal-d)}
 .ov-grid a{color:var(--teal-d);text-decoration:underline;text-underline-offset:3px}
 
+.custtbl a{color:var(--teal-d);text-decoration:underline;text-underline-offset:3px}
+
 /* 사용 방법 */
 .help{max-width:820px}
 .help section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px 24px;margin-bottom:14px}
@@ -641,6 +643,16 @@ body{font-feature-settings:'tnum' 1}
   <div class="mfoot"><button class="btn" onclick="closeModal('mdText')">취소</button><button class="btn pri" id="txOk" onclick="txSubmit()">저장</button></div>
 </div></div>
 
+<div class="modal" id="mdNotice"><div class="mbox" style="max-width:480px">
+  <div class="mhead"><b>지금은 시범 운영(TEST) 기간입니다</b><button class="x" onclick="closeNotice(false)" aria-label="닫기">×</button></div>
+  <div class="mbody">
+    <p style="font-size:14px;line-height:1.8;color:var(--ink2)">CS 트래커를 실제 업무에 써 보면서 다듬고 있습니다. 쓰다가 불편한 점이나 고쳤으면 하는 점이 있으면 <b style="color:var(--ink)">피드백</b> 메뉴에 적어 주세요.</p>
+    <p style="font-size:14px;line-height:1.8;color:var(--ink2);margin-top:10px">적는 즉시 담당자에게 알림이 가고, 확인한 뒤 바로 개선합니다. 처리 상황은 피드백 메뉴에서 볼 수 있습니다.</p>
+    <label class="tx-ck" style="margin-top:16px;font-weight:500;font-size:14px"><input type="checkbox" id="ntOff">오늘 하루 보지 않기</label>
+  </div>
+  <div class="mfoot"><button class="btn" onclick="closeNotice(false)">확인</button><button class="btn pri" onclick="closeNotice(true)">피드백 남기기</button></div>
+</div></div>
+
 <div id="instBar" role="dialog" aria-label="앱 설치 안내"></div>
 
 <div id="toast" role="status"></div>
@@ -648,7 +660,7 @@ body{font-feature-settings:'tnum' 1}
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261215-172616';
+const APP_VERSION='20261215-175450';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
@@ -830,6 +842,7 @@ function taskRole(cs,t){return rolesOf(buOf(cs)).includes(t.dept)?t.dept:'기타
 let currentUser=null, isAdmin=false;
 let csList=[], orgFlat=[];
 let curTab='dash', curCsId=null;
+let trashList=[];   // 삭제됨으로 표시해 보관 중인 건
 let fbList=[], filterLate=false, filterIssue=false, filterRole='';
 let filterType='전체', filterHold=false, filterMine=false, searchQ='', filterBu='전체';
 let filterStall=false, todoMore=false, loading=false;
@@ -977,10 +990,11 @@ async function enterApp(u){
   await loadAll();
   await loadOrg();
   loading=false;instOffer();
-  resumeView();
+  const resumed=resumeView();
   const p=new URLSearchParams(location.search);
   if(p.get('cs')){curCsId=p.get('cs');history.replaceState(null,'',location.pathname);}
   render();
+  if(!resumed)showNotice();
 }
 async function logout(){
   if(!confirm('로그아웃하시겠습니까?\n이 기기의 자동 로그인이 해제됩니다.'))return;
@@ -1022,21 +1036,122 @@ async function retryConn(){
 let lastSave=0;
 // 다른 사람이 바꾼 내용을 받아온다 (입력 중이거나 방금 저장했으면 건너뜀)
 async function refreshData(){
-  if(!currentUser||document.hidden||Date.now()-lastSave<10000)return;
+  if(!currentUser||document.hidden||savePending>0||Date.now()-lastSave<10000)return;
   if(document.querySelector('.modal.show'))return;
   const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
   try{
     const r=await callBackend({action:'loadCS'});
-    if(Date.now()-lastSave<10000||document.querySelector('.modal.show'))return;
+    if(savePending>0||Date.now()-lastSave<10000||document.querySelector('.modal.show'))return;
     if(r&&r.ok&&Array.isArray(r.items)&&JSON.stringify(r.items)!==rawSig){setItems(r.items);render();}
   }catch(e){}
 }
 setInterval(refreshData,60*1000);
 window.addEventListener('focus',refreshData);
+/* ─── 저장 (동시 저장 보호) ───
+   서버는 건마다 판 번호(rev)를 갖고, 화면은 자기가 마지막으로 받은 판 번호를 함께 보낸다.
+   그 사이 다른 사람이 저장했으면 서버가 덮어쓰지 않고 최신 내용을 돌려주고,
+   화면은 '내가 바꾼 것'과 '남이 바꾼 것'을 합쳐 다시 저장한다. */
+const baseOf={};            // id → 서버와 마지막으로 맞춘 상태 (JSON 문자열)
+const saveQ={};let savePending=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function findAny(id){return csList.find(c=>c.id===id)||fbList.find(c=>c.id===id)||trashList.find(c=>c.id===id);}
 function saveCs(item){
   lastSave=Date.now();
   item.updated=now();
-  postBackend({action:'saveCS',id:item.id,data:JSON.stringify(item)}).catch(()=>toast('저장하지 못했습니다. 네트워크를 확인해 주세요'));
+  const id=item.id;savePending++;
+  saveQ[id]=(saveQ[id]||Promise.resolve()).then(()=>pushSave(id)).catch(()=>{}).then(()=>{savePending--;lastSave=Date.now();});
+}
+async function postRead(params){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);
+  try{
+    const r=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(params),credentials:'omit',redirect:'follow',signal:ac.signal});
+    return JSON.parse(await r.text());
+  }finally{clearTimeout(to);}
+}
+async function pushSave(id){
+  for(let n=0;n<6;n++){
+    const cur=findAny(id);if(!cur)return;
+    lastSave=Date.now();
+    const sent=JSON.stringify(cur);
+    let res;
+    try{res=await postRead({action:'saveCS',id,data:sent,baseRev:cur.rev||0});}
+    catch(e){
+      // 응답을 읽을 수 없는 환경에서는 종전 방식으로 보낸다
+      try{await postBackend({action:'saveCS',id,data:sent});}catch(e2){toast('저장하지 못했습니다. 네트워크를 확인해 주세요');}
+      return;
+    }
+    if(res&&res.ok){
+      if(res.rev!=null){
+        const live=findAny(id);if(live)live.rev=res.rev;
+        const o=JSON.parse(sent);o.rev=res.rev;baseOf[id]=JSON.stringify(o);
+      }
+      return;
+    }
+    if(res&&res.conflict&&res.item){
+      const base=baseOf[id]?JSON.parse(baseOf[id]):{},local=JSON.parse(JSON.stringify(cur)),remote=res.item;
+      const merged=merge3(base,local,remote);
+      merged.rev=remote.rev||0;
+      const both=afterMerge(merged,local,remote);
+      Object.keys(cur).forEach(k=>delete cur[k]);Object.assign(cur,merged);
+      baseOf[id]=JSON.stringify(remote);
+      placeItem(cur);render();
+      if(both)sendNotify(cur,'done',cur.result||'');
+      continue;
+    }
+    if(res&&res.busy){await sleep(900);continue;}
+    toast('저장하지 못했습니다. 잠시 후 다시 시도해 주세요');return;
+  }
+  toast('저장이 계속 겹칩니다. 새로고침 후 다시 확인해 주세요');
+}
+// 삭제됨 표시가 바뀌었으면 목록 사이에서 옮긴다
+function placeItem(c){
+  if(c.kind==='fb')return;
+  const inTrash=trashList.includes(c),del=!!c.deleted;
+  if(del&&!inTrash){csList=csList.filter(x=>x!==c);trashList.push(c);if(curCsId===c.id)curCsId=null;}
+  else if(!del&&inTrash){trashList=trashList.filter(x=>x!==c);csList.unshift(c);}
+}
+// 세 갈래 합치기: base(둘이 갈라지기 전) · local(내 화면) · remote(서버 최신)
+const MK={tasks:x=>x.label+'|'+x.dept,issues:x=>x.id,history:x=>(x.at||'')+'|'+x.t+'|'+(x.m||''),memos:x=>(x.at||'')+'|'+(x.by||'')+'|'+x.x,comments:x=>(x.at||'')+'|'+(x.by||'')+'|'+x.x};
+const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function merge3(b,l,r,key){
+  if(jeq(l,b))return r;      // 나는 안 바꿨다 → 서버 것
+  if(jeq(r,b))return l;      // 남은 안 바꿨다 → 내 것
+  if(jeq(l,r))return l;
+  if(Array.isArray(l)&&Array.isArray(r)){
+    const ba=Array.isArray(b)?b:[],kf=MK[key];
+    if(!kf){ // 이름 목록 같은 단순 배열: 서버 것에서 내가 뺀 것을 빼고, 내가 넣은 것을 더한다
+      const j=x=>JSON.stringify(x),B=new Set(ba.map(j)),L=new Set(l.map(j)),R=new Set(r.map(j));
+      return r.filter(x=>!(B.has(j(x))&&!L.has(j(x)))).concat(l.filter(x=>!B.has(j(x))&&!R.has(j(x))));
+    }
+    const ks=a=>{const seen={};return a.map(x=>{const k=kf(x);seen[k]=(seen[k]||0)+1;return k+'#'+seen[k];});};
+    const bk=ks(ba),lk=ks(l),rk=ks(r),bm={},lm={};
+    ba.forEach((x,i)=>bm[bk[i]]=x);l.forEach((x,i)=>lm[lk[i]]=x);
+    const rset=new Set(rk),out=[];
+    r.forEach((x,i)=>{const k=rk[i];if((k in bm)&&!(k in lm))return;out.push((k in lm)?merge3(bm[k],lm[k],x):x);});
+    l.forEach((x,i)=>{const k=lk[i];if(!rset.has(k)&&!(k in bm))out.push(x);});
+    if(key==='history')out.sort((p,q)=>(p.at||'')<(q.at||'')?1:(p.at||'')>(q.at||'')?-1:0);
+    return out;
+  }
+  if(isObj(l)&&isObj(r)){
+    const bo=isObj(b)?b:{},out={};
+    new Set([...Object.keys(r),...Object.keys(l)]).forEach(k=>{const v=merge3(bo[k],l[k],r[k],k);if(v!==undefined)out[k]=v;});
+    return out;
+  }
+  return l;                  // 같은 칸을 둘 다 고쳤으면 나중에 저장한 값
+}
+// 합친 뒤 상태 맞추기. 두 사람이 마지막 업무들을 나눠 체크했으면 여기서 건을 완료 처리하고 true를 돌려준다
+function afterMerge(m,local,remote){
+  if(m.kind==='fb'||!Array.isArray(m.tasks))return false;
+  const dn=x=>((x&&x.tasks)||[]).filter(t=>t.done).length,all=m.tasks.length>0&&m.tasks.every(t=>t.done);
+  if(m.status==='완료'&&!all){m.status='진행중';delete m.doneDate;delete m.doneAt;return false;}
+  if((m.status==='접수'||m.status==='진행중')&&all&&dn(m)>dn(local)&&dn(m)>dn(remote)){
+    m.status='완료';m.doneDate=today();m.doneAt=stamp();
+    (m.history=m.history||[]).unshift({t:'모든 업무 완료, 건 완료 처리',m:userLabel(currentUser)+' · '+now(),at:stamp()});
+    return true;
+  }
+  if(m.status==='접수'&&dn(m)>0)m.status='진행중';
+  return false;
 }
 // 프로젝트 목록: 공수 입력 앱에 등록된 프로젝트(번호·이름)를 그대로 쓴다
 const PJT_API='https://script.google.com/macros/s/AKfycbxFvUeZuXCSiZkl5PQ18tN2Xet4lTYUbidn_RRgtcekj8Vhj7kg2uvGf_5OzjA9baY/exec';
@@ -1258,7 +1373,7 @@ function render(){
   if(loading){w.innerHTML=loadingHtml('CS 건을 불러오는 중입니다','처음 접속하면 5초 안팎 걸릴 수 있습니다. 잠시만 기다려 주세요.');return;}
   if(curCsId){w.innerHTML=renderDetail(curCsId);return;}
   if(curTab==='admin'){renderAdmin();return;}
-  const P={dash:dashHtml,todo:todoHtml,board:()=>renderBoard(false),done:()=>renderBoard(true),fb:fbHtml,help:helpHtml};
+  const P={dash:dashHtml,todo:todoHtml,board:()=>renderBoard(false),done:()=>renderBoard(true),cust:custHtml,fb:fbHtml,help:helpHtml};
   w.innerHTML=(P[curTab]||dashHtml)();
 }
 function pipeHtml(c){
@@ -1272,6 +1387,7 @@ const NAV=[
   ['todo','내 할 일',IC('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>')],
   ['board','CS 건 목록',IC('<path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>')],
   ['done','완료 보관함',IC('<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>')],
+  ['cust','고객 연락처',IC('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>')],
   ['-'],
   ['fb','피드백',IC('<path d="M20 15a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/>')],
   ['help','사용 방법',IC('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>')],
@@ -1357,14 +1473,14 @@ setInterval(loadWx,30*60*1000);
 loadWx();
 function toggleSide(on){$('side').classList.toggle('open',on);$('scrim').classList.toggle('on',on);}
 function renderHead(){
-  const T={dash:['대시보드','전체 CS 건의 현재 상태입니다. 숫자나 줄을 누르면 해당 건으로 이동합니다.'],todo:['내 할 일','지금 내가 체크해야 하는 업무입니다. 네모를 누르면 바로 완료 처리됩니다.'],board:['CS 건 목록','진행 중인 건입니다. 줄을 누르면 상세 기록이 열립니다.'],done:['완료 보관함','모든 업무가 끝난 건의 기록입니다.'],fb:['피드백','불편한 점이나 바라는 기능을 남겨 주세요. 모두 함께 볼 수 있습니다.'],help:['사용 방법','처음 쓰는 분은 위에서부터 차례로 읽어 주세요.'],admin:['관리자','비밀번호 초기화와 기기 관리']};
+  const T={dash:['대시보드','전체 CS 건의 현재 상태입니다. 숫자나 줄을 누르면 해당 건으로 이동합니다.'],todo:['내 할 일','지금 내가 체크해야 하는 업무입니다. 네모를 누르면 바로 완료 처리됩니다.'],board:['CS 건 목록','진행 중인 건입니다. 줄을 누르면 상세 기록이 열립니다.'],done:['완료 보관함','모든 업무가 끝난 건의 기록입니다.'],fb:['피드백','불편한 점이나 바라는 기능을 남겨 주세요. 모두 함께 볼 수 있습니다.'],help:['사용 방법','처음 쓰는 분은 위에서부터 차례로 읽어 주세요.'],cust:['고객 연락처','CS 건에서 모은 고객사 담당자 연락처입니다.'],admin:['관리자','비밀번호 초기화, 기기 관리, 삭제된 건']};
   const c=curCsId&&findCs(curCsId);
   const t=curCsId?[(c&&c.no?c.no+' ':'')+'CS 건 상세',c?`${BUS[buOf(c)].label}, ${c.pjt}`:'']:(T[curTab]||T.dash);
   $('phTitle').innerHTML=`<h1>${esc(t[0])}</h1>${t[1]?`<p>${esc(t[1])}</p>`:''}`;
 }
 
 /* ─── 관리 번호 ─── */
-function noMax(){const u={};csList.forEach(c=>{const m=/^CS-(\d\d)-(\d+)$/.exec(c.no||'');if(m)u[m[1]]=Math.max(u[m[1]]||0,+m[2]);});return u;}
+function noMax(){const u={};csList.concat(trashList).forEach(c=>{const m=/^CS-(\d\d)-(\d+)$/.exec(c.no||'');if(m)u[m[1]]=Math.max(u[m[1]]||0,+m[2]);});return u;}
 const noFmt=(y,n)=>`CS-${y}-${String(n).padStart(3,'0')}`;
 function assignNos(){
   const u=noMax();
@@ -1375,7 +1491,12 @@ function nextNo(){const y=today().slice(2,4);return noFmt(y,(noMax()[y]||0)+1);}
 let rawSig='';
 function setItems(items){
   rawSig=JSON.stringify(items);
-  fbList=items.filter(x=>x.kind==='fb');csList=items.filter(x=>x.kind!=='fb');
+  Object.keys(baseOf).forEach(k=>delete baseOf[k]);
+  items.forEach(x=>{baseOf[x.id]=JSON.stringify(x);});
+  fbList=items.filter(x=>x.kind==='fb');
+  csList=items.filter(x=>x.kind!=='fb'&&!x.deleted);
+  trashList=items.filter(x=>x.kind!=='fb'&&x.deleted);
+  if(curCsId&&!findCs(curCsId))curCsId=null;
   assignNos();
 }
 
@@ -1615,12 +1736,14 @@ function helpHtml(){
     <li>다음 차례인 담당자의 처리가 늦어지면 <b>처리 요청</b>을 누릅니다. 그 담당자에게만 알림이 가고, 같은 건은 하루 한 번 보낼 수 있습니다.</li>
     <li>주말을 빼고 3일 넘게 체크가 없으면 <b>정체 건</b>으로 표시됩니다.</li></ul></section>
   <section><h2>전체 현황 보기</h2><ul>
+    <li><b>고객 연락처</b>: CS 건에 적힌 고객사 담당자가 자동으로 모입니다. 새 건을 등록할 때 고객사나 담당자 이름을 치면 전화번호와 이메일이 채워집니다.</li>
     <li><b>대시보드</b>: 진행 중, 정체 건, 기한 초과, 미해결 이슈를 숫자로 보여줍니다. 숫자를 누르면 해당 건만 모아 봅니다.</li>
     <li><b>CS 건 목록</b>: 표의 제목 줄을 누르면 정렬됩니다. <b>엑셀로 내려받기</b>로 지금 보이는 목록을 파일로 받습니다.</li></ul></section>
   <section><h2>자주 묻는 질문</h2><dl>
     <dt>알림은 누가 받나요?</dt><dd>그 건의 담당자, 등록한 사람, 담당자가 속한 조직의 리더(BM, TM)가 받습니다.</dd>
     <dt>담당자를 바꾸려면?</dt><dd>건 화면의 담당 변경을 누릅니다.</dd>
-    <dt>사업부나 프로젝트를 잘못 골라 등록했어요.</dt><dd>건 화면의 <b>개요 수정</b>에서 사업부와 프로젝트명을 고칠 수 있습니다. 사업부를 바꾸면 담당자를 다시 지정합니다. 아예 지우려면 등록한 사람이나 관리자가 <b>건 삭제</b>를 누릅니다.</dd>
+    <dt>사업부나 프로젝트를 잘못 골라 등록했어요.</dt><dd>건 화면의 <b>개요 수정</b>에서 사업부와 프로젝트명을 고칠 수 있습니다. 사업부를 바꾸면 담당자를 다시 지정합니다. 아예 빼려면 등록한 사람이나 관리자가 <b>건 삭제</b>를 누르고 사유를 적습니다. 삭제한 건의 기록은 보관되며 관리자가 되살릴 수 있습니다.</dd>
+    <dt>두 사람이 같은 건을 동시에 고치면 어떻게 되나요?</dt><dd>두 사람의 변경이 모두 반영됩니다. 같은 칸을 둘 다 고쳤을 때만 나중에 저장한 내용이 남고, 그 경우에도 변경 기록에는 둘 다 남습니다.</dd>
     <dt>다른 사람이 바꾼 내용이 안 보여요.</dt><dd>1분마다 자동으로 새 내용을 받아옵니다. 급하면 새로고침을 눌러 주세요.</dd>
     <dt>불편한 점은 어디에 말하나요?</dt><dd>왼쪽 <b>피드백</b>에 남겨 주세요. 답글과 처리 상태를 그곳에서 확인할 수 있습니다.</dd></dl></section>
   </div>`;
@@ -1924,7 +2047,7 @@ function timelineHtml(c){
   [...(c.history||[])].reverse().forEach(e=>{
     let k=e.k;
     if(!k)k=/^보류 처리/.test(e.t)?'hold':/^보류 해제/.test(e.t)?'resume':/^완료 취소/.test(e.t)?'reopen':/^(재촉 알림|처리 요청)/.test(e.t)?'nudge':'';
-    if(!['hold','resume','reopen','nudge','edit','assign'].includes(k))return;
+    if(!['hold','resume','reopen','nudge','edit','assign','del'].includes(k))return;
     const parts=(e.m||'').split(' · '),tail=parts.pop();
     ev.push({at:e.at||fullAt(tail)||'',k:k==='hold'?'hold':'etc',t:e.t,by:parts[0],x:e.d||(k==='hold'?parts.slice(1).join(' · '):'')});
   });
@@ -1990,10 +2113,29 @@ const canDel=c=>isAdmin||(!!currentUser&&(c.regBy||'').split(' ')[0]===currentUs
 function delCs(id){
   const c=findCs(id);if(!c)return;
   if(!canDel(c)){toast('등록한 사람과 관리자만 삭제할 수 있습니다');return;}
-  if(!confirm(`${c.no||''} 「${c.title}」 건을 삭제하시겠습니까?\n진행 기록과 이슈까지 모두 지워지며 되돌릴 수 없습니다.`))return;
-  csList=csList.filter(x=>x.id!==id);lastSave=Date.now();
-  postBackend({action:'deleteCS',id}).catch(()=>{});
-  curCsId=null;render();toast('삭제했습니다');
+  askForm({title:`${c.no||''} 건 삭제`,ok:'삭제하기',note:`「${c.title}」 건을 목록에서 뺍니다. 기록은 지워지지 않고 보관되며, 관리자가 되살릴 수 있습니다.`,
+    fields:[{id:'why',label:'삭제 사유',type:'textarea',req:1,ph:'예: 사업부를 잘못 골라 다시 등록함'}],done:v=>{
+    c.deleted={by:userLabel(currentUser),at:stamp(),why:v.why};
+    pushHist(c,'건 삭제',userLabel(currentUser),'del',v.why);
+    placeItem(c);saveCs(c);
+    curCsId=null;render();toast('삭제했습니다. 기록은 보관됩니다');
+  }});
+}
+function restoreCs(id){
+  const c=trashList.find(x=>x.id===id);if(!c||!isAdmin)return;
+  if(!confirm(`${c.no||''} 「${c.title}」 건을 되살리시겠습니까?`))return;
+  const was=c.deleted;delete c.deleted;
+  pushHist(c,'삭제 취소(되살림)',userLabel(currentUser),'del',was?`삭제: ${was.by} ${was.at}\n사유: ${was.why||''}`:'');
+  placeItem(c);saveCs(c);render();toast('건을 되살렸습니다');
+}
+function trashHtml(){
+  const list=[...trashList].sort((a,b)=>((a.deleted||{}).at||'')<((b.deleted||{}).at||'')?1:-1);
+  return `<div class="panel" style="margin-top:16px"><div class="panel-h"><b>삭제된 건</b><span class="mini">${list.length}건</span></div>
+    <div class="panel-b" style="overflow-x:auto">
+    <p style="font-size:14px;color:var(--sub);margin:8px 0 6px;line-height:1.7">삭제한 건은 지워지지 않고 여기에 보관됩니다. 목록과 대시보드에는 나오지 않습니다.</p>
+    <table class="tbl"><tr><th>번호</th><th>프로젝트와 CS 건</th><th>삭제한 사람</th><th>삭제 시각</th><th>사유</th><th></th></tr>
+    ${list.length?list.map(c=>`<tr><td class="no">${esc(c.no||'')}</td><td class="ti">${esc(c.title)}<small>${esc(c.pjt||'')}</small></td><td class="nw">${esc((c.deleted||{}).by||'')}</td><td class="nw">${esc((c.deleted||{}).at||'')}</td><td>${esc((c.deleted||{}).why||'')}</td><td style="text-align:right"><button class="btn sm" onclick="restoreCs('${c.id}')">되살리기</button></td></tr>`).join(''):'<tr><td colspan="6" class="none">삭제된 건이 없습니다.</td></tr>'}
+    </table></div></div>`;
 }
 
 /* ─── 담당 선택 (등록 3단계 · 담당 변경 공용) ─── */
@@ -2117,10 +2259,10 @@ function renderWiz(){
     </div></div>
     <div class="row2">
       <div class="f sugwrap"><label for="wzPjt">프로젝트명 <span class="req">*</span></label><input type="text" id="wzPjt" value="${esc(d.pjt)}" placeholder="프로젝트명이나 번호로 검색" autocomplete="off" oninput="wizTyped()" onfocus="wizSug()" onblur="setTimeout(()=>{const s=$('wzSug');if(s&&document.activeElement!==$('wzPjt'))s.innerHTML='';},180)"><div class="sug" id="wzSug"></div><div id="wzPjtState">${pjtStateHtml()}</div></div>
-      <div class="f"><label for="wzCust">고객사</label><input type="text" id="wzCust" value="${esc(d.customer)}" placeholder="예: LG에너지솔루션"></div>
+      <div class="f sugwrap"><label for="wzCust">고객사</label><input type="text" id="wzCust" value="${esc(d.customer)}" placeholder="고객사 이름으로 검색하거나 새로 입력" autocomplete="off" oninput="custSug('cust')" onfocus="custSug('cust')" onblur="sugHide('sgCust','wzCust')"><div class="sug" id="sgCust"></div></div>
     </div>
     <div class="row2">
-      <div class="f"><label for="wzCN">고객사 담당자</label><input type="text" id="wzCN" value="${esc(d.custName)}" placeholder="예: 홍길동 책임"></div>
+      <div class="f sugwrap"><label for="wzCN">고객사 담당자</label><input type="text" id="wzCN" value="${esc(d.custName)}" placeholder="이름으로 검색하거나 새로 입력" autocomplete="off" oninput="custSug('name')" onfocus="custSug('name')" onblur="sugHide('sgCN','wzCN')"><div class="sug" id="sgCN"></div></div>
       <div class="f"><label for="wzCT">담당자 전화번호</label><input type="text" id="wzCT" value="${esc(d.custTel)}" placeholder="예: 010-1234-5678" inputmode="tel"></div>
     </div>
     <div class="f"><label for="wzCM">담당자 이메일</label><input type="text" id="wzCM" value="${esc(d.custMail)}" placeholder="예: name@company.com" inputmode="email"></div>
@@ -2222,6 +2364,76 @@ function wizManual(){
   renderWiz();$(d.customer?'wzTitle':'wzCust').focus();
   toast(filled?'이전 건의 고객사, 담당자 정보를 채웠습니다':'직접 입력한 프로젝트로 등록합니다');
 }
+/* ─── 고객 연락처: 지금까지 등록된 건에서 모은다 (같은 사람은 가장 최근 정보) ─── */
+function contacts(){
+  const m=new Map();
+  [...csList].sort((a,b)=>(a.regDate||'')<(b.regDate||'')?-1:1).forEach(c=>{
+    if(!c.customer&&!c.custName)return;
+    const k=(c.customer||'')+'|'+(c.custName||'');
+    const p=m.get(k)||{customer:c.customer||'',name:c.custName||'',tel:'',mail:'',n:0,last:'',pjts:[]};
+    if(c.custTel)p.tel=c.custTel;if(c.custMail)p.mail=c.custMail;
+    p.n++;if((c.regDate||'')>=p.last)p.last=c.regDate||'';
+    if(c.pjt&&!p.pjts.includes(c.pjt))p.pjts.push(c.pjt);
+    m.set(k,p);
+  });
+  return [...m.values()].sort((a,b)=>a.last<b.last?1:a.last>b.last?-1:0);
+}
+function sugHide(box,inp){setTimeout(()=>{const s=$(box);if(s&&document.activeElement!==$(inp))s.innerHTML='';},180);}
+let custList=[];
+function custSug(kind){
+  const all=contacts();
+  if(kind==='cust'){
+    const box=$('sgCust');if(!box)return;
+    const q=$('wzCust').value.trim().toLowerCase(),seen=new Map();
+    all.forEach(p=>{if(p.customer)seen.set(p.customer,(seen.get(p.customer)||0)+p.n);});
+    custList=[...seen.entries()].filter(([n])=>(!q||n.toLowerCase().includes(q))&&n.toLowerCase()!==q).slice(0,6).map(([n,cnt])=>({customer:n,cnt}));
+    box.innerHTML=custList.map((x,i)=>`<button type="button" onmousedown="event.preventDefault();custPick('cust',${i})"><b>${esc(x.customer)}</b><span>CS ${x.cnt}건</span></button>`).join('');
+    return;
+  }
+  const box=$('sgCN');if(!box)return;
+  const q=$('wzCN').value.trim().toLowerCase(),co=$('wzCust').value.trim();
+  let list=all.filter(p=>p.name);
+  if(q)list=list.filter(p=>(p.name+' '+p.customer).toLowerCase().includes(q)&&p.name.toLowerCase()!==q);
+  else if(co)list=list.filter(p=>p.customer===co);
+  custList=list.slice(0,6);
+  box.innerHTML=custList.map((x,i)=>`<button type="button" onmousedown="event.preventDefault();custPick('name',${i})"><b>${esc(x.name)}</b><span>${esc([x.customer,x.tel,x.mail].filter(Boolean).join(', '))}</span></button>`).join('');
+}
+function custPick(kind,i){
+  const x=custList[i];if(!x)return;
+  if(kind==='cust'){$('wzCust').value=x.customer;$('sgCust').innerHTML='';$('wzCN').focus();return;}
+  if(x.customer)$('wzCust').value=x.customer;
+  $('wzCN').value=x.name;$('wzCT').value=x.tel||'';$('wzCM').value=x.mail||'';
+  $('sgCN').innerHTML='';$('wzTitle').focus();
+  toast('담당자의 전화번호와 이메일을 채웠습니다');
+}
+let custQ='';
+function custRows(){
+  const q=custQ.trim().toLowerCase();
+  const list=contacts().filter(p=>!q||[p.customer,p.name,p.tel,p.mail,...p.pjts].join(' ').toLowerCase().includes(q));
+  if(!list.length)return `<tr><td colspan="6" class="none"><b>${q?'조건에 맞는 연락처가 없습니다':'아직 모인 연락처가 없습니다'}</b>${q?'검색어를 바꿔 보세요.':'CS 건을 등록할 때 고객사 담당자를 적으면 여기에 모입니다.'}</td></tr>`;
+  return list.map(p=>{const key=esc((p.name||p.customer).replace(/'/g,''));return `<tr class="go" tabindex="0" onclick="custGo('${key}')" onkeydown="if(event.key==='Enter')custGo('${key}')">
+    <td class="ti">${esc(p.customer||'미입력')}</td><td class="nw">${esc(p.name||'미입력')}</td>
+    <td class="nw">${p.tel?`<a href="tel:${esc(p.tel.replace(/[^0-9+]/g,''))}" onclick="event.stopPropagation()">${esc(p.tel)}</a>`:''}</td>
+    <td>${p.mail?`<a href="mailto:${esc(p.mail)}" onclick="event.stopPropagation()">${esc(p.mail)}</a>`:''}</td>
+    <td><span class="sub">${esc(p.pjts.slice(0,2).join(', '))}${p.pjts.length>2?` 외 ${p.pjts.length-2}`:''}</span></td><td class="nw">${p.n}건</td></tr>`;}).join('');
+}
+function custHtml(){
+  return `<div class="filters"><div class="searchbox" style="max-width:420px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cq" aria-label="연락처 검색" placeholder="고객사, 담당자, 프로젝트로 검색" value="${esc(custQ)}" oninput="custQ=this.value;$('custBody').innerHTML=custRows()"></div></div>
+  <div class="tblwrap"><table class="tbl custtbl"><thead><tr><th>고객사</th><th>담당자</th><th>전화번호</th><th>이메일</th><th>프로젝트</th><th>CS 건</th></tr></thead><tbody id="custBody">${custRows()}</tbody></table></div>
+  <p style="font-size:12px;color:var(--sub);margin-top:10px;line-height:1.7">CS 건에 적힌 고객사 담당자를 모아 보여줍니다. 줄을 누르면 그 담당자의 CS 건 목록으로 이동합니다. 연락처를 고치려면 해당 건의 개요 수정에서 바꿔 주세요.</p>`;
+}
+function custGo(q){resetFilters();searchQ=q;switchTab(csList.some(c=>c.status!=='완료'&&[c.customer,c.custName].join(' ').includes(q))?'board':'done');}
+
+/* ─── 접속 안내 창 (시범 운영 기간) ─── */
+function showNotice(){
+  try{if(localStorage.getItem('cs_notice_off')===today())return;}catch(e){}
+  $('mdNotice').classList.add('show');
+}
+function closeNotice(goFb){
+  try{if($('ntOff').checked)localStorage.setItem('cs_notice_off',today());}catch(e){}
+  closeModal('mdNotice');
+  if(goFb){switchTab('fb');addFb();}
+}
 function finishWiz(){
   const d=wiz.data,has=hasAnyAssignee(d);
   if(!has&&!confirm('담당자를 지정하지 않았습니다.\n담당 없이 등록하면 알림이 발송되지 않습니다. 그래도 등록할까요?'))return;
@@ -2255,7 +2467,7 @@ async function renderAdmin(){
   <div class="panel"><div class="panel-h"><b>자동 로그인 기기</b><span class="mini">${devs.length}대</span></div>
     <div class="panel-b" style="overflow-x:auto"><table class="tbl"><tr><th>이름</th><th>부서</th><th>종류</th><th>등록 시각</th><th></th></tr>
     ${devs.map(d=>`<tr><td><b>${esc(d.name)}</b> ${esc(d.rank||'')}</td><td>${esc(d.dept||'')}</td><td>${d.devType==='mobile'?'모바일':'PC'}</td><td>${dt(d.boundAt)}</td><td style="text-align:right"><button class="btn sm dangr" onclick="unbind('${esc(d.deviceId)}')">기기 해제</button></td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--faint)">등록된 기기가 없습니다.</td></tr>'}
-    </table></div></div>`;
+    </table></div></div>${trashHtml()}`;
 }
 async function resetPw(key,name){
   if(!confirm(`${name} 님의 비밀번호를 초기화하시겠습니까?\n이 직원의 자동 로그인 기기도 함께 해제됩니다.`))return;
