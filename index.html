@@ -313,6 +313,12 @@ details.rawhist summary{font-size:12px;font-weight:800;color:var(--sub);cursor:p
 .modal{position:fixed;inset:0;z-index:800;background:rgba(4,30,26,.6);display:none;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow-y:auto}
 .modal.show{display:flex}
 .mbox{background:#fff;border-radius:18px;width:100%;max-width:660px;box-shadow:0 30px 80px rgba(0,30,25,.45);overflow:hidden;animation:mIn .22s cubic-bezier(.3,1.2,.5,1)}
+.loading{display:flex;flex-direction:column;align-items:center;gap:14px;padding:70px 24px;text-align:center}
+.loading i{width:38px;height:38px;border-radius:50%;border:4px solid var(--line2);border-top-color:var(--teal);animation:spin .8s linear infinite}
+.loading b{font-size:16px;font-weight:900;letter-spacing:-.3px}
+.loading span{font-size:13px;color:var(--sub)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loading i{animation:spin 2.4s linear infinite!important}}
 @keyframes mIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
 .mhead{display:flex;align-items:center;gap:10px;padding:18px 24px;border-bottom:1px solid var(--line)}
 .mhead b{font-size:17px;font-weight:900;letter-spacing:-.4px}
@@ -447,7 +453,7 @@ details.rawhist summary{font-size:12px;font-weight:800;color:var(--sub);cursor:p
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261215-092338';
+const APP_VERSION='20261215-103009';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
@@ -548,7 +554,8 @@ let currentUser=null, isAdmin=false;
 let csList=[], orgFlat=[];
 let curTab='board', curCsId=null;
 let filterType='전체', filterHold=false, filterMine=false, searchQ='', filterBu='전체';
-let filterStall=false, todoMore=false;
+let filterStall=false, todoMore=false, loading=false;
+const loadingHtml=(t,sub)=>`<div class="loading" role="status"><i></i><b>${t}</b><span>${sub}</span></div>`;
 const SUPER_EMP='2024020101';
 const ADMIN_PW='9481';
 
@@ -666,6 +673,7 @@ async function afterAuth(r){
   enterApp(u);
 }
 async function boot(){
+  $('lgBox').innerHTML=loadingHtml('접속을 확인하는 중입니다','몇 초 걸릴 수 있습니다. 잠시만 기다려 주세요.');
   try{
     const r=await callBackend({action:'deviceCheck',deviceId:getDeviceId()});
     if(r&&r.ok&&r.bound){enterApp({name:r.name,rank:r.rank,dept:r.dept,empNo:r.empNo});return;}
@@ -678,9 +686,10 @@ async function enterApp(u){
   $('app').style.display='block';
   $('tbUser').innerHTML=`<b>${esc(userLabel(u))}</b><span class="dp"> · ${esc(u.dept||'')}</span>`;
   if(String(u.empNo)===SUPER_EMP)setAdmin(true,true);
-  render();
+  loading=true;render();
   await loadAll();
   await loadOrg();
+  loading=false;
   const p=new URLSearchParams(location.search);
   if(p.get('cs')){curCsId=p.get('cs');history.replaceState(null,'',location.pathname);}
   render();
@@ -939,6 +948,7 @@ function switchTab(t){
 function render(){
   renderStats();
   const w=$('mainWrap');
+  if(loading){w.innerHTML=loadingHtml('CS 건을 불러오는 중입니다','처음 접속하면 5초 안팎 걸릴 수 있습니다. 잠시만 기다려 주세요.');return;}
   if(curCsId){w.innerHTML=renderDetail(curCsId);return;}
   if(curTab==='admin'){renderAdmin();return;}
   w.innerHTML=renderBoard(curTab==='done');
