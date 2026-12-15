@@ -750,7 +750,7 @@ body{font-feature-settings:'tnum' 1}
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261215-181228';
+const APP_VERSION='20261215-231301';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
@@ -1676,7 +1676,7 @@ function listBase(doneMode){
     if(filterType!=='전체'&&c.type!==filterType)return false;
     if(!doneMode&&filterRole&&!(isOpen(c)&&nextOf(c)&&taskRole(c,nextOf(c))===filterRole))return false;
     if(searchQ){
-      const all=[c.no,c.pjtNo,c.custName,c.pjt,c.title,c.customer,c.desc,c.equip,c.work,c.result,...(c.tasks||[]).map(t=>t.note),...(c.issues||[]).map(x=>x.text+' '+(x.action||''))].join(' ');
+      const all=[c.no,c.pjtNo,c.custName,c.custRank,c.pjt,c.title,c.customer,c.desc,c.equip,c.work,c.result,...(c.tasks||[]).map(t=>t.note),...(c.issues||[]).map(x=>x.text+' '+(x.action||''))].join(' ');
       if(!all.toLowerCase().includes(searchQ.toLowerCase()))return false;
     }
     return true;
@@ -1744,9 +1744,9 @@ function renderBoard(doneMode){
 function exportCsv(doneMode){
   const list=listFiltered(doneMode);
   if(!list.length){toast('내려받을 건이 없습니다');return;}
-  const H=['번호','사업부','프로젝트 번호','프로젝트','고객사','고객사 담당자','담당자 전화번호','담당자 이메일','CS 건','유형','상태','대상 설비','다음 업무','다음 역할','담당','등록일','목표일','완료일','경과일','완료 업무','전체 업무','미해결 이슈','작업 내용','결과'];
+  const H=['번호','사업부','프로젝트 번호','프로젝트','고객사','고객사 담당자','담당자 직급','담당자 전화번호','담당자 이메일','CS 건','유형','상태','대상 설비','다음 업무','다음 역할','담당','등록일','목표일','완료일','경과일','완료 업무','전체 업무','미해결 이슈','작업 내용','결과'];
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const rows=list.map(c=>{const n=nextOf(c);return [c.no,BUS[buOf(c)].label,c.pjtNo,c.pjt,c.customer,c.custName,c.custTel,c.custMail,c.title,c.type,c.status,c.equip,n?n.label:'',n?n.dept:'',rolesOf(buOf(c)).map(r=>((c.assignees||{})[r]||[]).length?r+': '+c.assignees[r].join(' '):'').filter(Boolean).join(' / '),c.regDate,c.due,c.doneDate,elapsed(c),c.tasks.filter(t=>t.done).length,c.tasks.length,openIssues(c),c.work,c.result].map(q).join(',');});
+  const rows=list.map(c=>{const n=nextOf(c);return [c.no,BUS[buOf(c)].label,c.pjtNo,c.pjt,c.customer,c.custName,c.custRank,c.custTel,c.custMail,c.title,c.type,c.status,c.equip,n?n.label:'',n?n.dept:'',rolesOf(buOf(c)).map(r=>((c.assignees||{})[r]||[]).length?r+': '+c.assignees[r].join(' '):'').filter(Boolean).join(' / '),c.regDate,c.due,c.doneDate,elapsed(c),c.tasks.filter(t=>t.done).length,c.tasks.length,openIssues(c),c.work,c.result].map(q).join(',');});
   const blob=new Blob(['﻿'+H.map(q).join(',')+'\r\n'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`CS_${doneMode?'완료':'진행'}_${today().replace(/-/g,'')}.csv`;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -2035,7 +2035,7 @@ function overviewHtml(c){
         <div><b>고객 요청일</b><span>${esc(c.reqDate||'미입력')}</span></div>
       </div>
       <div class="ov-grid">
-        <div><b>고객사 담당자</b><span>${esc(c.custName||'미입력')}</span></div>
+        <div><b>고객사 담당자</b><span>${c.custName?esc(c.custName+(c.custRank?' '+c.custRank:'')):'미입력'}</span></div>
         <div><b>담당자 전화번호</b><span>${c.custTel?`<a href="tel:${esc(c.custTel.replace(/[^0-9+]/g,''))}">${esc(c.custTel)}</a>`:'미입력'}</span></div>
         <div><b>담당자 이메일</b><span>${c.custMail?`<a href="mailto:${esc(c.custMail)}">${esc(c.custMail)}</a>`:'미입력'}</span></div>
       </div>
@@ -2050,7 +2050,7 @@ function overviewHtml(c){
 }
 function editOverview(id){
   const c=findCs(id);if(!c)return;
-  const F=[['bu','사업부','select',1],['pjt','프로젝트명','text',1],['title','CS 건 제목','text',1],['pjtNo','프로젝트 번호 (코드가 등록되면 영업에서 입력)','text'],['customer','고객사','text'],['custName','고객사 담당자','text'],['custTel','담당자 전화번호','text'],['custMail','담당자 이메일','text'],['equip','대상 설비','text'],['reqDate','고객 요청일','date'],['due','목표 완료일','date'],['desc','요청 내용과 배경','textarea'],['work','작업 내용','textarea']];
+  const F=[['bu','사업부','select',1],['pjt','프로젝트명','text',1],['title','CS 건 제목','text',1],['pjtNo','프로젝트 번호 (코드가 등록되면 영업에서 입력)','text'],['customer','고객사','text'],['custName','고객사 담당자','text'],['custRank','담당자 직급','text'],['custTel','담당자 전화번호','text'],['custMail','담당자 이메일','text'],['equip','대상 설비','text'],['reqDate','고객 요청일','date'],['due','목표 완료일','date'],['desc','요청 내용과 배경','textarea'],['work','작업 내용','textarea']];
   const bu0=buOf(c);
   askForm({title:'개요 수정',ok:'개요 저장',note:'사업부를 바꾸면 업무의 역할이 새 사업부에 맞게 바뀌고, 담당자는 다시 지정해야 합니다.',
     fields:F.map(f=>({id:f[0],label:f[1],type:f[2],req:!!f[3],value:f[0]==='bu'?bu0:(c[f[0]]||''),options:f[0]==='bu'?BU_KEYS.map(b=>[b,BUS[b].label]):null})),done:v=>{
@@ -2306,7 +2306,7 @@ function saveAssign(){
 /* ─── 등록 마법사 ─── */
 let wiz={step:1,data:null};
 function openNew(){
-  wiz={step:1,prefill:'',picked:'',pf:{},data:{id:newId(),bu:'',pjt:'',pjtNo:'',pjtManual:false,custName:'',custTel:'',custMail:'',customer:'',title:'',desc:'',due:'',equip:'',reqDate:'',work:'',issues:[],type:'',tasks:[],assignees:{},status:'접수',regBy:userLabel(currentUser),regDate:today(),history:[]}};
+  wiz={step:1,prefill:'',picked:'',pf:{},data:{id:newId(),bu:'',pjt:'',pjtNo:'',pjtManual:false,custName:'',custRank:'',custTel:'',custMail:'',customer:'',title:'',desc:'',due:'',equip:'',reqDate:'',work:'',issues:[],type:'',tasks:[],assignees:{},status:'접수',regBy:userLabel(currentUser),regDate:today(),history:[]}};
   renderWiz();$('mdNew').classList.add('show');
 }
 function closeNew(){$('mdNew').classList.remove('show');}
@@ -2314,7 +2314,7 @@ function wizCollect(){
   const d=wiz.data;
   if(wiz.step===1&&$('wzPjt')){
     d.pjt=$('wzPjt').value.trim();d.customer=$('wzCust').value.trim();
-    d.custName=$('wzCN').value.trim();d.custTel=$('wzCT').value.trim();d.custMail=$('wzCM').value.trim();
+    d.custName=$('wzCN').value.trim();d.custRank=$('wzCR').value.trim();d.custTel=$('wzCT').value.trim();d.custMail=$('wzCM').value.trim();
     d.title=$('wzTitle').value.trim();d.desc=$('wzDesc').value.trim();d.due=$('wzDue').value;
     d.equip=$('wzEquip').value.trim();d.reqDate=$('wzReq').value;d.work=$('wzWork').value.trim();
   }else if(wiz.step===2&&$('wzTasks')){
@@ -2375,9 +2375,12 @@ function renderWiz(){
     </div>
     <div class="row2">
       <div class="f sugwrap"><label for="wzCN">고객사 담당자</label><input type="text" id="wzCN" value="${esc(d.custName)}" placeholder="이름으로 검색하거나 새로 입력" autocomplete="off" oninput="custSug('name')" onfocus="custSug('name')" onblur="sugHide('sgCN','wzCN')"><div class="sug" id="sgCN"></div></div>
-      <div class="f"><label for="wzCT">담당자 전화번호</label><input type="text" id="wzCT" value="${esc(d.custTel)}" placeholder="예: 010-1234-5678" inputmode="tel"></div>
+      <div class="f"><label for="wzCR">담당자 직급</label><input type="text" id="wzCR" value="${esc(d.custRank||'')}" placeholder="예: 책임, 과장" autocomplete="off"></div>
     </div>
-    <div class="f"><label for="wzCM">담당자 이메일</label><input type="text" id="wzCM" value="${esc(d.custMail)}" placeholder="예: name@company.com" inputmode="email"></div>
+    <div class="row2">
+      <div class="f"><label for="wzCT">담당자 전화번호</label><input type="text" id="wzCT" value="${esc(d.custTel)}" placeholder="예: 010-1234-5678" inputmode="tel"></div>
+      <div class="f"><label for="wzCM">담당자 이메일</label><input type="text" id="wzCM" value="${esc(d.custMail)}" placeholder="예: name@company.com" inputmode="email"></div>
+    </div>
     <div class="f"><label for="wzTitle">CS 건 제목 <span class="req">*</span></label><input type="text" id="wzTitle" value="${esc(d.title)}" placeholder="예: 트레이 공급부 개조 요청"></div>
     <div class="f"><label for="wzEquip">대상 설비</label><input type="text" id="wzEquip" value="${esc(d.equip)}" placeholder="예: 2호기 트레이 공급부"></div>
     <div class="f"><label for="wzDesc">요청 내용과 배경</label><textarea id="wzDesc" placeholder="고객사가 무엇을 왜 요청했는지 적어 주세요">${esc(d.desc)}</textarea></div>
@@ -2434,7 +2437,7 @@ function wizSug(){
     +(raw&&!sugList.some(x=>x.name===raw)?`<button type="button" class="manual" onmousedown="event.preventDefault();wizManual()"><b>직접 입력: 「${esc(raw)}」</b><span>목록에 없는 프로젝트일 때 누릅니다</span></button>`:'');
 }
 // 앞서 다른 프로젝트를 골라 자동으로 채운 값을 되돌린다 (사용자가 직접 고친 칸은 그대로 둔다)
-const PF_INPUT={customer:'wzCust',custName:'wzCN',custTel:'wzCT',custMail:'wzCM'};
+const PF_INPUT={customer:'wzCust',custName:'wzCN',custRank:'wzCR',custTel:'wzCT',custMail:'wzCM'};
 function undoPrefill(){
   const d=wiz.data;
   Object.keys(wiz.pf||{}).forEach(k=>{
@@ -2449,7 +2452,7 @@ function wizFill(name,no){
   undoPrefill();
   if(!src)return false;
   const bu=buOf(src),buChanged=d.bu!==bu;
-  ['customer','custName','custTel','custMail'].forEach(k=>{if(src[k]&&!d[k]){d[k]=src[k];wiz.pf[k]=src[k];}});
+  ['customer','custName','custRank','custTel','custMail'].forEach(k=>{if(src[k]&&!d[k]){d[k]=src[k];wiz.pf[k]=src[k];}});
   d.bu=bu;d.assignees={};
   rolesOf(bu).forEach(r=>{
     const mem=orgFlat.length?new Set(roleMembers(bu,r).map(m=>m.name)):null;
@@ -2640,8 +2643,8 @@ function contacts(){
   [...csList].sort((a,b)=>(a.regDate||'')<(b.regDate||'')?-1:1).forEach(c=>{
     if(!c.customer&&!c.custName)return;
     const k=(c.customer||'')+'|'+(c.custName||'');
-    const p=m.get(k)||{customer:c.customer||'',name:c.custName||'',tel:'',mail:'',n:0,last:'',pjts:[]};
-    if(c.custTel)p.tel=c.custTel;if(c.custMail)p.mail=c.custMail;
+    const p=m.get(k)||{customer:c.customer||'',name:c.custName||'',rank:'',tel:'',mail:'',n:0,last:'',pjts:[]};
+    if(c.custRank)p.rank=c.custRank;if(c.custTel)p.tel=c.custTel;if(c.custMail)p.mail=c.custMail;
     p.n++;if((c.regDate||'')>=p.last)p.last=c.regDate||'';
     if(c.pjt&&!p.pjts.includes(c.pjt))p.pjts.push(c.pjt);
     m.set(k,p);
@@ -2666,23 +2669,23 @@ function custSug(kind){
   if(q)list=list.filter(p=>(p.name+' '+p.customer).toLowerCase().includes(q)&&p.name.toLowerCase()!==q);
   else if(co)list=list.filter(p=>p.customer===co);
   custList=list.slice(0,6);
-  box.innerHTML=custList.map((x,i)=>`<button type="button" onmousedown="event.preventDefault();custPick('name',${i})"><b>${esc(x.name)}</b><span>${esc([x.customer,x.tel,x.mail].filter(Boolean).join(', '))}</span></button>`).join('');
+  box.innerHTML=custList.map((x,i)=>`<button type="button" onmousedown="event.preventDefault();custPick('name',${i})"><b>${esc(x.name+(x.rank?' '+x.rank:''))}</b><span>${esc([x.customer,x.tel,x.mail].filter(Boolean).join(', '))}</span></button>`).join('');
 }
 function custPick(kind,i){
   const x=custList[i];if(!x)return;
   if(kind==='cust'){$('wzCust').value=x.customer;$('sgCust').innerHTML='';$('wzCN').focus();return;}
   if(x.customer)$('wzCust').value=x.customer;
-  $('wzCN').value=x.name;$('wzCT').value=x.tel||'';$('wzCM').value=x.mail||'';
+  $('wzCN').value=x.name;$('wzCR').value=x.rank||'';$('wzCT').value=x.tel||'';$('wzCM').value=x.mail||'';
   $('sgCN').innerHTML='';$('wzTitle').focus();
-  toast('담당자의 전화번호와 이메일을 채웠습니다');
+  toast('담당자의 직급, 전화번호, 이메일을 채웠습니다');
 }
 let custQ='';
 function custRows(){
   const q=custQ.trim().toLowerCase();
-  const list=contacts().filter(p=>!q||[p.customer,p.name,p.tel,p.mail,...p.pjts].join(' ').toLowerCase().includes(q));
+  const list=contacts().filter(p=>!q||[p.customer,p.name,p.rank,p.tel,p.mail,...p.pjts].join(' ').toLowerCase().includes(q));
   if(!list.length)return `<tr><td colspan="6" class="none"><b>${q?'조건에 맞는 연락처가 없습니다':'아직 모인 연락처가 없습니다'}</b>${q?'검색어를 바꿔 보세요.':'CS 건을 등록할 때 고객사 담당자를 적으면 여기에 모입니다.'}</td></tr>`;
   return list.map(p=>{const key=esc((p.name||p.customer).replace(/'/g,''));return `<tr class="go" tabindex="0" onclick="custGo('${key}')" onkeydown="if(event.key==='Enter')custGo('${key}')">
-    <td class="ti">${esc(p.customer||'미입력')}</td><td class="nw">${esc(p.name||'미입력')}</td>
+    <td class="ti">${esc(p.customer||'미입력')}</td><td class="nw">${p.name?esc(p.name+(p.rank?' '+p.rank:'')):'미입력'}</td>
     <td class="nw">${p.tel?`<a href="tel:${esc(p.tel.replace(/[^0-9+]/g,''))}" onclick="event.stopPropagation()">${esc(p.tel)}</a>`:''}</td>
     <td>${p.mail?`<a href="mailto:${esc(p.mail)}" onclick="event.stopPropagation()">${esc(p.mail)}</a>`:''}</td>
     <td><span class="sub">${esc(p.pjts.slice(0,2).join(', '))}${p.pjts.length>2?` 외 ${p.pjts.length-2}`:''}</span></td><td class="nw">${p.n}건</td></tr>`;}).join('');
