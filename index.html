@@ -480,6 +480,16 @@ body{font-feature-settings:'tnum' 1}
 .fb-acts select{border:1px solid var(--line2);border-radius:6px;padding:5px 8px;font-size:12px;background:#fff}
 .tag.info{background:#e6f0fb;color:#1f5fa8}
 
+/* 담당 선택: 팀별 묶음 */
+.pick-team{margin-top:12px}
+.pick-team-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.pick-team-h b{font-size:12px;font-weight:600;color:var(--ink)}
+.pick-team-h small{font-size:12px;color:var(--sub)}
+.pjt-state{font-size:12px;margin-top:6px;color:var(--teal-d);font-weight:500}
+.pjt-state.manual{color:#a8760a}
+.sug button.manual b{color:var(--teal-d)}
+.ov-grid a{color:var(--teal-d);text-decoration:underline;text-underline-offset:3px}
+
 /* 사용 방법 */
 .help{max-width:820px}
 .help section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px 24px;margin-bottom:14px}
@@ -570,7 +580,7 @@ body{font-feature-settings:'tnum' 1}
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261215-104157';
+const APP_VERSION='20261215-110225';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
@@ -805,6 +815,7 @@ async function enterApp(u){
   $('tbUser').innerHTML=`<b>${esc(userLabel(u))}</b><span class="dp">${esc(u.dept||'')}</span>`;
   if(String(u.empNo)===SUPER_EMP)setAdmin(true,true);
   loading=true;render();
+  loadProjects();
   await loadAll();
   await loadOrg();
   loading=false;
@@ -867,6 +878,20 @@ function saveCs(item){
   lastSave=Date.now();
   item.updated=now();
   postBackend({action:'saveCS',id:item.id,data:JSON.stringify(item)}).catch(()=>toast('저장하지 못했습니다. 네트워크를 확인해 주세요'));
+}
+// 프로젝트 목록: 공수 입력 앱에 등록된 프로젝트(번호·이름)를 그대로 쓴다
+const PJT_API='https://script.google.com/macros/s/AKfycbxFvUeZuXCSiZkl5PQ18tN2Xet4lTYUbidn_RRgtcekj8Vhj7kg2uvGf_5OzjA9baY/exec';
+let PROJECTS=[];
+try{const c=JSON.parse(localStorage.getItem('cs_pjt')||'null');if(c&&Array.isArray(c.list))PROJECTS=c.list;}catch(e){}
+async function loadProjects(){
+  try{
+    const r=await fetch(PJT_API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'listProjects'})});
+    const d=await r.json();
+    if(d&&d.ok&&Array.isArray(d.list)&&d.list.length){
+      PROJECTS=d.list.filter(x=>x&&x.name).map(x=>({no:String(x.no||''),name:String(x.name)}));
+      try{localStorage.setItem('cs_pjt',JSON.stringify({ts:Date.now(),list:PROJECTS}));}catch(e){}
+    }
+  }catch(e){}
 }
 async function loadOrg(){
   try{
@@ -1197,7 +1222,7 @@ function listFiltered(doneMode){
     if(filterIssue&&!openIssues(c))return false;
     if(filterMine&&!Object.values(c.assignees||{}).some(a=>(a||[]).includes(currentUser.name)))return false;
     if(searchQ){
-      const all=[c.no,c.pjt,c.title,c.customer,c.desc,c.equip,c.work,c.result,...(c.tasks||[]).map(t=>t.note),...(c.issues||[]).map(x=>x.text+' '+(x.action||''))].join(' ');
+      const all=[c.no,c.pjtNo,c.custName,c.pjt,c.title,c.customer,c.desc,c.equip,c.work,c.result,...(c.tasks||[]).map(t=>t.note),...(c.issues||[]).map(x=>x.text+' '+(x.action||''))].join(' ');
       if(!all.toLowerCase().includes(searchQ.toLowerCase()))return false;
     }
     return true;
@@ -1245,7 +1270,7 @@ function renderBoard(doneMode){
   if(!list.length)h+=`<tr><td colspan="${cols.length}" class="none">${none}${(!filtered&&!doneMode)?'<div style="margin-top:14px"><button class="btn pri" onclick="openNew()">첫 CS 건 등록하기</button></div>':''}</td></tr>`;
   list.forEach(c=>{
     const n=nextOf(c);
-    const cell={no:`<td class="no">${esc(c.no||'')}</td>`,pjt:`<td class="nw">${esc(c.pjt)}<div class="sub">${esc([BUS[buOf(c)].label,c.customer].filter(Boolean).join(', '))}</div></td>`,
+    const cell={no:`<td class="no">${esc(c.no||'')}</td>`,pjt:`<td class="nw">${esc(c.pjt)}${c.pjtManual&&!c.pjtNo?' <span class="tag stall">코드 미등록</span>':''}<div class="sub">${esc([BUS[buOf(c)].label,c.customer].filter(Boolean).join(', '))}</div></td>`,
       title:`<td class="ti">${esc(c.title)}<small>${esc(c.type)}</small></td>`,status:`<td class="st-${esc(c.status)}"><div class="tags"><span class="stchip">${esc(c.status)}</span>${tagsHtml(c)}</div></td>`,
       next:`<td>${c.status==='보류'?`<span style="color:var(--sub)">${esc(c.holdReason||'보류 중')}</span>`:n?`<span class="nw">${esc(n.label)}</span><div><span class="rdot rc-${esc(taskRole(c,n))}">${esc(n.dept)}</span></div>`:''}</td>`,
       who:`<td class="nw">${esc(whoNext(c).join(', ')||(n?'미지정':''))}</td>`,reg:`<td class="nw">${esc(c.regDate||'')}</td>`,
@@ -1259,9 +1284,9 @@ function renderBoard(doneMode){
 function exportCsv(doneMode){
   const list=listFiltered(doneMode);
   if(!list.length){toast('내려받을 건이 없습니다');return;}
-  const H=['번호','사업부','프로젝트','고객사','CS 건','유형','상태','대상 설비','다음 업무','다음 역할','담당','등록일','목표일','완료일','경과일','완료 업무','전체 업무','미해결 이슈','작업 내용','결과'];
+  const H=['번호','사업부','프로젝트 번호','프로젝트','고객사','고객사 담당자','담당자 전화번호','담당자 이메일','CS 건','유형','상태','대상 설비','다음 업무','다음 역할','담당','등록일','목표일','완료일','경과일','완료 업무','전체 업무','미해결 이슈','작업 내용','결과'];
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const rows=list.map(c=>{const n=nextOf(c);return [c.no,BUS[buOf(c)].label,c.pjt,c.customer,c.title,c.type,c.status,c.equip,n?n.label:'',n?n.dept:'',rolesOf(buOf(c)).map(r=>((c.assignees||{})[r]||[]).length?r+': '+c.assignees[r].join(' '):'').filter(Boolean).join(' / '),c.regDate,c.due,c.doneDate,elapsed(c),c.tasks.filter(t=>t.done).length,c.tasks.length,openIssues(c),c.work,c.result].map(q).join(',');});
+  const rows=list.map(c=>{const n=nextOf(c);return [c.no,BUS[buOf(c)].label,c.pjtNo,c.pjt,c.customer,c.custName,c.custTel,c.custMail,c.title,c.type,c.status,c.equip,n?n.label:'',n?n.dept:'',rolesOf(buOf(c)).map(r=>((c.assignees||{})[r]||[]).length?r+': '+c.assignees[r].join(' '):'').filter(Boolean).join(' / '),c.regDate,c.due,c.doneDate,elapsed(c),c.tasks.filter(t=>t.done).length,c.tasks.length,openIssues(c),c.work,c.result].map(q).join(',');});
   const blob=new Blob(['﻿'+H.map(q).join(',')+'\r\n'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`CS_${doneMode?'완료':'진행'}_${today().replace(/-/g,'')}.csv`;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
@@ -1334,7 +1359,7 @@ function helpHtml(){
     <li>비밀번호를 잊으면 관리자에게 초기화를 요청합니다. 경영관리 양수길 책임 010-3469-2346</li></ol></section>
   <section><h2>CS 건 등록하기</h2><ol>
     <li>오른쪽 위 <b>CS 건 등록</b>을 누릅니다.</li>
-    <li><b>기본 정보</b>: 사업부, 프로젝트명, 제목을 적습니다. 프로젝트명을 몇 글자 치면 이전 프로젝트가 나오고, 고르면 고객사와 지난번 담당자가 채워집니다.</li>
+    <li><b>기본 정보</b>: 사업부, 프로젝트, 제목을 적습니다. 프로젝트는 이름이나 번호를 몇 글자 치고 목록에서 고릅니다. 목록에 없으면 맨 아래 <b>직접 입력</b>을 누릅니다. 같은 프로젝트의 이전 건이 있으면 고객사와 담당자가 채워집니다.</li>
     <li><b>유형과 업무</b>: 유형을 고르면 업무 목록이 자동으로 나옵니다. 이 건에 맞게 고치거나 더하고 뺍니다.</li>
     <li><b>담당 지정</b>: 역할별 담당자를 고릅니다. 등록하면 담당자와 리더에게 알림이 갑니다.</li></ol></section>
   <section><h2>내 업무 처리하기</h2><ol>
@@ -1530,8 +1555,14 @@ function overviewHtml(c){
     <div class="panel-h"><b>개요</b>${part?`<button class="btn sm" onclick="editOverview('${c.id}')">개요 수정</button>`:''}</div>
     <div class="panel-b">
       <div class="ov-grid">
+        <div><b>프로젝트 번호</b><span>${c.pjtNo?esc(c.pjtNo):'<span class="nonote">코드 미등록</span>'}</span></div>
         <div><b>대상 설비</b><span>${esc(c.equip||'미입력')}</span></div>
         <div><b>고객 요청일</b><span>${esc(c.reqDate||'미입력')}</span></div>
+      </div>
+      <div class="ov-grid">
+        <div><b>고객사 담당자</b><span>${esc(c.custName||'미입력')}</span></div>
+        <div><b>담당자 전화번호</b><span>${c.custTel?`<a href="tel:${esc(c.custTel.replace(/[^0-9+]/g,''))}">${esc(c.custTel)}</a>`:'미입력'}</span></div>
+        <div><b>담당자 이메일</b><span>${c.custMail?`<a href="mailto:${esc(c.custMail)}">${esc(c.custMail)}</a>`:'미입력'}</span></div>
       </div>
       <div class="ov-t"><b>요청 내용과 배경</b><p>${orNone(c.desc)}</p></div>
       <div class="ov-t"><b>작업 내용</b><p>${orNone(c.work)}</p></div>
@@ -1543,11 +1574,12 @@ function overviewHtml(c){
 }
 function editOverview(id){
   const c=findCs(id);if(!c)return;
-  const F=[['title','CS 건 제목','text',1],['customer','고객사','text'],['equip','대상 설비','text'],['reqDate','고객 요청일','date'],['due','목표 완료일','date'],['desc','요청 내용과 배경','textarea'],['work','작업 내용','textarea']];
+  const F=[['title','CS 건 제목','text',1],['pjtNo','프로젝트 번호 (코드가 등록되면 영업에서 입력)','text'],['customer','고객사','text'],['custName','고객사 담당자','text'],['custTel','담당자 전화번호','text'],['custMail','담당자 이메일','text'],['equip','대상 설비','text'],['reqDate','고객 요청일','date'],['due','목표 완료일','date'],['desc','요청 내용과 배경','textarea'],['work','작업 내용','textarea']];
   askForm({title:'개요 수정',ok:'개요 저장',fields:F.map(f=>({id:f[0],label:f[1],type:f[2],req:!!f[3],value:c[f[0]]||''})),done:v=>{
     const ch=F.filter(f=>(c[f[0]]||'')!==v[f[0]]).map(f=>f[1]);
     if(!ch.length)return;
     F.forEach(f=>c[f[0]]=v[f[0]]);
+    if(c.pjtNo)c.pjtManual=false;
     pushHist(c,'개요 수정: '+ch.join(', '),userLabel(currentUser),'edit');
     saveCs(c);render();toast('개요를 저장했습니다');
   }});
@@ -1699,12 +1731,22 @@ function delCs(id){
 
 /* ─── 담당 선택 (등록 3단계 · 담당 변경 공용) ─── */
 function pickerHtml(bu,sel,fn){
-  if(!orgFlat.length)return '<p style="font-size:13px;color:var(--sub)">조직 정보를 불러오는 중입니다. 잠시 후 다시 열어 주세요.</p>';
+  if(!orgFlat.length)return '<p style="font-size:14px;color:var(--sub)">조직 정보를 불러오는 중입니다. 잠시 후 다시 열어 주세요.</p>';
   return rolesOf(bu).map(role=>{
-    const mem=roleMembers(bu,role),leads=roleLeaderHint(bu,role);
+    const d=roleDef(bu,role);
+    const btn=m=>`<button class="pk ${(sel[role]||[]).includes(m.name)?'on':''}" onclick="${fn}('${role}','${esc(m.name)}')" aria-pressed="${(sel[role]||[]).includes(m.name)}">${esc(m.name)}${m.rank?`<span class="rk">${esc(m.rank)}</span>`:''}</button>`;
+    const inDept=dp=>orgFlat.filter(m=>m.dept===dp&&validName(m.name));
+    const bms=d.gr.flatMap(inDept);
+    const multi=d.teams.filter(t=>inDept(t).length).length>1;
+    let body=d.teams.map(t=>{
+      const mem=inDept(t);if(!mem.length)return '';
+      const lead=mem.filter(m=>isLeadRank(m.rank)).map(m=>m.name+(m.rank?' '+m.rank:''));
+      return `<div class="pick-team"><div class="pick-team-h"><b>${esc(t)}</b><small>${lead.length?`${multi?'이 팀에서 고르면 ':''}${esc(lead.join(', '))}에게 함께 알림`:''}</small></div><div class="pick-list">${mem.map(btn).join('')}</div></div>`;
+    }).join('');
+    if(bms.length)body+=`<div class="pick-team"><div class="pick-team-h"><b>${esc(d.gr.join(', '))}</b></div><div class="pick-list">${bms.map(btn).join('')}</div></div>`;
     return `<div class="pick-gr rc-${esc(role)}">
-      <div class="pick-gr-h"><span class="rdot" style="font-size:13px">${esc(role)}</span><small>${leads.length?'함께 알림: '+esc(leads.join(', ')):'함께 알림 받는 리더 없음'}</small></div>
-      <div class="pick-list">${mem.map(m=>`<button class="pk ${(sel[role]||[]).includes(m.name)?'on':''}" onclick="${fn}('${role}','${esc(m.name)}')">${esc(m.name)}${m.rank?`<span class="rk">${esc(m.rank)}</span>`:''}</button>`).join('')||'<span style="font-size:12.5px;color:var(--faint)">인원 없음</span>'}</div>
+      <div class="pick-gr-h"><span class="rdot" style="font-size:14px">${esc(role)}</span><small>${bms.length?'항상 함께 알림: '+esc(bms.map(m=>m.name).join(', ')):''}</small></div>
+      ${body||'<span style="font-size:14px;color:var(--faint)">인원 없음</span>'}
     </div>`;
   }).join('');
 }
@@ -1733,7 +1775,7 @@ function saveAssign(){
 /* ─── 등록 마법사 ─── */
 let wiz={step:1,data:null};
 function openNew(){
-  wiz={step:1,prefill:'',data:{id:newId(),bu:'',pjt:'',customer:'',title:'',desc:'',due:'',equip:'',reqDate:'',work:'',issues:[],type:'',tasks:[],assignees:{},status:'접수',regBy:userLabel(currentUser),regDate:today(),history:[]}};
+  wiz={step:1,prefill:'',picked:'',pf:{},data:{id:newId(),bu:'',pjt:'',pjtNo:'',pjtManual:false,custName:'',custTel:'',custMail:'',customer:'',title:'',desc:'',due:'',equip:'',reqDate:'',work:'',issues:[],type:'',tasks:[],assignees:{},status:'접수',regBy:userLabel(currentUser),regDate:today(),history:[]}};
   renderWiz();$('mdNew').classList.add('show');
 }
 function closeNew(){$('mdNew').classList.remove('show');}
@@ -1741,6 +1783,7 @@ function wizCollect(){
   const d=wiz.data;
   if(wiz.step===1&&$('wzPjt')){
     d.pjt=$('wzPjt').value.trim();d.customer=$('wzCust').value.trim();
+    d.custName=$('wzCN').value.trim();d.custTel=$('wzCT').value.trim();d.custMail=$('wzCM').value.trim();
     d.title=$('wzTitle').value.trim();d.desc=$('wzDesc').value.trim();d.due=$('wzDue').value;
     d.equip=$('wzEquip').value.trim();d.reqDate=$('wzReq').value;d.work=$('wzWork').value.trim();
   }else if(wiz.step===2&&$('wzTasks')){
@@ -1753,6 +1796,11 @@ function wizMove(dir){
   if(dir>0){
     if(wiz.step===1){
       if(!d.pjt){toast('프로젝트명을 입력해 주세요');return;}
+      if(PROJECTS.length&&!d.pjtManual&&!(d.pjtNo&&wiz.picked===d.pjt)){
+        const hit=PROJECTS.find(x=>x.name===d.pjt);
+        if(hit){d.pjtNo=hit.no;wiz.picked=hit.name;wizFill(hit.name,hit.no);}
+        else{toast('프로젝트를 목록에서 고르거나, 목록에 없으면 「직접 입력」을 눌러 주세요');$('wzPjt').focus();return;}
+      }
       if(!d.title){toast('CS 건 제목을 입력해 주세요');return;}
       if(!d.bu){toast('사업부를 선택해 주세요');return;}
     }
@@ -1791,9 +1839,14 @@ function renderWiz(){
       ${opt(d.bu==='S/F',"pickBu('S/F')",'Smart Factory','영업, 개발, 기술')}
     </div></div>
     <div class="row2">
-      <div class="f sugwrap"><label for="wzPjt">프로젝트명 <span class="req">*</span></label><input type="text" id="wzPjt" value="${esc(d.pjt)}" placeholder="예: LGESAZ ELF 2호기" autocomplete="off" oninput="wizSug()" onfocus="wizSug()" onblur="setTimeout(()=>{const s=$('wzSug');if(s&&document.activeElement!==$('wzPjt'))s.innerHTML='';},180)"><div class="sug" id="wzSug"></div></div>
+      <div class="f sugwrap"><label for="wzPjt">프로젝트명 <span class="req">*</span></label><input type="text" id="wzPjt" value="${esc(d.pjt)}" placeholder="프로젝트명이나 번호로 검색" autocomplete="off" oninput="wizTyped()" onfocus="wizSug()" onblur="setTimeout(()=>{const s=$('wzSug');if(s&&document.activeElement!==$('wzPjt'))s.innerHTML='';},180)"><div class="sug" id="wzSug"></div><div id="wzPjtState">${pjtStateHtml()}</div></div>
       <div class="f"><label for="wzCust">고객사</label><input type="text" id="wzCust" value="${esc(d.customer)}" placeholder="예: LG에너지솔루션"></div>
     </div>
+    <div class="row2">
+      <div class="f"><label for="wzCN">고객사 담당자</label><input type="text" id="wzCN" value="${esc(d.custName)}" placeholder="예: 홍길동 책임"></div>
+      <div class="f"><label for="wzCT">담당자 전화번호</label><input type="text" id="wzCT" value="${esc(d.custTel)}" placeholder="예: 010-1234-5678" inputmode="tel"></div>
+    </div>
+    <div class="f"><label for="wzCM">담당자 이메일</label><input type="text" id="wzCM" value="${esc(d.custMail)}" placeholder="예: name@company.com" inputmode="email"></div>
     <div class="f"><label for="wzTitle">CS 건 제목 <span class="req">*</span></label><input type="text" id="wzTitle" value="${esc(d.title)}" placeholder="예: 트레이 공급부 개조 요청"></div>
     <div class="f"><label for="wzEquip">대상 설비</label><input type="text" id="wzEquip" value="${esc(d.equip)}" placeholder="예: 2호기 트레이 공급부"></div>
     <div class="f"><label for="wzDesc">요청 내용과 배경</label><textarea id="wzDesc" placeholder="고객사가 무엇을 왜 요청했는지 적어 주세요">${esc(d.desc)}</textarea></div>
@@ -1822,33 +1875,75 @@ function renderWiz(){
     ${pickerHtml(d.bu,d.assignees,'wizTogglePick')}`;
   }
 }
-// 이미 등록된 프로젝트 목록 (프로젝트마다 가장 최근 건)
-function pjtIndex(){
-  const m=new Map();
-  csList.forEach(c=>{if(!c.pjt)return;const p=m.get(c.pjt);if(!p||(c.regDate||'')>(p.regDate||''))m.set(c.pjt,c);});
-  return [...m.values()].sort((a,b)=>(a.regDate||'')>(b.regDate||'')?-1:(a.regDate||'')<(b.regDate||'')?1:0);
+// 이 프로젝트로 등록된 가장 최근 CS 건 (고객사·담당자를 미리 채우는 데 쓴다)
+function lastCsOf(name,no){
+  return csList.filter(c=>c.pjt===name||(no&&c.pjtNo===no)).sort((a,b)=>(a.regDate||'')>(b.regDate||'')?-1:1)[0];
+}
+function pjtStateHtml(){
+  const d=wiz.data;
+  if(d.pjtNo&&wiz.picked===d.pjt)return `<div class="pjt-state">프로젝트 번호 ${esc(d.pjtNo)}</div>`;
+  if(d.pjtManual)return `<div class="pjt-state manual">직접 입력한 프로젝트입니다. 코드는 나중에 개요 수정에서 넣을 수 있습니다.</div>`;
+  return '';
 }
 let sugList=[];
+function wizTyped(){
+  const d=wiz.data,v=$('wzPjt').value.trim();
+  if(v!==wiz.picked){d.pjtNo='';wiz.picked='';undoPrefill();}
+  if(d.pjtManual&&v!==d.pjt)d.pjtManual=false;
+  $('wzPjtState').innerHTML='';
+  wizSug();
+}
 function wizSug(){
   const box=$('wzSug');if(!box)return;
-  const q=$('wzPjt').value.trim().toLowerCase();
-  sugList=pjtIndex().filter(c=>!q||(c.pjt+' '+(c.customer||'')).toLowerCase().includes(q)).slice(0,5);
-  box.innerHTML=sugList.map((c,i)=>`<button type="button" onmousedown="event.preventDefault();wizPick(${i})"><b>${esc(c.pjt)}</b><span>${esc([c.customer,BUS[buOf(c)].label].filter(Boolean).join(', '))}</span></button>`).join('');
+  const raw=$('wzPjt').value.trim(),q=raw.toLowerCase();
+  // 목록을 받아오지 못했을 때는 이미 등록된 CS 건의 프로젝트로 대신한다
+  const src=PROJECTS.length?PROJECTS:[...new Map(csList.filter(c=>c.pjt).map(c=>[c.pjt,{no:c.pjtNo||'',name:c.pjt}])).values()];
+  sugList=src.filter(x=>!q||(x.name+' '+x.no).toLowerCase().includes(q)).slice(0,8);
+  box.innerHTML=sugList.map((x,i)=>{const n=csList.filter(c=>c.pjt===x.name).length;return `<button type="button" onmousedown="event.preventDefault();wizPick(${i})"><b>${esc(x.name)}</b><span>${esc([x.no,n?`이전 CS ${n}건`:''].filter(Boolean).join(', '))}</span></button>`;}).join('')
+    +(raw&&!sugList.some(x=>x.name===raw)?`<button type="button" class="manual" onmousedown="event.preventDefault();wizManual()"><b>직접 입력: 「${esc(raw)}」</b><span>목록에 없는 프로젝트일 때 누릅니다</span></button>`:'');
 }
-function wizPick(i){
-  const src=sugList[i];if(!src)return;
-  wizCollect();
-  const d=wiz.data,bu=buOf(src),buChanged=d.bu!==bu;
-  d.pjt=src.pjt;if(src.customer)d.customer=src.customer;
+// 앞서 다른 프로젝트를 골라 자동으로 채운 값을 되돌린다 (사용자가 직접 고친 칸은 그대로 둔다)
+const PF_INPUT={customer:'wzCust',custName:'wzCN',custTel:'wzCT',custMail:'wzCM'};
+function undoPrefill(){
+  const d=wiz.data;
+  Object.keys(wiz.pf||{}).forEach(k=>{
+    const el=$(PF_INPUT[k]),cur=el?el.value.trim():d[k];
+    if(cur===wiz.pf[k]){d[k]='';if(el)el.value='';}
+  });
+  wiz.pf={};
+  if(wiz.prefill){wiz.prefill='';if(d.bu)rolesOf(d.bu).forEach(r=>d.assignees[r]=[]);}
+}
+function wizFill(name,no){
+  const d=wiz.data,src=lastCsOf(name,no);
+  undoPrefill();
+  if(!src)return false;
+  const bu=buOf(src),buChanged=d.bu!==bu;
+  ['customer','custName','custTel','custMail'].forEach(k=>{if(src[k]&&!d[k]){d[k]=src[k];wiz.pf[k]=src[k];}});
   d.bu=bu;d.assignees={};
   rolesOf(bu).forEach(r=>{
     const mem=orgFlat.length?new Set(roleMembers(bu,r).map(m=>m.name)):null;
     d.assignees[r]=(((src.assignees||{})[r])||[]).filter(n=>!mem||mem.has(n));
   });
   if(buChanged&&d.type)d.tasks=tmplTasks(bu,d.type);
-  wiz.prefill=src.pjt;
-  renderWiz();$('wzTitle').focus();
-  toast('고객사, 사업부, 지난번 담당자를 채웠습니다');
+  wiz.prefill=name;
+  return true;
+}
+function wizPick(i){
+  const x=sugList[i];if(!x)return;
+  wizCollect();
+  const d=wiz.data;
+  d.pjt=x.name;d.pjtNo=x.no;d.pjtManual=!x.no&&!PROJECTS.length;wiz.picked=x.name;
+  const filled=wizFill(x.name,x.no);
+  renderWiz();$(d.customer?'wzTitle':'wzCust').focus();
+  toast(filled?'이전 건의 고객사, 담당자 정보를 채웠습니다':'프로젝트를 선택했습니다');
+}
+function wizManual(){
+  wizCollect();
+  const d=wiz.data;
+  d.pjtNo='';d.pjtManual=true;wiz.picked='';
+  const filled=wizFill(d.pjt,'');
+  renderWiz();$(d.customer?'wzTitle':'wzCust').focus();
+  toast(filled?'이전 건의 고객사, 담당자 정보를 채웠습니다':'직접 입력한 프로젝트로 등록합니다');
 }
 function finishWiz(){
   const d=wiz.data,has=hasAnyAssignee(d);
