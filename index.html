@@ -408,7 +408,7 @@ body{font-feature-settings:'tnum' 1}
 .phead .btn-new{background:var(--deep);color:#fff;border-radius:6px;padding:9px 16px;font-size:14px;font-weight:600;width:auto;flex-shrink:0}
 .phead .btn-new:hover{background:var(--deep2);transform:none}
 .hamb{display:none;width:38px;height:38px;border:1px solid var(--line2);border-radius:6px;background:#fff;align-items:center;justify-content:center;color:var(--ink);flex-shrink:0}
-.wrap{max-width:1320px;width:100%;margin:0;padding:22px 28px 80px}
+.wrap{max-width:1760px;width:100%;margin:0;padding:22px 28px 80px}
 @media(max-width:900px){
   .side{transform:translateX(-100%);transition:transform .2s ease}
   .side.open{transform:none}
@@ -482,7 +482,10 @@ body{font-feature-settings:'tnum' 1}
 .kpi b{display:block;font-size:28px;font-weight:600;letter-spacing:-.8px;line-height:1.2;margin-top:4px;color:var(--ink)}
 .kpi.warn b{color:#a8760a}.kpi.bad b{color:var(--danger)}.kpi.zero b{color:var(--faint)}
 .dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-bottom:18px;align-items:start}
-@media(max-width:1000px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1200px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.panel .tbl .ti{min-width:130px}
+@media(max-width:1240px){.tbl .hd1{display:none}}
+@media(max-width:1060px){.tbl .hd2{display:none}}
 .panel-h p{font-size:12px;color:var(--sub);margin-left:auto;text-align:right}
 .relay-bu{font-size:12px;font-weight:600;color:var(--sub);padding:12px 0 4px}
 .relay{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;align-items:center;gap:12px;width:100%;background:none;border:none;padding:7px 0;text-align:left;font-size:14px;color:var(--ink)}
@@ -519,11 +522,22 @@ body{font-feature-settings:'tnum' 1}
 .tbl td.none{text-align:center;padding:44px 20px;color:var(--sub)}
 .tbl td.none b{display:block;font-size:16px;font-weight:600;color:var(--ink);margin-bottom:4px}
 .tbl .stchip{white-space:nowrap}
-@media(max-width:1400px){.tblwrap.lst .tbl th,.tblwrap.lst .tbl td{padding-left:8px;padding-right:8px}.tblwrap.lst .pipe{min-width:76px}}
+/* 목록 표: 화면 폭에 맞춰 줄바꿈하고, 좁아지면 덜 중요한 열부터 숨겨 가로 스크롤이 생기지 않게 한다 */
+.tblwrap.lst .tbl{table-layout:auto}
+.tblwrap.lst .tbl td.wr{overflow-wrap:anywhere;min-width:120px}
+.tblwrap.lst .tbl td[data-c="title"]{min-width:150px;overflow-wrap:anywhere}
+.tblwrap.lst .tbl td[data-c="next"]{min-width:130px}
+.tblwrap.lst .tbl td[data-c="who"]{min-width:64px}
+.tblwrap.lst .tbl .tags{max-width:170px}
+@media(max-width:1640px){.tblwrap.lst .tbl th,.tblwrap.lst .tbl td{padding-left:8px;padding-right:8px}.tblwrap.lst .pipe{min-width:76px}}
+@media(max-width:1500px){.tblwrap.lst .c-days,.tblwrap.lst td[data-c="days"]{display:none}}
+@media(max-width:1340px){.tblwrap.lst .c-reg,.tblwrap.lst td[data-c="reg"]{display:none}}
+@media(max-width:1160px){.tblwrap.lst .c-prog,.tblwrap.lst td[data-c="prog"]{display:none}}
+@media(max-width:1020px){.tblwrap.lst .c-who,.tblwrap.lst td[data-c="who"]{display:none}}
 .lst-bar{display:flex;align-items:center;gap:10px;margin:-8px 0 12px;font-size:12px;color:var(--sub)}
 .lst-bar .sp{flex:1}
 .lst-cards{display:none}
-@media(max-width:900px){.tblwrap.lst{display:none}.lst-cards{display:grid;gap:10px}}
+@media(max-width:960px){.tblwrap.lst{display:none}.lst-cards{display:grid;gap:10px}}
 .cs .cs-no{font-size:12px;color:var(--sub);margin-bottom:3px}
 
 /* 피드백 */
@@ -660,7 +674,7 @@ body{font-feature-settings:'tnum' 1}
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261215-175450';
+const APP_VERSION='20261215-180413';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
@@ -980,6 +994,7 @@ async function boot(){
   renderLogin();
 }
 async function enterApp(u){
+  if(String(u.empNo)===SUPER_EMP)u.rank='개발자'; // 이 앱을 만든 사람은 직급 대신 '개발자'로 표시
   currentUser=u;
   $('loginPage').style.display='none';
   $('app').style.display='block';
@@ -1544,11 +1559,11 @@ function dashHtml(){
   // 확인이 필요한 건
   const att=csList.filter(c=>c.status!=='완료'&&(isLate(c)||stallDays(c)||openIssues(c)))
     .sort((a,b)=>(isLate(b)-isLate(a))||(openIssues(b)-openIssues(a))||(stallDays(b)-stallDays(a)));
-  h+=`<div class="panel" style="margin-bottom:18px"><div class="panel-h"><b>확인이 필요한 건</b><span class="mini">${att.length}건</span></div><div class="tblwrap" style="border:none;border-radius:0"><table class="tbl"><thead><tr><th>번호</th><th>프로젝트와 CS 건</th><th>다음 업무</th><th>담당</th><th>진행</th><th>사유</th></tr></thead><tbody>`;
+  h+=`<div class="panel" style="margin-bottom:18px"><div class="panel-h"><b>확인이 필요한 건</b><span class="mini">${att.length}건</span></div><div class="tblwrap" style="border:none;border-radius:0"><table class="tbl"><thead><tr><th>번호</th><th>프로젝트와 CS 건</th><th>다음 업무</th><th class="hd2">담당</th><th class="hd1">진행</th><th>사유</th></tr></thead><tbody>`;
   if(!att.length)h+=`<tr><td colspan="6" class="none"><b>확인이 필요한 건이 없습니다</b>기한을 넘겼거나, 정체됐거나, 이슈가 열려 있는 건이 여기에 모입니다.</td></tr>`;
   att.slice(0,12).forEach(c=>{
     const n=nextOf(c);
-    h+=`<tr class="go" tabindex="0" onclick="openCs('${c.id}')" onkeydown="if(event.key==='Enter')openCs('${c.id}')"><td class="no">${esc(c.no||'')}</td><td class="ti">${esc(c.title)}<small>${esc(c.pjt)}</small></td><td>${c.status==='보류'?'<span style="color:var(--sub)">보류 중</span>':n?`${esc(n.label)} <span class="rdot rc-${esc(taskRole(c,n))}">${esc(n.dept)}</span>`:''}</td><td class="nw">${esc(whoNext(c).join(', ')||'미지정')}</td><td>${pipeHtml(c)}</td><td><div class="tags">${tagsHtml(c)}</div></td></tr>`;
+    h+=`<tr class="go" tabindex="0" onclick="openCs('${c.id}')" onkeydown="if(event.key==='Enter')openCs('${c.id}')"><td class="no">${esc(c.no||'')}</td><td class="ti">${esc(c.title)}<small>${esc(c.pjt)}</small></td><td>${c.status==='보류'?'<span style="color:var(--sub)">보류 중</span>':n?`${esc(n.label)} <span class="rdot rc-${esc(taskRole(c,n))}">${esc(n.dept)}</span>`:''}</td><td class="hd2">${esc(whoNext(c).join(', ')||'미지정')}</td><td class="hd1">${pipeHtml(c)}</td><td><div class="tags">${tagsHtml(c)}</div></td></tr>`;
   });
   h+=`</tbody></table></div></div>`;
   // 최근 진행
@@ -1620,17 +1635,17 @@ function renderBoard(doneMode){
   const filtered=filterBu!=='전체'||filterType!=='전체'||filterIssue||filterMine||searchQ||(!doneMode&&(filterHold||filterStall||filterLate||filterRole));
   const none=`<b>${filtered?'조건에 맞는 CS 건이 없습니다':doneMode?'완료된 CS 건이 아직 없습니다':'등록된 CS 건이 없습니다'}</b>${filtered?'필터나 검색어를 바꿔 보세요.':doneMode?'모든 업무가 끝난 건이 이곳에 보관됩니다.':'고객사 요청을 받으면 가장 먼저 여기에 등록해 주세요.'}`;
   const cols=COLS.filter(x=>!(doneMode&&['next','who'].includes(x[0])));
-  h+=`<div class="tblwrap lst"><table class="tbl"><thead><tr>${cols.map(x=>`<th ${sortKey===x[0]?`aria-sort="${sortDir>0?'ascending':'descending'}"`:''}><button class="${sortKey===x[0]?'on':''}" onclick="setSort('${x[0]}')">${x[1]}${sortKey===x[0]?(sortDir>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>`;
+  h+=`<div class="tblwrap lst"><table class="tbl"><thead><tr>${cols.map(x=>`<th class="c-${x[0]}" ${sortKey===x[0]?`aria-sort="${sortDir>0?'ascending':'descending'}"`:''}><button class="${sortKey===x[0]?'on':''}" onclick="setSort('${x[0]}')">${x[1]}${sortKey===x[0]?(sortDir>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>`;
   if(!list.length)h+=`<tr><td colspan="${cols.length}" class="none">${none}${(!filtered&&!doneMode)?'<div style="margin-top:14px"><button class="btn pri" onclick="openNew()">첫 CS 건 등록하기</button></div>':''}</td></tr>`;
   list.forEach(c=>{
     const n=nextOf(c);
-    const cell={no:`<td class="no">${esc(c.no||'')}</td>`,pjt:`<td class="nw">${esc(c.pjt)}${c.pjtManual&&!c.pjtNo?' <span class="tag stall">코드 미등록</span>':''}<div class="sub">${esc([BUS[buOf(c)].label,c.customer].filter(Boolean).join(', '))}</div></td>`,
+    const cell={no:`<td class="no">${esc(c.no||'')}</td>`,pjt:`<td class="wr">${esc(c.pjt)}${c.pjtManual&&!c.pjtNo?' <span class="tag stall">코드 미등록</span>':''}<div class="sub">${esc([BUS[buOf(c)].label,c.customer].filter(Boolean).join(', '))}</div></td>`,
       title:`<td class="ti">${esc(c.title)}<small>${esc(c.type)}</small></td>`,status:`<td class="st-${esc(c.status)}"><div class="tags"><span class="stchip">${esc(c.status)}</span>${tagsHtml(c)}</div></td>`,
-      next:`<td>${c.status==='보류'?`<span style="color:var(--sub)">${esc(c.holdReason||'보류 중')}</span>`:n?`<span class="nw">${esc(n.label)}</span><div><span class="rdot rc-${esc(taskRole(c,n))}">${esc(n.dept)}</span></div>`:''}</td>`,
-      who:`<td class="nw">${esc(whoNext(c).join(', ')||(n?'미지정':''))}</td>`,reg:`<td class="nw">${esc(c.regDate||'')}</td>`,
+      next:`<td>${c.status==='보류'?`<span style="color:var(--sub)">${esc(c.holdReason||'보류 중')}</span>`:n?`<span>${esc(n.label)}</span><div><span class="rdot rc-${esc(taskRole(c,n))}">${esc(n.dept)}</span></div>`:''}</td>`,
+      who:`<td>${esc(whoNext(c).join(', ')||(n?'미지정':''))}</td>`,reg:`<td class="nw">${esc(c.regDate||'')}</td>`,
       due:`<td class="nw" ${isLate(c)?'style="color:var(--danger);font-weight:500"':''}>${esc(doneMode?(c.doneDate||''):(c.due||''))}</td>`,
       days:`<td class="nw">${elapsed(c)}일</td>`,prog:`<td>${pipeHtml(c)}</td>`};
-    h+=`<tr class="go" tabindex="0" onclick="openCs('${c.id}')" onkeydown="if(event.key==='Enter')openCs('${c.id}')">${cols.map(x=>cell[x[0]]).join('')}</tr>`;
+    h+=`<tr class="go" tabindex="0" onclick="openCs('${c.id}')" onkeydown="if(event.key==='Enter')openCs('${c.id}')">${cols.map(x=>cell[x[0]].replace('<td','<td data-c="'+x[0]+'"')).join('')}</tr>`;
   });
   h+=`</tbody></table></div><div class="lst-cards">${list.length?list.map(csCard).join(''):`<div class="empty">${none.replace('</b>','</b><p>')}</p></div>`}</div>`;
   return doneMode?h.replace('>목표일<','>완료일<'):h;
