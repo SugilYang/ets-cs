@@ -580,7 +580,7 @@ body{font-feature-settings:'tnum' 1}
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261215-110225';
+const APP_VERSION='20261215-111249';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
@@ -952,8 +952,8 @@ function canCheck(cs,t){
   return role==='기타'?isParticipant(cs):myRoles(cs).includes(role);
 }
 
-/* ─── 진행 멈춤 · 내 할 일 · 재촉 ─── */
-const STALL_DAYS=3; // 주말 제외 이 일수만큼 진행이 없으면 '멈춤'
+/* ─── 진행 정체 · 내 할 일 · 처리 요청 ─── */
+const STALL_DAYS=3; // 주말 제외 이 일수만큼 진행이 없으면 '정체'
 const isOpen=c=>c.status==='접수'||c.status==='진행중';
 function touch(c){c.lastAct=today();}
 function lastActOf(c){
@@ -1003,7 +1003,7 @@ function todoHtml(){
     return `<div class="td rc-${esc(taskRole(c,x.t))} ${x.ready?'':'wait'}">
       <div class="ck" onclick="toggleTask('${c.id}',${x.i})" role="checkbox" aria-checked="false" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTask('${c.id}',${x.i})}" title="완료 체크" aria-label="${esc(x.t.label)} 완료 체크"></div>
       <button class="td-m" onclick="openCs('${c.id}')"><span class="td-l">${esc(x.t.label)}</span><span class="td-s">${esc(c.pjt)} · ${esc(c.title)}</span></button>
-      <div class="td-tags">${x.ready?'':'<span class="tag">앞 업무 대기</span>'}${sd?`<span class="tag stall">${sd}일째 내 차례</span>`:''}${c.due?`<span class="tag ${late?'late':''}">목표 ${esc(c.due.slice(5))}${late?' 지남':''}</span>`:''}</div>
+      <div class="td-tags">${x.ready?'':'<span class="tag">앞 업무 대기</span>'}${sd?`<span class="tag stall">${sd}일째 내 차례</span>`:''}${c.due?`<span class="tag ${late?'late':''}">목표 ${esc(c.due.slice(5))}${late?' 초과':''}</span>`:''}</div>
     </div>`;
   };
   h+=rd.map(row).join('');
@@ -1014,7 +1014,7 @@ function todoHtml(){
   return h+`</section>`;
 }
 const BELL='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
-// 재촉 대상: 다음 업무 역할의 담당자 (나 자신 제외)
+// 처리 요청 대상: 다음 업무 역할의 담당자 (나 자신 제외)
 function nudgeTargets(c){
   if(!isOpen(c))return null;
   const t=c.tasks.find(x=>!x.done);if(!t)return null;
@@ -1025,17 +1025,17 @@ const nudgeWho=names=>names.length>2?`${names[0]} 외 ${names.length-1}명`:name
 function nudgeBtn(c){
   if(!(isAdmin||isParticipant(c)))return '';
   const n=nudgeTargets(c);if(!n)return '';
-  if((c.nudge||{}).d===today())return `<span class="nudged">오늘 재촉 알림을 보냈습니다</span>`;
-  return `<button class="btn sm nudge" onclick="event.stopPropagation();nudge('${c.id}')">${BELL}${esc(nudgeWho(n.names))} 님에게 재촉하기</button>`;
+  if((c.nudge||{}).d===today())return `<span class="nudged">오늘 처리 요청을 보냈습니다</span>`;
+  return `<button class="btn sm nudge" onclick="event.stopPropagation();nudge('${c.id}')">${BELL}${esc(nudgeWho(n.names))} 님에게 처리 요청</button>`;
 }
 function nudge(id){
   const c=findCs(id);if(!c)return;
   const n=nudgeTargets(c);if(!n)return;
-  if((c.nudge||{}).d===today()){toast('이 건은 오늘 이미 재촉했습니다. 내일 다시 보낼 수 있습니다');return;}
+  if((c.nudge||{}).d===today()){toast('이 건은 오늘 이미 처리 요청을 보냈습니다. 내일 다시 보낼 수 있습니다');return;}
   c.nudge={d:today(),by:userLabel(currentUser)};
-  pushHist(c,`재촉 알림: ${n.names.join(', ')} (「${n.t.label}」)`,userLabel(currentUser),'nudge');
+  pushHist(c,`처리 요청: ${n.names.join(', ')} (「${n.t.label}」)`,userLabel(currentUser),'nudge');
   saveCs(c);sendNotify(c,'nudge',n.t.label,n.names);render();
-  toast(`${nudgeWho(n.names)} 님에게 알림을 보냈습니다`);
+  toast(`${nudgeWho(n.names)} 님에게 처리 요청을 보냈습니다`);
 }
 
 /* ─── 알림 ─── */
@@ -1052,7 +1052,7 @@ function sendNotify(cs,kind,extra,toOnly,note){
     hold:['⏸ [CS] '+cs.title+' — 보류',`[CS] ${head} 건이 보류되었습니다. 사유: ${extra}`,'이 CS 건이 보류되었습니다'],
     resume:['▶ [CS] '+cs.title+' — 재개',`[CS] ${head} 건이 다시 진행됩니다. (처리 ${who})`,'보류되었던 CS 건이 다시 진행됩니다'],
     issue:['⚠ [CS] '+cs.title+' — 이슈 등록',`[CS] ${head}: 이슈가 등록되었습니다 (등록 ${who}) — ${extra}`,'이슈가 등록되었습니다'],
-    nudge:['🔔 [CS] '+cs.title+' — 확인 요청: '+extra,`[CS] ${head}: 「${extra}」 차례입니다. ${who} 님이 확인을 요청했습니다.`,'내 차례인 업무의 확인 요청이 왔습니다'],
+    nudge:['🔔 [CS] '+cs.title+' — 처리 요청: '+extra,`[CS] ${head}: 「${extra}」 차례입니다. ${who} 님이 처리를 요청했습니다.`,'내 차례인 업무의 처리 요청이 왔습니다'],
   }[kind];
   postBackend({action:'notify',to:to.join(','),title:M[0],push:M[1],mailHtml:buildMail(cs,M[2],extra,link,kind,note),senderEmpNo:currentUser.empNo||''}).catch(()=>{});
 }
@@ -1073,7 +1073,7 @@ function buildMail(cs,lead,extra,link,kind,note){
       ${note?row('처리 내용',esc(note).replace(/\n/g,'<br>')):''}
       ${row('진행','총 '+cs.tasks.length+'건 중 '+doneN+'건 완료')}
       ${next?row('다음 업무',esc(next.label)+' <span style="font-size:11px;color:#64736e;">['+esc(next.dept)+']</span>'):''}
-      ${row(lead.includes('확인 요청')?'요청자':'처리자',esc(userLabel(currentUser)))}
+      ${row(lead.includes('처리 요청')?'요청자':'처리자',esc(userLabel(currentUser)))}
     </table>
     <a href="${link}" style="display:block;background:#009381;border-radius:10px;margin-top:18px;text-align:center;padding:13px 0;color:#ffffff;font-size:14px;font-weight:bold;text-decoration:none;">CS 건 확인하러 가기</a>
     <div style="font-size:10.5px;color:#98a5a1;margin-top:14px;line-height:1.7;">ETS CS 트래커에서 자동 발송된 메일입니다. 담당자와 해당 조직의 리더에게 함께 발송됩니다.</div>
@@ -1153,7 +1153,7 @@ const elapsed=c=>dayDiff(c.regDate||today(),c.status==='완료'?(c.doneDate||tod
 const whoNext=c=>{const n=nextOf(c);return n?(((c.assignees||{})[taskRole(c,n)])||[]):[];};
 function tagsHtml(c){
   const sd=stallDays(c),oi=openIssues(c);
-  return (isLate(c)?`<span class="tag late">${dayDiff(c.due,today())}일 지남</span>`:'')+(sd?`<span class="tag stall">${sd}일째 멈춤</span>`:'')+(oi?`<span class="tag late">이슈 ${oi}건</span>`:'');
+  return (isLate(c)?`<span class="tag late">${dayDiff(c.due,today())}일 초과</span>`:'')+(sd?`<span class="tag stall">${sd}일째 정체</span>`:'')+(oi?`<span class="tag late">이슈 ${oi}건</span>`:'');
 }
 function resetFilters(){filterType='전체';filterHold=filterMine=filterStall=filterLate=filterIssue=false;filterRole='';searchQ='';filterBu='전체';}
 function goList(f){resetFilters();if(f){if(f.stall)filterStall=true;if(f.late)filterLate=true;if(f.issue)filterIssue=true;if(f.hold)filterHold=true;if(f.role)filterRole=f.role;if(f.bu)filterBu=f.bu;if(f.type)filterType=f.type;}switchTab(f&&f.done?'done':'board');}
@@ -1167,7 +1167,7 @@ function dashHtml(){
   const k=(lb,n,cls,fn)=>`<button class="kpi ${n?cls:'zero'}" onclick="${fn}"><span>${lb}</span><b>${n}</b></button>`;
   let h=`<div class="kpis">
     ${k('진행 중',open.length,'',"goList()")}${k('내 차례 업무',mine,'',"switchTab('todo')")}
-    ${k('멈춘 건',stall,'warn',"goList({stall:1})")}${k('목표일 지남',late,'bad',"goList({late:1})")}
+    ${k('정체 건',stall,'warn',"goList({stall:1})")}${k('기한 초과',late,'bad',"goList({late:1})")}
     ${k('미해결 이슈',iss,'bad',"goList({issue:1})")}${k('보류',hold.length,'warn',"goList({hold:1})")}
     ${k('이번 달 완료',doneM,'',"goList({done:1})")}${k('누적 완료',done.length,'',"goList({done:1})")}</div>`;
   // 지금 누구 차례인가
@@ -1191,7 +1191,7 @@ function dashHtml(){
   const att=csList.filter(c=>c.status!=='완료'&&(isLate(c)||stallDays(c)||openIssues(c)))
     .sort((a,b)=>(isLate(b)-isLate(a))||(openIssues(b)-openIssues(a))||(stallDays(b)-stallDays(a)));
   h+=`<div class="panel" style="margin-bottom:18px"><div class="panel-h"><b>확인이 필요한 건</b><span class="mini">${att.length}건</span></div><div class="tblwrap" style="border:none;border-radius:0"><table class="tbl"><thead><tr><th>번호</th><th>프로젝트와 CS 건</th><th>다음 업무</th><th>담당</th><th>진행</th><th>사유</th></tr></thead><tbody>`;
-  if(!att.length)h+=`<tr><td colspan="6" class="none"><b>확인이 필요한 건이 없습니다</b>목표일이 지났거나, 멈췄거나, 이슈가 열려 있는 건이 여기에 모입니다.</td></tr>`;
+  if(!att.length)h+=`<tr><td colspan="6" class="none"><b>확인이 필요한 건이 없습니다</b>기한을 넘겼거나, 정체됐거나, 이슈가 열려 있는 건이 여기에 모입니다.</td></tr>`;
   att.slice(0,12).forEach(c=>{
     const n=nextOf(c);
     h+=`<tr class="go" tabindex="0" onclick="openCs('${c.id}')" onkeydown="if(event.key==='Enter')openCs('${c.id}')"><td class="no">${esc(c.no||'')}</td><td class="ti">${esc(c.title)}<small>${esc(c.pjt)}</small></td><td>${c.status==='보류'?'<span style="color:var(--sub)">보류 중</span>':n?`${esc(n.label)} <span class="rdot rc-${esc(taskRole(c,n))}">${esc(n.dept)}</span>`:''}</td><td class="nw">${esc(whoNext(c).join(', ')||'미지정')}</td><td>${pipeHtml(c)}</td><td><div class="tags">${tagsHtml(c)}</div></td></tr>`;
@@ -1237,7 +1237,7 @@ function csCard(c){
   const sd=stallDays(c),nb=nudgeBtn(c);
   return `<div class="cs st-${esc(c.status)}" role="button" tabindex="0" onclick="openCs('${c.id}')" onkeydown="if(event.key==='Enter'&&event.target===this)openCs('${c.id}')">
     <div class="cs-no">${esc(c.no||'')} · ${esc(c.pjt)}</div>
-    <div class="cs-top"><div class="cs-title">${esc(c.title)}</div>${sd?`<span class="tag stall">${sd}일째 멈춤</span>`:''}<span class="stchip">${esc(c.status)}</span></div>
+    <div class="cs-top"><div class="cs-title">${esc(c.title)}</div>${sd?`<span class="tag stall">${sd}일째 정체</span>`:''}<span class="stchip">${esc(c.status)}</span></div>
     <span class="tychip">${esc(c.type)}</span>
     ${pipeHtml(c)}
     <div class="next">${c.status==='보류'?`<span class="lb">보류 사유</span><span class="tx">${esc(c.holdReason||'')}</span>`
@@ -1245,7 +1245,7 @@ function csCard(c){
       :`<span class="lb">완료</span><span class="tx">${esc(c.doneDate||'')}</span>`}</div>
     <div class="cs-foot">${roles.map(r=>`<span class="pp rc-${esc(r)}">${esc(((c.assignees||{})[r]||[]).join(', '))}</span>`).join('')||'<span class="pp rc-기타">담당 미지정</span>'}
       ${openIssues(c)?`<span class="tag late">이슈 ${openIssues(c)}건</span>`:''}
-      ${c.due?`<span class="due ${late?'late':''}">목표 ${esc(c.due.slice(5))}${late?' 지남':''}</span>`:''}</div>
+      ${c.due?`<span class="due ${late?'late':''}">목표 ${esc(c.due.slice(5))}${late?' 초과':''}</span>`:''}</div>
     ${nb?`<div class="cs-nudge">${nb}</div>`:''}
   </div>`;
 }
@@ -1258,7 +1258,7 @@ function renderBoard(doneMode){
   </div>
   <div class="filters" style="margin-top:-12px">
     ${['전체',...CS_TYPES].map(t=>chip(filterType===t,`setF('type','${t}')`,t==='전체'?'모든 유형':t)).join('')}
-    ${doneMode?'':chip(filterHold,"setF('hold')",'보류만')+chip(filterStall,"setF('stall')",'멈춘 건만')+chip(filterLate,"setF('late')",'목표일 지남')}
+    ${doneMode?'':chip(filterHold,"setF('hold')",'보류만')+chip(filterStall,"setF('stall')",'정체 건만')+chip(filterLate,"setF('late')",'기한 초과')}
     ${chip(filterIssue,"setF('issue')",'이슈 있음')}${chip(filterMine,"setF('mine')",'내 담당만')}
     ${filterRole&&!doneMode?`<button class="chip on" onclick="setF('role','')">다음 차례: ${esc(filterRole)} ×</button>`:''}
   </div>
@@ -1372,15 +1372,16 @@ function helpHtml(){
     <li>진행 중 문제가 생기면 건 화면의 <b>이슈 등록</b>으로 남깁니다. 조치 내용을 적고 해결로 닫습니다.</li>
     <li>마지막 업무를 체크할 때 <b>결과 요약</b>을 함께 적습니다. 완료된 건은 완료 보관함으로 옮겨집니다.</li>
     <li>고객사 사정으로 멈춰야 하면 <b>보류 처리</b>를 하고 사유를 적습니다.</li></ul></section>
-  <section><h2>진행이 막혔을 때</h2><ul>
-    <li>다음 차례인 담당자가 움직이지 않으면 <b>재촉하기</b>를 누릅니다. 그 담당자에게만 알림이 가고, 같은 건은 하루 한 번 보낼 수 있습니다.</li>
-    <li>주말을 빼고 3일 넘게 체크가 없으면 <b>멈춘 건</b>으로 표시됩니다.</li></ul></section>
+  <section><h2>진행이 늦어질 때</h2><ul>
+    <li>다음 차례인 담당자의 처리가 늦어지면 <b>처리 요청</b>을 누릅니다. 그 담당자에게만 알림이 가고, 같은 건은 하루 한 번 보낼 수 있습니다.</li>
+    <li>주말을 빼고 3일 넘게 체크가 없으면 <b>정체 건</b>으로 표시됩니다.</li></ul></section>
   <section><h2>전체 현황 보기</h2><ul>
-    <li><b>대시보드</b>: 진행 중, 멈춘 건, 목표일 지난 건, 미해결 이슈를 숫자로 보여줍니다. 숫자를 누르면 해당 건만 모아 봅니다.</li>
+    <li><b>대시보드</b>: 진행 중, 정체 건, 기한 초과, 미해결 이슈를 숫자로 보여줍니다. 숫자를 누르면 해당 건만 모아 봅니다.</li>
     <li><b>CS 건 목록</b>: 표의 제목 줄을 누르면 정렬됩니다. <b>엑셀로 내려받기</b>로 지금 보이는 목록을 파일로 받습니다.</li></ul></section>
   <section><h2>자주 묻는 질문</h2><dl>
     <dt>알림은 누가 받나요?</dt><dd>그 건의 담당자, 등록한 사람, 담당자가 속한 조직의 리더(BM, TM)가 받습니다.</dd>
     <dt>담당자를 바꾸려면?</dt><dd>건 화면의 담당 변경을 누릅니다.</dd>
+    <dt>사업부나 프로젝트를 잘못 골라 등록했어요.</dt><dd>건 화면의 <b>개요 수정</b>에서 사업부와 프로젝트명을 고칠 수 있습니다. 사업부를 바꾸면 담당자를 다시 지정합니다. 아예 지우려면 등록한 사람이나 관리자가 <b>건 삭제</b>를 누릅니다.</dd>
     <dt>다른 사람이 바꾼 내용이 안 보여요.</dt><dd>1분마다 자동으로 새 내용을 받아옵니다. 급하면 새로고침을 눌러 주세요.</dd>
     <dt>불편한 점은 어디에 말하나요?</dt><dd>왼쪽 <b>피드백</b>에 남겨 주세요. 답글과 처리 상태를 그곳에서 확인할 수 있습니다.</dd></dl></section>
   </div>`;
@@ -1414,7 +1415,7 @@ function renderDetail(id){
   let h=`<button class="back" onclick="closeCs()">← 목록으로 돌아가기</button>
   <div class="dhead st-${esc(c.status)}">
     <div class="dh-path">${c.no?esc(c.no)+' · ':''}${esc(BUS[bu].label)} · ${esc(c.pjt)}${c.customer?' · '+esc(c.customer):''}</div>
-    <div class="dh-r1"><h2>${esc(c.title)}</h2>${stallDays(c)?`<span class="tag stall">${stallDays(c)}일째 멈춤</span>`:''}<span class="stchip">${esc(c.status)}</span></div>
+    <div class="dh-r1"><h2>${esc(c.title)}</h2>${stallDays(c)?`<span class="tag stall">${stallDays(c)}일째 정체</span>`:''}<span class="stchip">${esc(c.status)}</span></div>
     <span class="tychip">${esc(c.type)}</span>
     ${c.status==='보류'&&c.holdReason?`<div class="dh-hold"><b>보류 사유</b> ${esc(c.holdReason)}</div>`:''}
     <div class="dh-pipe">${pipeHtml(c)}</div>
@@ -1429,7 +1430,7 @@ function renderDetail(id){
       ${c.status==='보류'?`<button class="btn pri" onclick="resumeCs('${c.id}')">다시 진행하기</button>`
         :c.status!=='완료'?`<button class="btn warn" onclick="openHold('${c.id}')">보류 처리</button>`
         :`<button class="btn" onclick="reopenCs('${c.id}')">완료 취소</button>`}
-      ${isAdmin?`<button class="btn dangr" onclick="delCs('${c.id}')">건 삭제</button>`:''}
+      ${canDel(c)?`<button class="btn dangr" onclick="delCs('${c.id}')">건 삭제</button>`:''}
     </div>
   </div>
   ${overviewHtml(c)}
@@ -1530,6 +1531,7 @@ function askForm(o){
   $('txBody').innerHTML=(o.note?`<p class="tx-note">${esc(o.note)}</p>`:'')+o.fields.map(f=>{
     const id='tx_'+f.id,lb=`<label for="${id}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>`;
     if(f.type==='check')return `<label class="tx-ck"><input type="checkbox" id="${id}" ${f.value?'checked':''}>${esc(f.label)}</label>`;
+    if(f.type==='select')return `<div class="f">${lb}<select id="${id}">${f.options.map(o=>`<option value="${esc(o[0])}" ${o[0]===f.value?'selected':''}>${esc(o[1])}</option>`).join('')}</select></div>`;
     if(f.type==='textarea')return `<div class="f">${lb}<textarea id="${id}" placeholder="${esc(f.ph||'')}">${esc(f.value||'')}</textarea></div>`;
     return `<div class="f"${f.type==='date'?' style="max-width:230px"':''}>${lb}<input type="${f.type||'text'}" id="${id}" value="${esc(f.value||'')}" placeholder="${esc(f.ph||'')}"></div>`;
   }).join('');
@@ -1574,15 +1576,30 @@ function overviewHtml(c){
 }
 function editOverview(id){
   const c=findCs(id);if(!c)return;
-  const F=[['title','CS 건 제목','text',1],['pjtNo','프로젝트 번호 (코드가 등록되면 영업에서 입력)','text'],['customer','고객사','text'],['custName','고객사 담당자','text'],['custTel','담당자 전화번호','text'],['custMail','담당자 이메일','text'],['equip','대상 설비','text'],['reqDate','고객 요청일','date'],['due','목표 완료일','date'],['desc','요청 내용과 배경','textarea'],['work','작업 내용','textarea']];
-  askForm({title:'개요 수정',ok:'개요 저장',fields:F.map(f=>({id:f[0],label:f[1],type:f[2],req:!!f[3],value:c[f[0]]||''})),done:v=>{
-    const ch=F.filter(f=>(c[f[0]]||'')!==v[f[0]]).map(f=>f[1]);
+  const F=[['bu','사업부','select',1],['pjt','프로젝트명','text',1],['title','CS 건 제목','text',1],['pjtNo','프로젝트 번호 (코드가 등록되면 영업에서 입력)','text'],['customer','고객사','text'],['custName','고객사 담당자','text'],['custTel','담당자 전화번호','text'],['custMail','담당자 이메일','text'],['equip','대상 설비','text'],['reqDate','고객 요청일','date'],['due','목표 완료일','date'],['desc','요청 내용과 배경','textarea'],['work','작업 내용','textarea']];
+  const bu0=buOf(c);
+  askForm({title:'개요 수정',ok:'개요 저장',note:'사업부를 바꾸면 업무의 역할이 새 사업부에 맞게 바뀌고, 담당자는 다시 지정해야 합니다.',
+    fields:F.map(f=>({id:f[0],label:f[1],type:f[2],req:!!f[3],value:f[0]==='bu'?bu0:(c[f[0]]||''),options:f[0]==='bu'?BU_KEYS.map(b=>[b,BUS[b].label]):null})),done:v=>{
+    const ch=F.filter(f=>(f[0]==='bu'?bu0:(c[f[0]]||''))!==v[f[0]]).map(f=>f[1]);
     if(!ch.length)return;
+    const buChanged=v.bu!==bu0;
     F.forEach(f=>c[f[0]]=v[f[0]]);
     if(c.pjtNo)c.pjtManual=false;
+    if(buChanged){
+      c.tasks.forEach(t=>{t.dept=moveRole(v.bu,t.dept);});
+      c.assignees={};rolesOf(v.bu).forEach(r=>c.assignees[r]=[]);
+      pushHist(c,`사업부 변경: ${BUS[bu0].label} → ${BUS[v.bu].label}`,userLabel(currentUser),'edit');
+      saveCs(c);render();openAssign(c.id);toast('사업부를 바꿨습니다. 담당자를 다시 지정해 주세요');
+      return;
+    }
     pushHist(c,'개요 수정: '+ch.join(', '),userLabel(currentUser),'edit');
     saveCs(c);render();toast('개요를 저장했습니다');
   }});
+}
+// 사업부를 옮길 때 업무의 역할 이름을 새 사업부의 역할로 바꾼다
+function moveRole(toBu,role){
+  if(rolesOf(toBu).includes(role)||role==='기타')return role;
+  return toBu==='S/F'?(SF_ROLE_MAP[role]||'기타'):({'개발':'설계','기술':'생산기술'}[role]||'기타');
 }
 function editResult(id){
   const c=findCs(id);if(!c)return;
@@ -1662,7 +1679,7 @@ function timelineHtml(c){
   });
   [...(c.history||[])].reverse().forEach(e=>{
     let k=e.k;
-    if(!k)k=/^보류 처리/.test(e.t)?'hold':/^보류 해제/.test(e.t)?'resume':/^완료 취소/.test(e.t)?'reopen':/^재촉 알림/.test(e.t)?'nudge':'';
+    if(!k)k=/^보류 처리/.test(e.t)?'hold':/^보류 해제/.test(e.t)?'resume':/^완료 취소/.test(e.t)?'reopen':/^(재촉 알림|처리 요청)/.test(e.t)?'nudge':'';
     if(!['hold','resume','reopen','nudge','edit'].includes(k))return;
     const parts=(e.m||'').split(' · '),tail=parts.pop();
     ev.push({at:e.at||fullAt(tail)||'',k:k==='hold'?'hold':'etc',t:e.t,by:parts[0],x:e.d||(k==='hold'?parts.slice(1).join(' · '):'')});
@@ -1721,10 +1738,12 @@ function reopenCs(id){
   pushHist(c,'완료 취소',userLabel(currentUser),'reopen');
   saveCs(c);render();
 }
+const canDel=c=>isAdmin||(!!currentUser&&(c.regBy||'').split(' ')[0]===currentUser.name);
 function delCs(id){
   const c=findCs(id);if(!c)return;
-  if(!confirm(`「${c.title}」 건을 삭제하시겠습니까?\n삭제하면 되돌릴 수 없습니다.`))return;
-  csList=csList.filter(x=>x.id!==id);
+  if(!canDel(c)){toast('등록한 사람과 관리자만 삭제할 수 있습니다');return;}
+  if(!confirm(`${c.no||''} 「${c.title}」 건을 삭제하시겠습니까?\n진행 기록과 이슈까지 모두 지워지며 되돌릴 수 없습니다.`))return;
+  csList=csList.filter(x=>x.id!==id);lastSave=Date.now();
   postBackend({action:'deleteCS',id}).catch(()=>{});
   curCsId=null;render();toast('삭제했습니다');
 }
