@@ -184,6 +184,48 @@ button:focus-visible,.ck:focus-visible{outline:2.5px solid var(--teal);outline-o
 .todo-more:hover{color:var(--ink)}
 @media(max-width:520px){.todo{padding:14px 14px 4px}.td{flex-wrap:wrap;row-gap:6px}.td-m{flex-basis:calc(100% - 40px)}.td-tags{margin-left:36px}}
 
+/* ═══ 기록 카드: 개요 · 처리 내용 · 이슈 · 결과 · 경과 ═══ */
+.panel-h .btn.sm{margin-left:auto}
+.panel-h .mini+.btn.sm{margin-left:8px}
+.ov-grid{display:flex;gap:30px;flex-wrap:wrap;padding:10px 0 4px}
+.ov-grid b,.ov-t>b{display:block;font-size:11px;font-weight:700;color:var(--faint);margin-bottom:3px}
+.ov-grid span{font-size:13.5px;font-weight:800}
+.ov-t{padding-top:14px}
+.ov-t p{font-size:13.5px;color:var(--ink2);line-height:1.75;white-space:pre-line;max-width:820px}
+.nonote{font-size:12px;font-weight:700;color:#a8760a;background:#fbf3df;border-radius:6px;padding:2px 8px;display:inline-block}
+.tnote{font-size:13px;color:var(--ink2);line-height:1.65;white-space:pre-line;background:var(--paper);border-radius:9px;padding:9px 12px;margin-top:8px}
+.task.done .tnote{text-decoration:none}
+.tmemo{font-size:12.5px;color:var(--ink2);line-height:1.6;white-space:pre-line;border-left:3px solid var(--line2);padding:2px 0 2px 10px;margin-top:8px}
+.tmemo b{display:block;font-size:11px;font-weight:700;color:var(--faint)}
+.tacts{display:flex;gap:12px;margin-top:7px}
+.tacts:empty{display:none}
+.lnk{background:none;border:none;padding:0;font-size:12px;font-weight:800;color:var(--teal-d);text-decoration:underline;text-underline-offset:3px}
+.lnk:hover{color:var(--ink)}
+.iss{padding:13px 0;border-bottom:1px solid var(--line)}
+.iss:last-child{border-bottom:none}
+.iss-top{display:flex;align-items:flex-start;gap:9px}
+.iss-tx{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.5;white-space:pre-line}
+.iss.ok .iss-tx{color:var(--sub)}
+.iss-meta{font-size:11px;color:var(--faint);margin-top:3px}
+.iss-none{font-size:12.5px;color:var(--faint);padding:12px 0 4px}
+.tag.ok{background:#e3f3ea;color:var(--st-done)}
+.tl{position:relative;padding:8px 0 0 20px}
+.tl::before{content:'';position:absolute;left:4px;top:14px;bottom:8px;width:2px;background:var(--line)}
+.tl-i{position:relative;padding-bottom:16px}
+.tl-i:last-child{padding-bottom:2px}
+.tl-i::before{content:'';position:absolute;left:-20px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--tc,var(--line2));box-shadow:0 0 0 3px #fff}
+.tl-task{--tc:var(--teal)}.tl-reg,.tl-done{--tc:var(--deep)}.tl-issue{--tc:var(--danger)}.tl-solve{--tc:var(--st-done)}.tl-hold{--tc:var(--st-hold)}
+.tl-d{font-size:11px;font-weight:700;color:var(--faint)}
+.tl-d em{font-style:normal;color:var(--teal-d);margin-left:6px}
+.tl-t{font-size:13.5px;font-weight:800;line-height:1.45;margin-top:1px}
+.tl-t small{font-size:11.5px;font-weight:600;color:var(--sub);margin-left:6px}
+.tl-x{font-size:12.5px;color:var(--ink2);line-height:1.6;white-space:pre-line;margin-top:4px}
+details.rawhist{margin-top:14px}
+details.rawhist summary{font-size:12px;font-weight:800;color:var(--sub);cursor:pointer;padding:4px 2px}
+.tx-note{font-size:12.5px;color:var(--teal-d);background:var(--mint2);border-radius:9px;padding:9px 13px;margin-bottom:14px;line-height:1.6;font-weight:700}
+.tx-ck{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;margin:2px 0 6px;cursor:pointer}
+.tx-ck input{width:18px;height:18px;accent-color:var(--teal)}
+
 /* 프로젝트명 자동완성 */
 .sugwrap{position:relative}
 .sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:5;background:#fff;border-radius:10px;border:1px solid var(--line2);box-shadow:var(--sh-up);overflow:hidden}
@@ -394,12 +436,18 @@ button:focus-visible,.ck:focus-visible{outline:2.5px solid var(--teal);outline-o
   <div class="mfoot"><button class="btn" onclick="closeModal('mdHold')">취소</button><button class="btn warn" onclick="confirmHold()">보류 처리</button></div>
 </div></div>
 
+<div class="modal" id="mdText"><div class="mbox" style="max-width:540px">
+  <div class="mhead"><b id="txTitle"></b><button class="x" onclick="closeModal('mdText')" aria-label="닫기">×</button></div>
+  <div class="mbody" id="txBody"></div>
+  <div class="mfoot"><button class="btn" onclick="closeModal('mdText')">취소</button><button class="btn pri" id="txOk" onclick="txSubmit()">저장</button></div>
+</div></div>
+
 <div id="toast" role="status"></div>
 
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261215-083704';
+const APP_VERSION='20261215-092338';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
@@ -510,6 +558,14 @@ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;'
 const kst=()=>new Date(Date.now()+9*3600*1000).toISOString();
 const today=()=>kst().slice(0,10);
 const now=()=>kst().slice(5,16).replace('T',' ');
+const stamp=()=>kst().slice(0,16).replace('T',' ');
+// 'MM-DD HH:MM'만 남은 옛 기록에 연도를 붙인다 (오늘보다 미래면 작년)
+function fullAt(md){
+  if(!/^\d\d-\d\d/.test(md||''))return '';
+  const y=+today().slice(0,4);
+  return ((y+'-'+md.slice(0,5))>today()?y-1:y)+'-'+md;
+}
+const dayDiff=(a,b)=>Math.round((new Date(b.slice(0,10)+'T00:00:00Z')-new Date(a.slice(0,10)+'T00:00:00Z'))/864e5);
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2600);}
 function userLabel(u){return u?(u.name+(u.rank?' '+u.rank:'')):'';}
 function newId(){return 'CS'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();}
@@ -667,7 +723,22 @@ async function retryConn(){
   b.disabled=false;b.textContent='다시 연결하기';
   if(ok){render();toast('서버에 다시 연결했습니다');}else toast('여전히 연결할 수 없습니다');
 }
+let lastSave=0;
+// 다른 사람이 바꾼 내용을 받아온다 (입력 중이거나 방금 저장했으면 건너뜀)
+async function refreshData(){
+  if(!currentUser||document.hidden||Date.now()-lastSave<10000)return;
+  if(document.querySelector('.modal.show'))return;
+  const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
+  try{
+    const r=await callBackend({action:'loadCS'});
+    if(Date.now()-lastSave<10000||document.querySelector('.modal.show'))return;
+    if(r&&r.ok&&Array.isArray(r.items)&&JSON.stringify(r.items)!==JSON.stringify(csList)){csList=r.items;render();}
+  }catch(e){}
+}
+setInterval(refreshData,60*1000);
+window.addEventListener('focus',refreshData);
 function saveCs(item){
+  lastSave=Date.now();
   item.updated=now();
   postBackend({action:'saveCS',id:item.id,data:JSON.stringify(item)}).catch(()=>toast('저장하지 못했습니다. 네트워크를 확인해 주세요'));
 }
@@ -811,13 +882,13 @@ function nudge(id){
   const n=nudgeTargets(c);if(!n)return;
   if((c.nudge||{}).d===today()){toast('이 건은 오늘 이미 재촉했습니다. 내일 다시 보낼 수 있습니다');return;}
   c.nudge={d:today(),by:userLabel(currentUser)};
-  pushHist(c,`재촉 알림: ${n.names.join(', ')} (「${n.t.label}」)`,userLabel(currentUser));
+  pushHist(c,`재촉 알림: ${n.names.join(', ')} (「${n.t.label}」)`,userLabel(currentUser),'nudge');
   saveCs(c);sendNotify(c,'nudge',n.t.label,n.names);render();
   toast(`${nudgeWho(n.names)} 님에게 알림을 보냈습니다`);
 }
 
 /* ─── 알림 ─── */
-function sendNotify(cs,kind,extra,toOnly){
+function sendNotify(cs,kind,extra,toOnly,note){
   const to=toOnly||recipientsOf(cs);
   if(!to.length)return;
   const link=location.origin+location.pathname+'?cs='+cs.id;
@@ -829,11 +900,12 @@ function sendNotify(cs,kind,extra,toOnly){
     done:['🏁 [CS] '+cs.title+' — 전체 완료',`[CS] ${head} 건의 모든 업무가 완료되었습니다. (처리 ${who})`,'이 CS 건의 모든 업무가 완료되었습니다'],
     hold:['⏸ [CS] '+cs.title+' — 보류',`[CS] ${head} 건이 보류되었습니다. 사유: ${extra}`,'이 CS 건이 보류되었습니다'],
     resume:['▶ [CS] '+cs.title+' — 재개',`[CS] ${head} 건이 다시 진행됩니다. (처리 ${who})`,'보류되었던 CS 건이 다시 진행됩니다'],
+    issue:['⚠ [CS] '+cs.title+' — 이슈 등록',`[CS] ${head}: 이슈가 등록되었습니다 (등록 ${who}) — ${extra}`,'이슈가 등록되었습니다'],
     nudge:['🔔 [CS] '+cs.title+' — 확인 요청: '+extra,`[CS] ${head}: 「${extra}」 차례입니다. ${who} 님이 확인을 요청했습니다.`,'내 차례인 업무의 확인 요청이 왔습니다'],
   }[kind];
-  postBackend({action:'notify',to:to.join(','),title:M[0],push:M[1],mailHtml:buildMail(cs,M[2],extra,link),senderEmpNo:currentUser.empNo||''}).catch(()=>{});
+  postBackend({action:'notify',to:to.join(','),title:M[0],push:M[1],mailHtml:buildMail(cs,M[2],extra,link,kind,note),senderEmpNo:currentUser.empNo||''}).catch(()=>{});
 }
-function buildMail(cs,lead,extra,link){
+function buildMail(cs,lead,extra,link,kind,note){
   const doneN=cs.tasks.filter(t=>t.done).length;
   const next=cs.tasks.find(t=>!t.done);
   const row=(k,v)=>`<tr><td style="padding:9px 0;border-bottom:1px solid #e8eeec;"><div style="font-size:11px;color:#98a5a1;font-weight:bold;">${k}</div><div style="font-size:13.5px;color:#0d1f1b;">${v}</div></td></tr>`;
@@ -846,7 +918,8 @@ function buildMail(cs,lead,extra,link){
     <table style="width:100%;border-collapse:collapse;">
       ${row('프로젝트',esc(BUS[buOf(cs)].label)+' · '+esc(cs.pjt)+(cs.customer?' · '+esc(cs.customer):''))}
       ${row('CS 건',esc(cs.title)+' <span style="font-size:11px;color:#64736e;">['+esc(cs.type)+']</span>')}
-      ${extra?row('내용',esc(extra)):''}
+      ${extra?row(kind==='done'?'결과 요약':kind==='issue'?'이슈':'내용',esc(extra).replace(/\n/g,'<br>')):''}
+      ${note?row('처리 내용',esc(note).replace(/\n/g,'<br>')):''}
       ${row('진행','총 '+cs.tasks.length+'건 중 '+doneN+'건 완료')}
       ${next?row('다음 업무',esc(next.label)+' <span style="font-size:11px;color:#64736e;">['+esc(next.dept)+']</span>'):''}
       ${row(lead.includes('확인 요청')?'요청자':'처리자',esc(userLabel(currentUser)))}
@@ -899,7 +972,8 @@ function renderBoard(doneMode){
     if(filterMine&&!Object.values(c.assignees||{}).some(a=>(a||[]).includes(currentUser.name)))return false;
     if(searchQ){
       const q=searchQ.toLowerCase();
-      if(!(c.pjt+' '+c.title+' '+(c.customer||'')+' '+(c.desc||'')).toLowerCase().includes(q))return false;
+      const all=[c.pjt,c.title,c.customer,c.desc,c.equip,c.work,c.result,...(c.tasks||[]).map(t=>t.note),...(c.issues||[]).map(x=>x.text+' '+(x.action||''))].join(' ');
+      if(!all.toLowerCase().includes(q))return false;
     }
     return true;
   });
@@ -907,7 +981,7 @@ function renderBoard(doneMode){
   list.forEach(c=>{const k=buOf(c)+'\u0001'+(c.pjt||'(프로젝트 미지정)');(groups[k]=groups[k]||[]).push(c);});
   let h=(doneMode?'':todoHtml())+`<div class="filters">
     <div class="seg">${['전체',...BU_KEYS].map(b=>`<button class="${filterBu===b?'on':''}" onclick="setF('bu','${b}')">${b==='전체'?'전체 사업부':esc(BUS[b].label)}</button>`).join('')}</div>
-    <div class="searchbox"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" placeholder="프로젝트, CS 건, 고객사 검색" value="${esc(searchQ)}" oninput="setSQ(this.value)"></div>
+    <div class="searchbox"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" placeholder="프로젝트, CS 건, 고객사, 작업 내용, 이슈 검색" value="${esc(searchQ)}" oninput="setSQ(this.value)"></div>
   </div>
   <div class="filters" style="margin-top:-12px">
     ${['전체',...CS_TYPES].map(t=>`<button class="chip ${filterType===t?'on':''}" onclick="setF('type','${t}')">${t==='전체'?'모든 유형':t}</button>`).join('')}
@@ -940,6 +1014,7 @@ function renderBoard(doneMode){
           :next?`<span class="lb">다음</span><span class="tx">${esc(next.label)}</span><span class="rdot rc-${esc(taskRole(c,next))}">${esc(next.dept)}</span>${mineNext?'<span class="mine">내 차례</span>':''}`
           :`<span class="lb">완료</span><span class="tx">${esc(c.doneDate||'')}</span>`}</div>
         <div class="cs-foot">${roles.map(r=>`<span class="pp rc-${esc(r)}">${esc(((c.assignees||{})[r]||[]).join(', '))}</span>`).join('')||'<span class="pp rc-기타">담당 미지정</span>'}
+          ${openIssues(c)?`<span class="tag late">이슈 ${openIssues(c)}건</span>`:''}
           ${c.due?`<span class="due ${late?'late':''}">목표 ${esc(c.due.slice(5))}${late?' 지남':''}</span>`:''}</div>
         ${nb?`<div class="cs-nudge">${nb}</div>`:''}
       </div>`;
@@ -972,13 +1047,12 @@ function renderDetail(id){
   if(!c)return `<button class="back" onclick="closeCs()">← 보드로 돌아가기</button><div class="empty"><b>CS 건을 찾을 수 없습니다</b><p>삭제되었거나 주소가 잘못되었습니다.</p></div>`;
   const bu=buOf(c),doneN=c.tasks.filter(t=>t.done).length;
   const open=c.status!=='완료'&&c.status!=='보류';
-  const mine=myRoles(c);
+  const mine=myRoles(c),part=isAdmin||isParticipant(c);
   let h=`<button class="back" onclick="closeCs()">← 보드로 돌아가기</button>
   <div class="dhead st-${esc(c.status)}">
     <div class="dh-path">${esc(BUS[bu].label)} · ${esc(c.pjt)}${c.customer?' · '+esc(c.customer):''}</div>
     <div class="dh-r1"><h2>${esc(c.title)}</h2>${stallDays(c)?`<span class="tag stall">${stallDays(c)}일째 멈춤</span>`:''}<span class="stchip">${esc(c.status)}</span></div>
     <span class="tychip">${esc(c.type)}</span>
-    ${c.desc?`<div class="dh-desc">${esc(c.desc)}</div>`:''}
     ${c.status==='보류'&&c.holdReason?`<div class="dh-hold"><b>보류 사유</b> ${esc(c.holdReason)}</div>`:''}
     <div class="dh-pipe">${pipeHtml(c)}</div>
     <div class="dh-info">
@@ -995,8 +1069,9 @@ function renderDetail(id){
       ${isAdmin?`<button class="btn dangr" onclick="delCs('${c.id}')">건 삭제</button>`:''}
     </div>
   </div>
+  ${overviewHtml(c)}
   <div class="cols">
-    <div class="panel">
+    <div><div class="panel" style="margin-bottom:14px">
       <div class="panel-h"><b>업무 체크리스트</b><span class="mini">${doneN}/${c.tasks.length} 완료</span></div>
       <div class="panel-b">
       <div class="role-note">${isAdmin?'관리자는 모든 업무를 체크할 수 있습니다.':mine.length?`내 역할은 <b>${esc(mine.join(', '))}</b>입니다. 내 역할의 업무만 체크할 수 있습니다.`:'이 건에는 내 역할의 업무가 없어 보기만 할 수 있습니다.'}</div>`;
@@ -1006,7 +1081,10 @@ function renderDetail(id){
       <div class="ck ${t.done?'on':''} ${ok?'':'lock'}" onclick="toggleTask('${c.id}',${i})" role="checkbox" aria-checked="${t.done}" ${ok?'tabindex="0"':'aria-disabled="true"'} title="${ok?'':open?esc(t.dept)+' 담당만 체크할 수 있습니다':''}">${t.done?CHECK:ok?'':LOCK}</div>
       <div class="task-m">
         <div class="task-label">${esc(t.label)}</div>
-        <div class="task-sub"><span class="rdot">${esc(t.dept)}</span>${(ok&&!t.done&&!isAdmin)?'<span class="mine">내 업무</span>':''}${t.done?`<span class="task-by">${esc(t.by||'')} · ${esc(t.date||'')}</span>`:''}</div>
+        <div class="task-sub"><span class="rdot">${esc(t.dept)}</span>${(ok&&!t.done&&!isAdmin)?'<span class="mine">내 업무</span>':''}${t.done?`<span class="task-by">${esc(t.by||'')} · ${esc(t.doneAt||t.date||'')}</span>`:''}</div>
+        ${t.done?(t.note?`<div class="tnote">${esc(t.note)}</div>`:`<div style="margin-top:8px"><span class="nonote">처리 내용 없음</span></div>`):''}
+        ${(t.memos||[]).map(m=>`<div class="tmemo"><b>${esc((m.at||'').slice(5,16))} · ${esc(m.by||'')}</b>${esc(m.x)}</div>`).join('')}
+        <div class="tacts">${t.done&&canCheck(c,t)?`<button class="lnk" onclick="setNote('${c.id}',${i})">${t.note?'처리 내용 수정':'처리 내용 적기'}</button>`:''}${!t.done&&part?`<button class="lnk" onclick="addMemo('${c.id}',${i})">메모 남기기</button>`:''}</div>
       </div>
       ${ok&&!t.done?`<button class="task-del" onclick="delTask('${c.id}',${i})" title="업무 삭제" aria-label="업무 삭제">×</button>`:''}
     </div>`;
@@ -1018,9 +1096,12 @@ function renderDetail(id){
       <button class="btn pri" onclick="addTask('${c.id}')">업무 추가</button>
     </div>`;
   }
-  h+=`</div></div>
+  h+=`</div></div>${issuesHtml(c,part)}</div>
     <div>
       <div class="panel" style="margin-bottom:14px">
+        <div class="panel-h"><b>진행 경과</b></div>
+        <div class="panel-b">${timelineHtml(c)}</div></div>
+      <div class="panel">
         <div class="panel-h"><b>담당과 공유</b></div>
         <div class="panel-b">`;
   rolesOf(bu).forEach(role=>{
@@ -1032,16 +1113,12 @@ function renderDetail(id){
   });
   h+=`<div class="watch-note">초록 칩은 자동으로 함께 알림을 받는 리더입니다. 그 역할의 BM과, 담당자가 속한 팀의 TM이 포함됩니다.</div>
         </div></div>
-      <div class="panel">
-        <div class="panel-h"><b>진행 이력</b></div>
-        <div class="panel-b" style="max-height:360px;overflow-y:auto">
-          ${(c.history||[]).length?(c.history||[]).map(x=>`<div class="hist"><b>${esc(x.t)}</b><span class="hm">${esc(x.m||'')}</span></div>`).join(''):'<div style="font-size:12.5px;color:var(--faint);padding:10px 0">아직 기록이 없습니다.</div>'}
-        </div></div>
+      ${(c.history||[]).length?`<details class="rawhist"><summary>변경 기록 전체 보기 (${c.history.length}건)</summary><div class="panel" style="margin-top:8px"><div class="panel-b" style="max-height:360px;overflow-y:auto">${c.history.map(x=>`<div class="hist"><b>${esc(x.t)}</b><span class="hm">${esc(x.m||'')}</span></div>`).join('')}</div></div></details>`:''}
     </div>
   </div>`;
   return h;
 }
-function pushHist(c,t,m){c.history=c.history||[];c.history.unshift({t,m:(m?m+' · ':'')+now()});}
+function pushHist(c,t,m,k,d){c.history=c.history||[];const e={t,m:(m?m+' · ':'')+now(),at:stamp()};if(k)e.k=k;if(d)e.d=d;c.history.unshift(e);}
 function toggleTask(id,i){
   const c=findCs(id);if(!c)return;
   const t=c.tasks[i];
@@ -1049,17 +1126,13 @@ function toggleTask(id,i){
   if(c.status==='완료'){toast('완료된 건입니다. 수정하려면 완료 취소를 눌러 주세요');return;}
   if(!canCheck(c,t)){toast(`「${t.dept}」 담당만 체크할 수 있는 업무입니다`);return;}
   if(!t.done){
-    t.done=true;t.by=userLabel(currentUser);t.date=now();touch(c);
-    pushHist(c,`「${t.label}」 완료`,t.by);
-    const left=c.tasks.filter(x=>!x.done).length;
-    if(c.status==='접수')c.status='진행중';
-    if(left===0){
-      c.status='완료';c.doneDate=today();
-      pushHist(c,'모든 업무 완료, 건 완료 처리',userLabel(currentUser));
-      saveCs(c);sendNotify(c,'done');toast('모든 업무가 끝나 CS 건이 완료되었습니다');
-    }else{
-      saveCs(c);sendNotify(c,'task',t.label);toast(`완료 처리하고 알림을 보냈습니다 (남은 업무 ${left}건)`);
-    }
+    const last=c.tasks.filter(x=>!x.done).length===1;
+    askForm({title:`「${t.label}」 완료 처리`,ok:last?'완료하고 건 마감하기':'완료 처리',
+      note:last?'마지막 업무입니다. 완료하면 이 CS 건이 마감됩니다.':'',
+      fields:[{id:'note',label:'처리 내용 (비워도 완료됩니다)',type:'textarea',value:t.note||'',ph:'예: 견적서 발행, 고객사 구매팀에 메일 송부'}]
+        .concat(last?[{id:'result',label:'결과 요약 (비워도 완료됩니다)',type:'textarea',value:c.result||'',ph:'예: 트레이 공급부 가이드 교체 완료, 고객사 검수 승인'}]:[]),
+      done:v=>completeTask(id,i,v)});
+    return;
   }else{
     if(!confirm('완료 체크를 해제하시겠습니까?'))return;
     t.done=false;t.by='';t.date='';
@@ -1068,6 +1141,174 @@ function toggleTask(id,i){
   }
   render();
 }
+function completeTask(id,i,v){
+  const c=findCs(id);if(!c)return;
+  const t=c.tasks[i];
+  if(!t||t.done||!isOpen(c)||!canCheck(c,t))return;
+  t.done=true;t.by=userLabel(currentUser);t.date=now();t.doneAt=stamp();t.note=v.note||'';touch(c);
+  pushHist(c,`「${t.label}」 완료`,t.by);
+  const left=c.tasks.filter(x=>!x.done).length;
+  if(c.status==='접수')c.status='진행중';
+  if(left===0){
+    c.status='완료';c.doneDate=today();c.doneAt=stamp();
+    if(v.result){c.result=v.result;c.resultBy=t.by;c.resultAt=stamp();}
+    pushHist(c,'모든 업무 완료, 건 완료 처리',t.by);
+    saveCs(c);sendNotify(c,'done',c.result||'',null,t.note);toast('모든 업무가 끝나 CS 건이 완료되었습니다');
+  }else{
+    saveCs(c);sendNotify(c,'task',t.label,null,t.note);toast(`완료 처리하고 알림을 보냈습니다 (남은 업무 ${left}건)`);
+  }
+  render();
+}
+
+/* ─── 공용 입력 창 ─── */
+let tx=null;
+function askForm(o){
+  tx=o;$('txTitle').textContent=o.title;$('txOk').textContent=o.ok||'저장';
+  $('txBody').innerHTML=(o.note?`<p class="tx-note">${esc(o.note)}</p>`:'')+o.fields.map(f=>{
+    const id='tx_'+f.id,lb=`<label for="${id}">${esc(f.label)}${f.req?' <span class="req">*</span>':''}</label>`;
+    if(f.type==='check')return `<label class="tx-ck"><input type="checkbox" id="${id}" ${f.value?'checked':''}>${esc(f.label)}</label>`;
+    if(f.type==='textarea')return `<div class="f">${lb}<textarea id="${id}" placeholder="${esc(f.ph||'')}">${esc(f.value||'')}</textarea></div>`;
+    return `<div class="f"${f.type==='date'?' style="max-width:230px"':''}>${lb}<input type="${f.type||'text'}" id="${id}" value="${esc(f.value||'')}" placeholder="${esc(f.ph||'')}"></div>`;
+  }).join('');
+  $('mdText').classList.add('show');
+  setTimeout(()=>{const e=$('tx_'+o.fields[0].id);if(e)e.focus();},80);
+}
+function txSubmit(){
+  if(!tx)return;
+  const v={};
+  for(const f of tx.fields){
+    const e=$('tx_'+f.id);v[f.id]=f.type==='check'?e.checked:e.value.trim();
+    if(f.req&&!v[f.id]){toast(`${f.label} 항목을 입력해 주세요`);e.focus();return;}
+  }
+  const o=tx;tx=null;closeModal('mdText');o.done(v);
+}
+
+/* ─── 개요 · 처리 내용 · 메모 · 이슈 · 결과 ─── */
+const openIssues=c=>(c.issues||[]).filter(x=>!x.solved).length;
+const orNone=v=>v?esc(v):'<span class="nonote">내용 없음</span>';
+function overviewHtml(c){
+  const part=isAdmin||isParticipant(c);
+  let h=`<div class="panel" style="margin-bottom:14px">
+    <div class="panel-h"><b>개요</b>${part?`<button class="btn sm" onclick="editOverview('${c.id}')">개요 수정</button>`:''}</div>
+    <div class="panel-b">
+      <div class="ov-grid">
+        <div><b>대상 설비</b><span>${esc(c.equip||'미입력')}</span></div>
+        <div><b>고객 요청일</b><span>${esc(c.reqDate||'미입력')}</span></div>
+      </div>
+      <div class="ov-t"><b>요청 내용과 배경</b><p>${orNone(c.desc)}</p></div>
+      <div class="ov-t"><b>작업 내용</b><p>${orNone(c.work)}</p></div>
+    </div></div>`;
+  if(c.status==='완료')h+=`<div class="panel" style="margin-bottom:14px">
+    <div class="panel-h"><b>결과</b><span class="mini">${esc(c.doneDate||'')} 완료</span>${part?`<button class="btn sm" onclick="editResult('${c.id}')">${c.result?'결과 수정':'결과 적기'}</button>`:''}</div>
+    <div class="panel-b"><div class="ov-t" style="padding-top:8px"><p>${orNone(c.result)}</p>${c.result&&c.resultBy?`<div class="iss-meta">${esc(c.resultBy)} · ${esc(c.resultAt||'')}</div>`:''}</div></div></div>`;
+  return h;
+}
+function editOverview(id){
+  const c=findCs(id);if(!c)return;
+  const F=[['title','CS 건 제목','text',1],['customer','고객사','text'],['equip','대상 설비','text'],['reqDate','고객 요청일','date'],['due','목표 완료일','date'],['desc','요청 내용과 배경','textarea'],['work','작업 내용','textarea']];
+  askForm({title:'개요 수정',ok:'개요 저장',fields:F.map(f=>({id:f[0],label:f[1],type:f[2],req:!!f[3],value:c[f[0]]||''})),done:v=>{
+    const ch=F.filter(f=>(c[f[0]]||'')!==v[f[0]]).map(f=>f[1]);
+    if(!ch.length)return;
+    F.forEach(f=>c[f[0]]=v[f[0]]);
+    pushHist(c,'개요 수정: '+ch.join(', '),userLabel(currentUser),'edit');
+    saveCs(c);render();toast('개요를 저장했습니다');
+  }});
+}
+function editResult(id){
+  const c=findCs(id);if(!c)return;
+  askForm({title:'결과 요약',ok:'결과 저장',fields:[{id:'result',label:'최종적으로 무엇을 어떻게 했는지, 특이사항',type:'textarea',value:c.result||'',ph:'예: 트레이 공급부 가이드 교체 완료, 고객사 검수 승인'}],done:v=>{
+    if((c.result||'')===v.result)return;
+    c.result=v.result;c.resultBy=userLabel(currentUser);c.resultAt=stamp();
+    pushHist(c,'결과 요약 수정',c.resultBy,'edit');
+    saveCs(c);render();toast('결과를 저장했습니다');
+  }});
+}
+function setNote(id,i){
+  const c=findCs(id);if(!c)return;const t=c.tasks[i];
+  if(!t||!t.done)return;
+  if(!canCheck(c,t)){toast(`「${t.dept}」 담당만 고칠 수 있는 내용입니다`);return;}
+  askForm({title:`「${t.label}」 처리 내용`,ok:'처리 내용 저장',fields:[{id:'note',label:'처리 내용',type:'textarea',value:t.note||'',ph:'예: 견적서 발행, 고객사 구매팀에 메일 송부'}],done:v=>{
+    if((t.note||'')===v.note)return;
+    t.note=v.note;
+    pushHist(c,`「${t.label}」 처리 내용 수정`,userLabel(currentUser));
+    saveCs(c);render();toast('처리 내용을 저장했습니다');
+  }});
+}
+function addMemo(id,i){
+  const c=findCs(id);if(!c)return;const t=c.tasks[i];if(!t)return;
+  askForm({title:`「${t.label}」 메모`,ok:'메모 남기기',fields:[{id:'x',label:'지금 상황',type:'textarea',req:1,ph:'예: 고객사 회신 대기 중, 12월 18일 재확인 예정'}],done:v=>{
+    (t.memos=t.memos||[]).push({x:v.x,by:userLabel(currentUser),at:stamp()});
+    pushHist(c,`「${t.label}」 메모`,userLabel(currentUser));
+    saveCs(c);render();toast('메모를 남겼습니다');
+  }});
+}
+function issuesHtml(c,part){
+  const list=c.issues||[];
+  let h=`<div class="panel"><div class="panel-h"><b>이슈</b><span class="mini">${list.length?`미해결 ${openIssues(c)}건, 해결 ${list.length-openIssues(c)}건`:''}</span>${part?`<button class="btn sm" onclick="addIssue('${c.id}')">이슈 등록</button>`:''}</div><div class="panel-b">`;
+  if(!list.length)h+=`<div class="iss-none">등록된 이슈가 없습니다. 진행 중 생긴 문제와 조치를 여기에 남겨 주세요.</div>`;
+  list.forEach(x=>{
+    h+=`<div class="iss ${x.solved?'ok':''}">
+      <div class="iss-top"><div class="iss-tx">${esc(x.text)}</div><span class="tag ${x.solved?'ok':'late'}">${x.solved?'해결':'미해결'}</span></div>
+      <div class="iss-meta">발생 ${esc(x.date||'')} · 등록 ${esc(x.by||'')}</div>
+      ${x.action?`<div class="tnote"><b style="font-size:11px;color:var(--faint);display:block">조치 · ${esc(x.actBy||'')} ${esc((x.actAt||'').slice(0,10))}</b>${esc(x.action)}</div>`:''}
+      ${part?`<div class="tacts"><button class="lnk" onclick="issueAct('${c.id}','${x.id}')">${x.solved?'조치 내용 수정':x.action?'조치 수정, 해결 처리':'조치 입력, 해결 처리'}</button></div>`:''}
+    </div>`;
+  });
+  return h+`</div></div>`;
+}
+function addIssue(id){
+  const c=findCs(id);if(!c)return;
+  askForm({title:'이슈 등록',ok:'이슈 등록하고 알리기',fields:[{id:'text',label:'이슈 내용',type:'textarea',req:1,ph:'예: 발주한 가이드 블록 납기 2주 지연'},{id:'date',label:'발생일',type:'date',value:today()}],done:v=>{
+    (c.issues=c.issues||[]).push({id:'I'+Date.now().toString(36),text:v.text,date:v.date||today(),by:userLabel(currentUser),at:stamp(),action:'',solved:false});
+    pushHist(c,'이슈 등록',userLabel(currentUser));
+    saveCs(c);sendNotify(c,'issue',v.text);render();toast('이슈를 등록하고 담당자들에게 알렸습니다');
+  }});
+}
+function issueAct(id,iid){
+  const c=findCs(id);if(!c)return;
+  const x=(c.issues||[]).find(z=>z.id===iid);if(!x)return;
+  askForm({title:'이슈 조치',ok:'조치 저장',note:x.text,fields:[{id:'action',label:'조치 내용',type:'textarea',value:x.action||'',ph:'예: 타 업체로 긴급 발주 전환, 12월 20일 입고 확정'},{id:'solved',label:'이 이슈는 해결되었습니다',type:'check',value:x.solved}],done:v=>{
+    if((x.action||'')===v.action&&!!x.solved===v.solved)return;
+    const who=userLabel(currentUser);
+    if((x.action||'')!==v.action){x.action=v.action;x.actBy=who;x.actAt=stamp();}
+    if(v.solved&&!x.solved){x.solved=true;x.solvedBy=who;x.solvedAt=stamp();}
+    else if(!v.solved&&x.solved){x.solved=false;delete x.solvedBy;delete x.solvedAt;}
+    pushHist(c,x.solved?'이슈 해결':'이슈 조치 내용 수정',who);
+    saveCs(c);render();toast(x.solved?'이슈를 해결로 처리했습니다':'조치 내용을 저장했습니다');
+  }});
+}
+// 진행 경과: 등록 → 업무 완료 · 메모 · 이슈 · 보류/재개 → 완료를 날짜순으로
+function timelineHtml(c){
+  const ev=[];
+  ev.push({at:(c.regDate||'')+' 00:00',nt:1,k:'reg',t:'CS 건 등록',by:c.regBy});
+  (c.tasks||[]).forEach(t=>{
+    if(t.done)ev.push({at:t.doneAt||fullAt(t.date)||'',k:'task',t:`「${t.label}」 완료`,by:t.by,x:t.note,step:1,sub:t.dept});
+    (t.memos||[]).forEach(m=>ev.push({at:m.at,k:'memo',t:`「${t.label}」 메모`,by:m.by,x:m.x}));
+  });
+  (c.issues||[]).forEach(x=>{
+    ev.push({at:x.at,k:'issue',t:'이슈 발생',by:x.by,x:x.text+(x.date&&x.date!==(x.at||'').slice(0,10)?`\n(발생일 ${x.date})`:'')});
+    if(x.solved)ev.push({at:x.solvedAt,k:'solve',t:'이슈 해결',by:x.solvedBy,x:x.action});
+    else if(x.action)ev.push({at:x.actAt,k:'memo',t:'이슈 조치',by:x.actBy,x:x.action});
+  });
+  [...(c.history||[])].reverse().forEach(e=>{
+    let k=e.k;
+    if(!k)k=/^보류 처리/.test(e.t)?'hold':/^보류 해제/.test(e.t)?'resume':/^완료 취소/.test(e.t)?'reopen':/^재촉 알림/.test(e.t)?'nudge':'';
+    if(!['hold','resume','reopen','nudge','edit'].includes(k))return;
+    const parts=(e.m||'').split(' · '),tail=parts.pop();
+    ev.push({at:e.at||fullAt(tail)||'',k:k==='hold'?'hold':'etc',t:e.t,by:parts[0],x:e.d||(k==='hold'?parts.slice(1).join(' · '):'')});
+  });
+  if(c.status==='완료')ev.push({at:c.doneAt||((c.doneDate||'')+' 23:59'),nt:!c.doneAt,k:'done',t:'CS 건 완료',x:c.result});
+  ev.forEach((e,i)=>e.i=i);
+  ev.sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:a.i-b.i);
+  let prev=c.regDate||'',first=true;
+  return `<div class="tl">`+ev.map(e=>{
+    let gap='';
+    if(e.step&&prev&&e.at){const n=dayDiff(prev,e.at);gap=`<em>${first?'등록':'앞 단계'} ${n>0?n+'일 뒤':'당일'}</em>`;prev=e.at;first=false;}
+    const d=e.at?e.at.slice(0,10).replace(/-/g,'.')+(e.nt?'':' '+e.at.slice(11,16)):'날짜 기록 없음';
+    return `<div class="tl-i tl-${e.k}"><div class="tl-d">${esc(d)}${gap}</div><div class="tl-t">${esc(e.t)}${e.by?`<small>${esc(e.by)}</small>`:''}</div>${e.x?`<div class="tl-x">${esc(e.x)}</div>`:''}</div>`;
+  }).join('')+`</div>`;
+}
+
 function addTask(id){
   const c=findCs(id);if(!c)return;
   const label=$('ntLabel').value.trim();
@@ -1093,21 +1334,21 @@ function confirmHold(){
   const r=$('holdReason').value.trim();
   if(!r){toast('보류 사유를 입력해 주세요');return;}
   c.status='보류';c.holdReason=r;
-  pushHist(c,'보류 처리',userLabel(currentUser)+' · '+r);
+  pushHist(c,'보류 처리',userLabel(currentUser)+' · '+r,'hold',r);
   saveCs(c);sendNotify(c,'hold',r);
   closeModal('mdHold');render();toast('보류 처리하고 담당자들에게 알렸습니다');
 }
 function resumeCs(id){
   const c=findCs(id);if(!c)return;
   c.status=c.tasks.some(t=>t.done)?'진행중':'접수';delete c.holdReason;touch(c);
-  pushHist(c,'보류 해제, 다시 진행',userLabel(currentUser));
+  pushHist(c,'보류 해제, 다시 진행',userLabel(currentUser),'resume');
   saveCs(c);sendNotify(c,'resume');render();toast('다시 진행 상태로 바꿨습니다');
 }
 function reopenCs(id){
   const c=findCs(id);if(!c)return;
   if(!confirm('완료를 취소하고 진행 중으로 되돌리시겠습니까?'))return;
   c.status='진행중';delete c.doneDate;touch(c);
-  pushHist(c,'완료 취소',userLabel(currentUser));
+  pushHist(c,'완료 취소',userLabel(currentUser),'reopen');
   saveCs(c);render();
 }
 function delCs(id){
@@ -1154,7 +1395,7 @@ function saveAssign(){
 /* ─── 등록 마법사 ─── */
 let wiz={step:1,data:null};
 function openNew(){
-  wiz={step:1,prefill:'',data:{id:newId(),bu:'',pjt:'',customer:'',title:'',desc:'',due:'',type:'',tasks:[],assignees:{},status:'접수',regBy:userLabel(currentUser),regDate:today(),history:[]}};
+  wiz={step:1,prefill:'',data:{id:newId(),bu:'',pjt:'',customer:'',title:'',desc:'',due:'',equip:'',reqDate:'',work:'',issues:[],type:'',tasks:[],assignees:{},status:'접수',regBy:userLabel(currentUser),regDate:today(),history:[]}};
   renderWiz();$('mdNew').classList.add('show');
 }
 function closeNew(){$('mdNew').classList.remove('show');}
@@ -1163,6 +1404,7 @@ function wizCollect(){
   if(wiz.step===1&&$('wzPjt')){
     d.pjt=$('wzPjt').value.trim();d.customer=$('wzCust').value.trim();
     d.title=$('wzTitle').value.trim();d.desc=$('wzDesc').value.trim();d.due=$('wzDue').value;
+    d.equip=$('wzEquip').value.trim();d.reqDate=$('wzReq').value;d.work=$('wzWork').value.trim();
   }else if(wiz.step===2&&$('wzTasks')){
     d.tasks=[...document.querySelectorAll('#wzTasks .tedit')].map(row=>({label:row.querySelector('input').value.trim(),dept:row.querySelector('select').value,done:false,by:'',date:''})).filter(t=>t.label);
   }
@@ -1215,8 +1457,13 @@ function renderWiz(){
       <div class="f"><label for="wzCust">고객사</label><input type="text" id="wzCust" value="${esc(d.customer)}" placeholder="예: LG에너지솔루션"></div>
     </div>
     <div class="f"><label for="wzTitle">CS 건 제목 <span class="req">*</span></label><input type="text" id="wzTitle" value="${esc(d.title)}" placeholder="예: 트레이 공급부 개조 요청"></div>
-    <div class="f"><label for="wzDesc">요청 내용</label><textarea id="wzDesc" placeholder="고객사 요청 메일의 핵심 내용을 붙여 넣어 주세요">${esc(d.desc)}</textarea></div>
-    <div class="f" style="max-width:230px"><label for="wzDue">목표 완료일</label><input type="date" id="wzDue" value="${esc(d.due)}"></div>`;
+    <div class="f"><label for="wzEquip">대상 설비</label><input type="text" id="wzEquip" value="${esc(d.equip)}" placeholder="예: 2호기 트레이 공급부"></div>
+    <div class="f"><label for="wzDesc">요청 내용과 배경</label><textarea id="wzDesc" placeholder="고객사가 무엇을 왜 요청했는지 적어 주세요">${esc(d.desc)}</textarea></div>
+    <div class="f"><label for="wzWork">작업 내용</label><textarea id="wzWork" placeholder="무엇을 어떻게 바꾸거나 처리하는 건인지 적어 주세요 (나중에 채워도 됩니다)">${esc(d.work)}</textarea></div>
+    <div class="row2">
+      <div class="f"><label for="wzReq">고객 요청일</label><input type="date" id="wzReq" value="${esc(d.reqDate)}"></div>
+      <div class="f"><label for="wzDue">목표 완료일</label><input type="date" id="wzDue" value="${esc(d.due)}"></div>
+    </div>`;
   }else if(wiz.step===2){
     b.innerHTML=`
     <div class="f"><label>CS 유형 <span class="req">*</span></label><div class="optgrid">
