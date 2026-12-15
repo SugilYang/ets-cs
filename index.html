@@ -646,7 +646,7 @@ body{font-feature-settings:'tnum' 1}
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261215-131227';
+const APP_VERSION='20261215-171450';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
@@ -730,12 +730,30 @@ async function installApp(){
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 
 /* ─── 백엔드 통신 ─── */
-function callBackend(params){
+// 서버에서 값을 읽어온다.
+// 1순위: 구글 로그인 정보를 싣지 않는 일반 요청 (브라우저에 구글 계정이 여러 개 로그인돼 있어도 영향이 없다)
+// 2순위: 그 요청이 막힌 환경을 위한 예전 방식(스크립트 불러오기)
+async function callBackend(params){
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
+    let txt;
+    try{
+      const r=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(params),credentials:'omit',redirect:'follow',signal:ac.signal});
+      txt=await r.text();
+    }finally{clearTimeout(to);}
+    const d=JSON.parse(txt);
+    if(d&&typeof d==='object')return d;
+    throw new Error('badjson');
+  }catch(e){
+    return callBackendJsonp(params);
+  }
+}
+function callBackendJsonp(params){
   return new Promise((resolve,reject)=>{
     const cbName='cs_cb_'+Math.random().toString(36).slice(2);
     const qs=Object.entries(params).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
     const script=document.createElement('script');
-    const to=setTimeout(()=>{cleanup();reject(new Error('timeout'));},15000);
+    const to=setTimeout(()=>{cleanup();reject(new Error('timeout'));},20000);
     function cleanup(){delete window[cbName];script.remove();clearTimeout(to);}
     window[cbName]=d=>{cleanup();resolve(d);};
     script.onerror=()=>{cleanup();reject(new Error('neterr'));};
