@@ -451,6 +451,18 @@ body{font-feature-settings:'tnum' 1}
 @media(max-width:480px){.ph-clock .ph-face{display:none}.ph-info{padding:0 10px}.phead .btn-new .bn-x{display:none}}
 @media(max-width:360px){.ph-wx{display:none}}
 
+/* 머리글을 메뉴와 같은 짙은 청록으로: 시계·날씨가 떠 보이지 않게 한 띠로 잇는다 */
+.phead{background:var(--deep);border-bottom:1px solid rgba(255,255,255,.1);color:#fff}
+.ph-t h1{color:#fff}
+.ph-t p{color:rgba(255,255,255,.62)}
+.hamb{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#fff}
+.ph-info{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.phead .btn-new{background:#3fd9bf;color:var(--deep)}
+.phead .btn-new:hover{background:#63e6cf}
+.phead .btn-new:focus-visible,.hamb:focus-visible{outline-color:#fff}
+.side{border-right:1px solid rgba(255,255,255,.1)}
+.side-brand{border-bottom-color:rgba(255,255,255,.1)}
+
 /* 설치 안내 */
 #instBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:700;width:min(460px,calc(100vw - 24px));background:#fff;border:1px solid var(--line2);border-radius:8px;box-shadow:0 10px 34px rgba(4,30,26,.22);padding:14px 16px;display:none;gap:12px;align-items:flex-start}
 #instBar.show{display:flex}
@@ -634,7 +646,7 @@ body{font-feature-settings:'tnum' 1}
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261215-124902';
+const APP_VERSION='20261215-130909';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
