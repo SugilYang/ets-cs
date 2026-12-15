@@ -424,6 +424,15 @@ body{font-feature-settings:'tnum' 1}
 .side-install{width:100%;border-radius:6px;padding:8px 6px;font-size:12px;font-weight:500;margin-bottom:6px;background:#3fd9bf;border-color:#3fd9bf;color:var(--deep)}
 .side-install:hover{background:#63e6cf}
 
+/* 설치 안내 */
+#instBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:700;width:min(460px,calc(100vw - 24px));background:#fff;border:1px solid var(--line2);border-radius:8px;box-shadow:0 10px 34px rgba(4,30,26,.22);padding:14px 16px;display:none;gap:12px;align-items:flex-start}
+#instBar.show{display:flex}
+#instBar img{width:44px;height:44px;border-radius:8px;flex-shrink:0}
+#instBar .ib-t{flex:1;min-width:0}
+#instBar b{display:block;font-size:14px;font-weight:600;line-height:1.4}
+#instBar p{font-size:12px;color:var(--sub);line-height:1.6;margin-top:2px}
+#instBar .ib-a{display:flex;gap:6px;margin-top:10px}
+
 /* 대시보드 */
 .kpis{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:18px}
 @media(max-width:1280px){.kpis{grid-template-columns:repeat(4,1fr)}}
@@ -586,12 +595,14 @@ body{font-feature-settings:'tnum' 1}
   <div class="mfoot"><button class="btn" onclick="closeModal('mdText')">취소</button><button class="btn pri" id="txOk" onclick="txSubmit()">저장</button></div>
 </div></div>
 
+<div id="instBar" role="dialog" aria-label="앱 설치 안내"></div>
+
 <div id="toast" role="status"></div>
 
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261215-115658';
+const APP_VERSION='20261215-115815';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
@@ -611,13 +622,39 @@ setInterval(checkVersion,5*60*1000);
 window.addEventListener('focus',checkVersion);
 /* ─── 바탕화면(홈 화면)에 설치 ─── */
 let installEvt=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;const b=$('btnInstall');if(b)b.style.display='block';});
-window.addEventListener('appinstalled',()=>{installEvt=null;const b=$('btnInstall');if(b)b.style.display='none';toast('바탕화면에 CS 트래커 아이콘을 만들었습니다');});
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const UA=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isInApp=/KAKAOTALK|NAVER\(inapp|Line\//i.test(UA);
+function instSnoozed(){try{return Date.now()-(+localStorage.getItem('cs_inst_later')||0)<7*864e5;}catch(e){return false;}}
+function instClose(later){$('instBar').classList.remove('show');if(later){try{localStorage.setItem('cs_inst_later',Date.now());}catch(e){}}}
+// 접속하면 설치 안내를 띄운다 (이미 설치했거나 '나중에'를 누른 지 7일 안이면 띄우지 않는다)
+function instOffer(){
+  const bar=$('instBar'),btn=$('btnInstall');
+  if(!currentUser||isStandalone()){if(btn)btn.style.display='none';return;}
+  const can=!!installEvt||isIOS||isInApp;
+  if(btn)btn.style.display=can?'block':'none';
+  if(!can||instSnoozed()||bar.classList.contains('show'))return;
+  const pc=!/Android|iPhone|iPad|Mobile/i.test(UA)&&!isIOS,where=pc?'바탕화면':'홈 화면';
+  let body,acts;
+  if(isInApp){body='<b>다른 브라우저에서 열어 주세요</b><p>이 화면에서는 설치할 수 없습니다. 메뉴에서 <span style="white-space:nowrap">「다른 브라우저로 열기」를</span> 누른 뒤 다시 접속해 주세요.</p>';acts='<button class="btn sm" onclick="instClose(true)">확인</button>';}
+  else if(isIOS){body='<b>홈 화면에 CS 트래커 추가하기</b><p>사파리 아래쪽 공유 버튼을 누른 뒤 <span style="white-space:nowrap">「홈 화면에 추가」를</span> 눌러 주세요.</p>';acts='<button class="btn sm pri" onclick="instClose(true)">확인</button>';}
+  else{body=`<b>${where}에 CS 트래커 설치하기</b><p>아이콘을 눌러 바로 접속할 수 있습니다.</p>`;acts='<button class="btn sm pri" onclick="installApp()">설치</button><button class="btn sm" onclick="instClose(true)">나중에</button>';}
+  bar.innerHTML=`<img src="icons/icon-192.png?v=2" alt=""><div class="ib-t">${body}<div class="ib-a">${acts}</div></div>`;
+  bar.classList.add('show');
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;instOffer();});
+window.addEventListener('appinstalled',()=>{installEvt=null;instClose(false);const b=$('btnInstall');if(b)b.style.display='none';toast('CS 트래커 아이콘을 만들었습니다');});
 async function installApp(){
-  if(!installEvt){switchTab('help');toast('사용 방법의 「바탕화면에 아이콘 만들기」를 참고해 주세요');return;}
+  if(!installEvt){
+    instClose(false);
+    if(isIOS||isInApp){try{localStorage.removeItem('cs_inst_later');}catch(e){}instOffer();return;}
+    switchTab('help');toast('사용 방법의 「바탕화면에 아이콘 만들기」를 참고해 주세요');return;
+  }
+  instClose(false);
   installEvt.prompt();
-  try{const r=await installEvt.userChoice;if(r&&r.outcome==='accepted')$('btnInstall').style.display='none';}catch(e){}
-  installEvt=null;
+  try{const r=await installEvt.userChoice;if(r&&r.outcome!=='accepted'){try{localStorage.setItem('cs_inst_later',Date.now());}catch(e){}}}catch(e){}
+  installEvt=null;instOffer();
 }
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 
@@ -840,7 +877,7 @@ async function enterApp(u){
   loadProjects();
   await loadAll();
   await loadOrg();
-  loading=false;
+  loading=false;instOffer();
   const p=new URLSearchParams(location.search);
   if(p.get('cs')){curCsId=p.get('cs');history.replaceState(null,'',location.pathname);}
   render();
@@ -1380,7 +1417,8 @@ function helpHtml(){
     <li>다음부터는 이름과 비밀번호로 들어옵니다. 같은 기기에서는 자동으로 로그인됩니다.</li>
     <li>비밀번호를 잊으면 관리자에게 초기화를 요청합니다. 경영관리 양수길 책임 010-3469-2346</li></ol></section>
   <section><h2>바탕화면에 아이콘 만들기</h2><ul>
-    <li><b>회사 PC (엣지, 크롬)</b>: 왼쪽 아래 <b>바탕화면에 설치</b> 버튼을 누르고 설치를 누릅니다. 버튼이 안 보이면 주소창 오른쪽 끝의 설치 아이콘을 누르거나, 브라우저 메뉴에서 「앱」 또는 「저장 및 공유」 안의 「설치」를 고릅니다.</li>
+    <li>접속하면 화면 아래에 설치 안내가 뜹니다. <b>설치</b>를 누르면 끝납니다. 「나중에」를 누르면 일주일 뒤 다시 안내합니다.</li>
+    <li><b>회사 PC (엣지, 크롬)</b>: 안내를 닫았다면 왼쪽 아래 <b>바탕화면에 설치</b> 버튼을 누르고 설치를 누릅니다. 버튼이 안 보이면 주소창 오른쪽 끝의 설치 아이콘을 누르거나, 브라우저 메뉴에서 「앱」 또는 「저장 및 공유」 안의 「설치」를 고릅니다.</li>
     <li><b>아이폰</b>: 사파리에서 아래 공유 버튼을 누르고 「홈 화면에 추가」를 고릅니다.</li>
     <li><b>안드로이드</b>: 크롬 메뉴에서 「홈 화면에 추가」 또는 「앱 설치」를 고릅니다.</li></ul>
     <p style="margin-top:8px">설치하면 주소창 없이 별도 창으로 열리고, 아이콘을 누르면 바로 접속됩니다. 이미 설치했다면 버튼은 보이지 않습니다.</p></section>
