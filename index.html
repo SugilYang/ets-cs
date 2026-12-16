@@ -754,7 +754,7 @@ body{font-feature-settings:'tnum' 1}
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261216-124045';
+const APP_VERSION='20261216-124841';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
@@ -1072,6 +1072,7 @@ async function boot(){
     const r=await callBackend({action:'deviceCheck',deviceId:getDeviceId()});
     if(r&&r.ok&&r.bound){enterApp({name:r.name,rank:r.rank,dept:r.dept,empNo:r.empNo});return;}
   }catch(e){}
+  cacheClear(); // 이 기기가 로그인되어 있지 않으면 보관해 둔 건을 지운다
   renderLogin();
 }
 async function enterApp(u){
@@ -1096,6 +1097,7 @@ async function logout(){
   if(!confirm('로그아웃하시겠습니까?\n이 기기의 자동 로그인이 해제됩니다.'))return;
   try{await callBackend({action:'deviceUnbind',deviceId:getDeviceId()});}catch(e){}
   localStorage.removeItem('cs_device_id');
+  await cacheClear();
   location.reload();
 }
 function setAdmin(on,silent){
@@ -1127,12 +1129,94 @@ async function adminUnlock(){
   if(await askAdminKey()&&isAdmin&&curTab==='admin'&&!curCsId)renderAdmin();
 }
 
+/* ─── 기기 보관: 한 번 받은 건은 이 기기에 두고, 그 뒤로는 바뀐 건만 받는다 ───
+   · 보관본: {ver, day, stamp, order:[id...], items:{id:JSON 문자열}, skip:[읽을 수 없는 id]}
+   · 앱 버전이 바뀌거나 날짜(한국 시각)가 바뀌면 전체를 다시 받아 서버와 맞춘다
+   · 로그아웃하면 지운다. 보관이 막힌 브라우저에서는 창이 열려 있는 동안만 기억한다 */
+const kstDay=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+const byReg=(a,b)=>String(b.regDate||'').localeCompare(String(a.regDate||''));
+let cache=null,cacheTried=false,uiStale=false,syncing=null;
+function idb(mode,fn){
+  return new Promise((res,rej)=>{
+    try{
+      const o=indexedDB.open('ets-cs-cache',1);
+      o.onupgradeneeded=()=>o.result.createObjectStore('kv');
+      o.onerror=()=>rej(o.error);o.onblocked=()=>rej(new Error('blocked'));
+      o.onsuccess=()=>{
+        const db=o.result;
+        try{const tx=db.transaction('kv',mode),rq=fn(tx.objectStore('kv'));
+          tx.oncomplete=()=>{db.close();res(rq&&rq.result);};
+          tx.onerror=tx.onabort=()=>{db.close();rej(tx.error);};
+        }catch(e){db.close();rej(e);}
+      };
+    }catch(e){rej(e);}
+  });
+}
+async function cacheRead(){
+  try{const c=await idb('readonly',st=>st.get('data'));return c&&c.ver===APP_VERSION&&c.items&&Array.isArray(c.order)?c:null;}catch(e){return null;}
+}
+function cacheWrite(){if(cache)idb('readwrite',st=>st.put(cache,'data')).catch(()=>{});}
+function cacheClear(){cache=null;cacheTried=true;return idb('readwrite',st=>st.delete('data')).catch(()=>{});}
+/*SYNC-CORE*/
+// 전체 응답을 보관본으로 만든다. prev(이전 보관본)와 비교해 달라졌는지도 알려 준다
+function applyFull(prev,r,ver,day,sig){
+  if(!Array.isArray(r.ids)||r.stamp==null)return {cache:null,changed:JSON.stringify(r.items)!==sig}; // 예전 서버: 보관하지 않는다
+  const items={};r.items.forEach(x=>{items[String(x.id)]=JSON.stringify(x);});
+  const order=r.ids.map(String).filter(id=>items[id]!==undefined);
+  let changed=!prev||prev.order.length!==order.length;
+  if(!changed)for(let i=0;i<order.length;i++){if(prev.order[i]!==order[i]||prev.items[order[i]]!==items[order[i]]){changed=true;break;}}
+  return {cache:{ver,day,stamp:Number(r.stamp)||0,order,items,skip:[]},changed};
+}
+// 바뀐 건만 온 응답을 보관본에 반영한다. 보관본에 없는 건이 있으면 전체를 다시 받아야 한다(needFull)
+function applyDelta(c,r){
+  let changed=false;
+  r.items.forEach(x=>{const k=String(x.id),j=JSON.stringify(x);if(c.items[k]!==j){c.items[k]=j;changed=true;}});
+  const ids=r.ids.map(String),keep=new Set(ids),skip=new Set(c.skip||[]);
+  Object.keys(c.items).forEach(k=>{if(!keep.has(k)){delete c.items[k];changed=true;}});
+  const missing=ids.filter(id=>c.items[id]===undefined&&!skip.has(id));
+  if(missing.length)return {needFull:true,missing};
+  const order=ids.filter(id=>c.items[id]!==undefined);
+  if(!changed&&(order.length!==c.order.length||order.some((id,i)=>id!==c.order[i])))changed=true;
+  c.order=order;c.stamp=Math.max(Number(c.stamp)||0,Number(r.stamp)||0);
+  return {cache:c,changed};
+}
+const cacheItems=c=>c.order.map(id=>JSON.parse(c.items[id])).sort(byReg);
+/*SYNC-CORE-END*/
+// 서버와 맞춘 전체 목록을 돌려준다: {items, changed}. 실패하면 null
+function syncItems(){
+  if(!syncing)syncing=doSync().finally(()=>{syncing=null;});
+  return syncing;
+}
+async function doSync(){
+  if(!cacheTried){cacheTried=true;cache=await cacheRead();}
+  const day=kstDay(),good=r=>r&&r.ok&&Array.isArray(r.items);
+  let r,a=null,list=null;
+  if(cache&&cache.day===day){
+    r=await callBackend({action:'loadCS',since:cache.stamp});
+    if(!good(r))return null;
+    a=r.delta&&Array.isArray(r.ids)?applyDelta(cache,r):applyFull(cache,r,APP_VERSION,day,rawSig);
+    if(!r.delta)list=r.items;
+  }
+  if(!a||a.needFull){
+    const miss=a&&a.missing,prev=a?null:cache;
+    r=await callBackend({action:'loadCS'});
+    if(!good(r))return null;
+    a=applyFull(prev,r,APP_VERSION,day,rawSig);list=r.items;
+    if(a.cache&&miss){a.cache.skip=miss.filter(id=>a.cache.items[id]===undefined);a.changed=true;}
+  }
+  cache=a.cache;
+  if(a.changed)uiStale=true;
+  if(a.changed||list)cacheWrite();
+  return {items:list||cacheItems(cache),changed:uiStale};
+}
+function useItems(s){setItems(s.items);uiStale=false;}
+
 /* ─── 데이터 ─── */
 async function loadAll(){
   for(let a=1;a<=3;a++){
     try{
-      const r=await callBackend({action:'loadCS'});
-      if(r&&r.ok&&Array.isArray(r.items)){setItems(r.items);$('connErrOv').style.display='none';return true;}
+      const s=await syncItems();
+      if(s){useItems(s);$('connErrOv').style.display='none';return true;}
     }catch(e){}
     if(a<3)await new Promise(res=>setTimeout(res,1200));
   }
@@ -1152,9 +1236,9 @@ async function refreshData(){
   if(document.querySelector('.modal.show'))return;
   const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
   try{
-    const r=await callBackend({action:'loadCS'});
+    const s=await syncItems();
     if(savePending>0||Date.now()-lastSave<10000||document.querySelector('.modal.show'))return;
-    if(r&&r.ok&&Array.isArray(r.items)&&JSON.stringify(r.items)!==rawSig){setItems(r.items);render();}
+    if(s&&s.changed){useItems(s);render();}
   }catch(e){}
 }
 setInterval(refreshData,60*1000);
