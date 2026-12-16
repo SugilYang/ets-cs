@@ -369,7 +369,7 @@ details.rawhist summary{font-size:12px;font-weight:600;color:var(--sub);cursor:p
 .tbl td{padding:10px 10px;border-bottom:1px solid var(--line)}
 .tbl tr:last-child td{border-bottom:none}
 
-#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--ink);color:#fff;border-radius:8px;padding:12px 22px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .28s cubic-bezier(.3,1.2,.5,1);z-index:999;max-width:88vw;text-align:center}
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--ink);color:#fff;border-radius:8px;padding:12px 22px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .28s cubic-bezier(.3,1.2,.5,1);z-index:999;width:max-content;max-width:88vw;text-align:center;text-wrap:balance}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #connErrOv{position:fixed;inset:0;z-index:900;background:rgba(4,30,26,.93);display:none;align-items:center;justify-content:center;padding:24px}
 #connErrOv .box{background:#fff;border-radius:8px;padding:32px 28px;max-width:370px;width:100%;text-align:center}
@@ -393,6 +393,10 @@ body{font-feature-settings:'tnum' 1}
 .side-nav .tab svg{flex-shrink:0}
 .side-nav .tab .n{margin-left:auto;font-size:12px;font-weight:600;color:#3fd9bf}
 .side-sep{height:1px;background:rgba(255,255,255,.1);margin:10px 6px;flex-shrink:0}
+.side-cap{padding:2px 12px 6px;font-size:11.5px;font-weight:600;letter-spacing:.2px;color:rgba(255,255,255,.42);flex-shrink:0}
+.side-nav a.tab{text-decoration:none;box-sizing:border-box;white-space:nowrap;line-height:normal}
+.side-nav .tab .go{margin-left:auto;display:flex;color:rgba(255,255,255,.38)}
+.side-nav .tab:hover .go{color:#3fd9bf}
 .side-foot{padding:14px 16px 16px;border-top:1px solid rgba(255,255,255,.1);flex-shrink:0}
 .side-foot .who{font-size:14px;line-height:1.45;margin-bottom:10px;color:#fff}
 .side-foot .who b{display:block;font-weight:600}
@@ -750,7 +754,7 @@ body{font-feature-settings:'tnum' 1}
 <script>
 'use strict';
 /* ETS CS 트래커 — 고객사 CS 건 진행 현황 관리 */
-const APP_VERSION='20261216-103218';
+const APP_VERSION='20261216-124045';
 const BACKEND_URL='https://script.google.com/macros/s/AKfycbxelTmUNYvKysii5AEcX74daljm_SAW49x9K_lWS6BwydnoF7ikxHMVoiGZRfV73RJQ/exec';
 
 /* ─── 새 버전 자동 감지 ─── */
@@ -1513,7 +1517,24 @@ function renderNav(){
     if(n[0]==='admin'&&!isAdmin)return '';
     const on=!curCsId&&curTab===n[0];
     return `<button class="tab ${on?'on':''}" id="tab-${n[0]}" onclick="switchTab('${n[0]}')" ${on?'aria-current="page"':''}>${n[2]}${n[1]}${cnt[n[0]]?`<span class="n">${cnt[n[0]]}</span>`:''}</button>`;
-  }).join('');
+  }).join('')+APPS_HTML;
+}
+/* ─── 다른 업무 앱 바로가기 (메뉴 맨 아래) ─── */
+const VISITOR_URL='https://sugilyang.github.io/visitor/';
+const IC_S=d=>`<span class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`;
+const GO_OUT=IC_S('<path d="M14 5h5v5M19 5l-8 8M11 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-5"/>'),GO_COPY=IC_S('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>');
+const APPS_HTML=`<div class="side-sep"></div><div class="side-cap">다른 업무 앱</div>
+<a class="tab" href="https://sugilyang.github.io/ets-labor/" target="_blank" rel="noopener" title="새 창으로 열기">${IC('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}실적공수${GO_OUT}</a>
+<button class="tab" onclick="copyVisitorLink()" title="신청 링크 복사">${IC('<circle cx="12" cy="9" r="3.2"/><path d="M6 19a6 6 0 0 1 12 0"/><rect x="3.5" y="3.5" width="17" height="17" rx="3"/>')}내방객 신청${GO_COPY}</button>
+<a class="tab" href="https://sugilyang.github.io/ets-shuttle/" target="_blank" rel="noopener" title="새 창으로 열기">${IC('<rect x="3.5" y="6" width="17" height="10.5" rx="2.5"/><path d="M3.5 11.5h17M8 6v5.5M14 6v5.5"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/>')}2공장 셔틀${GO_OUT}</a>`;
+async function copyVisitorLink(){
+  let ok=false;
+  try{await navigator.clipboard.writeText(VISITOR_URL);ok=true;}
+  catch(e){
+    try{const t=document.createElement('textarea');t.value=VISITOR_URL;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove();}catch(e2){}
+  }
+  if(ok)toast('신청 링크를 복사했습니다. 내방객에게 전달해 주세요');
+  else prompt('아래 링크를 복사해 내방객에게 전달해 주세요',VISITOR_URL);
 }
 /* ─── 상단 시계 · 날씨 (본사가 있는 아산 음봉 기준) ─── */
 let wx=null;
