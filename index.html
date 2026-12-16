@@ -773,7 +773,7 @@ async function checkVersion(){
       updPending=false;
       sessionStorage.setItem('cs_update_target',m[1]);
       if(currentUser){
-        try{sessionStorage.setItem('cs_resume',JSON.stringify({tab:curTab,cs:curCsId,admin:isAdmin,y:window.scrollY,
+        try{sessionStorage.setItem('cs_resume',JSON.stringify({tab:curTab,cs:curCsId,admin:isAdmin,ak:adminKey,y:window.scrollY,
           f:{filterType,filterHold,filterMine,filterStall,filterLate,filterIssue,filterRole,filterBu,searchQ,sortKey,sortDir}}));}catch(e){}
       }
       location.reload();
@@ -785,6 +785,7 @@ function resumeView(){
   try{st=JSON.parse(sessionStorage.getItem('cs_resume')||'null');sessionStorage.removeItem('cs_resume');}catch(e){}
   if(!st)return false;
   if(st.admin&&!isAdmin)setAdmin(true,true);
+  if(st.admin&&st.ak)adminKey=st.ak;
   const f=st.f||{};
   if(f.filterType!=null){filterType=f.filterType;filterHold=!!f.filterHold;filterMine=!!f.filterMine;filterStall=!!f.filterStall;filterLate=!!f.filterLate;filterIssue=!!f.filterIssue;filterRole=f.filterRole||'';filterBu=f.filterBu||'전체';searchQ=f.searchQ||'';sortKey=f.sortKey||'reg';sortDir=f.sortDir||-1;}
   if(st.tab&&(st.tab!=='admin'||isAdmin))curTab=st.tab;
@@ -938,7 +939,7 @@ let filterType='전체', filterHold=false, filterMine=false, searchQ='', filterB
 let filterStall=false, todoMore=false, loading=false;
 const loadingHtml=(t,sub)=>`<div class="loading" role="status"><i></i><b>${t}</b><span>${sub}</span></div>`;
 const SUPER_EMP='2024020101';
-const ADMIN_PW='9481';
+let adminKey=''; // 서버가 확인해 준 관리자 비밀번호. 이 창이 열려 있는 동안만 기억하고, 코드에는 적어 두지 않는다
 
 /* ─── 유틸 ─── */
 const $=id=>document.getElementById(id);
@@ -1094,16 +1095,32 @@ async function logout(){
   location.reload();
 }
 function setAdmin(on,silent){
-  isAdmin=on;
+  isAdmin=on;if(!on)adminKey='';
   $('tbAdmin').classList.toggle('on',on);$('tbAdmin').textContent=on?'관리자 ON':'관리자';
   if(!on&&curTab==='admin'){switchTab('dash');return;}
   if(!silent)render();
 }
-function toggleAdmin(){
-  if(isAdmin){setAdmin(false);return;}
+// 관리자 비밀번호는 서버에서만 확인한다. 맞으면 true
+let adminAsking=false;
+async function askAdminKey(){
+  if(adminAsking)return false;
   const pw=prompt('관리자 비밀번호를 입력하세요');
-  if(pw===ADMIN_PW){setAdmin(true);toast('관리자 모드가 켜졌습니다');}
-  else if(pw!=null)toast('비밀번호가 일치하지 않습니다');
+  if(pw==null)return false;
+  adminAsking=true;
+  try{
+    const r=await callBackend({action:'adminCheck',pw});
+    if(r&&r.ok&&r.admin===true){adminKey=pw;return true;}
+    toast((r&&r.ok===false&&r.message)||'관리자 확인을 하지 못했습니다');
+  }catch(e){toast('확인하지 못했습니다. 다시 시도해 주세요');}
+  finally{adminAsking=false;}
+  return false;
+}
+async function toggleAdmin(){
+  if(isAdmin){setAdmin(false);return;}
+  if(await askAdminKey()){setAdmin(true);toast('관리자 모드가 켜졌습니다');}
+}
+async function adminUnlock(){
+  if(await askAdminKey()&&isAdmin&&curTab==='admin'&&!curCsId)renderAdmin();
 }
 
 /* ─── 데이터 ─── */
@@ -2722,12 +2739,16 @@ function finishWiz(){
 async function renderAdmin(){
   const w=$('mainWrap');
   w.innerHTML='<div class="panel"><div class="panel-h"><b>관리자</b><span class="mini">불러오는 중...</span></div></div>';
-  let users=[],devs=[],fail=false;
+  const needKey=msg=>{w.innerHTML=`<div class="empty" style="margin-bottom:16px"><b>관리자 비밀번호 확인이 필요합니다</b><p>${esc(msg||'비밀번호를 확인하면 목록이 열립니다.')}</p><button class="btn-new" onclick="adminUnlock()">비밀번호 확인</button></div>${trashHtml()}`;};
+  if(!adminKey){needKey();return;}
+  let users=[],devs=[],fail=false,denied='';
   try{
-    const [u,d]=await Promise.all([callBackend({action:'userList',adminKey:ADMIN_PW}),callBackend({action:'deviceList',adminKey:ADMIN_PW})]);
+    const [u,d]=await Promise.all([callBackend({action:'userList',adminKey}),callBackend({action:'deviceList',adminKey})]);
+    if(u&&u.ok===false)denied=u.message||'비밀번호를 다시 확인해 주세요.';
     users=(u&&u.users)||[];devs=(d&&d.devices)||[];
   }catch(e){fail=true;}
   if(curTab!=='admin'||curCsId)return;
+  if(denied){adminKey='';needKey(denied);return;}
   if(fail){w.innerHTML='<div class="empty"><b>목록을 불러오지 못했습니다</b><p>네트워크 확인 후 관리자 탭을 다시 열어 주세요.</p></div>';return;}
   const dt=v=>esc(kstLabel(v));
   w.innerHTML=`
@@ -2745,7 +2766,7 @@ async function renderAdmin(){
 async function resetPw(key,name){
   if(!confirm(`${name} 님의 비밀번호를 초기화하시겠습니까?\n이 직원의 자동 로그인 기기도 함께 해제됩니다.`))return;
   try{
-    const r=await callBackend({action:'resetPw',adminKey:ADMIN_PW,key});
+    const r=await callBackend({action:'resetPw',adminKey,key});
     toast(r&&r.ok?`${name} 님의 비밀번호를 초기화했습니다`:(r&&r.message)||'초기화하지 못했습니다');
   }catch(e){toast('초기화하지 못했습니다. 다시 시도해 주세요');}
   renderAdmin();
